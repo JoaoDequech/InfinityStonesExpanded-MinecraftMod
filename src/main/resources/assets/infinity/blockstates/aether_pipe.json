@@ -1,0 +1,11 @@
+{
+  "multipart": [
+    { "apply": { "model": "infinity:block/reality/aether_pipe_straight" } },
+    { "when": { "north": "true" }, "apply": { "model": "infinity:block/reality/aether_pipe_straight", "x": 90 } },
+    { "when": { "south": "true" }, "apply": { "model": "infinity:block/reality/aether_pipe_straight", "x": 90, "y": 180 } },
+    { "when": { "east": "true" }, "apply": { "model": "infinity:block/reality/aether_pipe_straight", "x": 90, "y": 90 } },
+    { "when": { "west": "true" }, "apply": { "model": "infinity:block/reality/aether_pipe_straight", "x": 90, "y": 270 } },
+    { "when": { "up": "true" }, "apply": { "model": "infinity:block/reality/aether_pipe_straight" } },
+    { "when": { "down": "true" }, "apply": { "model": "infinity:block/reality/aether_pipe_straight", "x": 180 } }
+  ]
+}

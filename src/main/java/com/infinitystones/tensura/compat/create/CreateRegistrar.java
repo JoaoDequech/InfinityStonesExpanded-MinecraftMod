@@ -26,14 +26,11 @@ public final class CreateRegistrar {
 
         // Decorative blocks, machines and their block entities only when Create is present
         if (CreateCompat.isLoaded()) {
-            if (net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) {
-                com.infinitystones.tensura.compat.create.client.SpacePartials.init();
-                net.createmod.ponder.foundation.PonderIndex.addPlugin(new com.infinitystones.tensura.compat.create.ponder.SpacePonder());
-                if (CreateCompat.realityLine()) net.createmod.ponder.foundation.PonderIndex.addPlugin(new com.infinitystones.tensura.compat.create.ponder.RealityPonder());
-                com.infinitystones.tensura.compat.create.client.SocketLinkFx.install();
-                net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(com.infinitystones.tensura.compat.create.client.GroveTargetOutline::render);
-            }
+            // client hooks live in their own class: naming Ponder types in this method would make the JVM load them
+            // while verifying CreateRegistrar, and without Create that kills the whole mod (standalone test 12/12)
+            if (net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) com.infinitystones.tensura.compat.create.client.CreateClientHooks.init();
             com.infinitystones.tensura.compat.create.space.DustFluid.register(modBus);
+            net.neoforged.neoforge.common.NeoForge.EVENT_BUS.register(com.infinitystones.tensura.compat.create.space.FoldBulwarkEventHandler.class);
             CreateBlocks.BLOCKS.register(modBus);
             CreateBlocks.BLOCK_ITEMS.register(modBus);
             CreateMachineBlockEntities.BLOCK_ENTITY_TYPES.register(modBus);
@@ -50,6 +47,9 @@ public final class CreateRegistrar {
             modBus.addListener(CreateRegistrar::registerCapabilities);
             modBus.addListener(com.infinitystones.tensura.compat.create.reality.LawNet::register);
             net.neoforged.neoforge.common.NeoForge.EVENT_BUS.register(com.infinitystones.tensura.compat.create.reality.LawEvents.class);
+            // Event handlers that reference Create types must be registered conditionally here,
+            // not via @EventBusSubscriber, to avoid classloading crashes when Create is absent.
+            net.neoforged.neoforge.common.NeoForge.EVENT_BUS.register(com.infinitystones.tensura.compat.create.space.FoldBulwarkEventHandler.class);
             modBus.addListener((net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent e) -> e.enqueueWork(com.infinitystones.tensura.compat.create.space.FoldRingTrains::register));
             InfinityStones.LOGGER.info("Create detected: cosmic machines, Stellar Crucible and recipes registered");
         } else {
@@ -96,6 +96,14 @@ public final class CreateRegistrar {
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, CreateMachineBlockEntities.SPACE_VAULT.get(), (be, side) -> be.handler());
         event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, CreateMachineBlockEntities.SPACE_TANK_HORIZONTAL.get(), (be, side) -> be.handler());
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, CreateMachineBlockEntities.SPACE_VAULT_VERTICAL.get(), (be, side) -> be.handler());
+        event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, CreateMachineBlockEntities.AETHER_TANK.get(), (be, side) -> be.tank);
+        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, CreateMachineBlockEntities.FOLD_BELT_GATE.get(), (be, side) -> be.handler);
+        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, CreateMachineBlockEntities.GRAVITY_WELL.get(), (be, side) -> be.handler);
+        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, CreateMachineBlockEntities.STELLAR_CARTOGRAPHER.get(), (be, side) -> be.handler);
+        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, CreateMachineBlockEntities.TEMPORAL_CHIME.get(), (be, side) -> be.handler);
+        event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, CreateMachineBlockEntities.TEMPORAL_CHIME.get(), (be, side) -> be.tank);
+        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, CreateMachineBlockEntities.CHRONAL_GRINDER.get(), (be, side) -> be.handler);
+        event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, CreateMachineBlockEntities.CHRONAL_GRINDER.get(), (be, side) -> be.tank);
     }
 
     private CreateRegistrar() {}

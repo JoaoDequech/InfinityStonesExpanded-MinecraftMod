@@ -16,7 +16,7 @@ import net.minecraft.world.level.Level;
 import java.util.List;
 
 /** The mini gem: a small, clearly temporary holographic copy of a stone. All real state lives in {@link ShardRegistry}. */
-public final class ShardItem extends Item {
+public class ShardItem extends Item {
     public ShardItem(Properties props) { super(props); }
 
     @Override public Component getName(ItemStack stack) {

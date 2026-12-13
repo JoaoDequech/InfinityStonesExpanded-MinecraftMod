@@ -8,7 +8,7 @@ public final class SpacePartials {
     public static final PartialModel[] VAULT_LOCK = new PartialModel[3], VAULT_DIAL = new PartialModel[3];
     public static PartialModel EMITTER, ROTOR, DUST, NEEDLE, IRIS, CLAW, RING;
     /** Reality line (same baking path). */
-    public static PartialModel DISTILLER_ROTOR, DISTILLER_HAZE, DISTILLER_NEEDLE, FAN_PROPELLER, UNCRAFTER_RING, UNCRAFTER_ARMS, PRESS_HEAD, CHROMA_WHISK, CHROMA_LIQUID, LATHE_TABLE, LATHE_ARM, LATHE_BLADE, TRANSMUTER_RING_A, TRANSMUTER_RING_B, GROVE_BLOOM, LAW_CRYSTAL, PAINTER_GLOBE, PRINTER_HEAD;
+    public static PartialModel DISTILLER_ROTOR, DISTILLER_HAZE, DISTILLER_NEEDLE, FAN_PROPELLER, UNCRAFTER_RING, UNCRAFTER_ARMS, PRESS_HEAD, CHROMA_WHISK, CHROMA_LIQUID, LATHE_TABLE, LATHE_ARM, LATHE_BLADE, TRANSMUTER_RING_A, TRANSMUTER_RING_B, GROVE_BLOOM, LAW_CRYSTAL, PAINTER_GLOBE, PRINTER_HEAD, AETHER_VALVE_POINTER;
 
     public static void init() {
         EMITTER = PartialModel.of(InfinityStones.id("block/space/ring_emitter"));
@@ -36,6 +36,7 @@ public final class SpacePartials {
         TRANSMUTER_RING_B = PartialModel.of(InfinityStones.id("block/reality/transmuter_ring_b"));
         LATHE_ARM = PartialModel.of(InfinityStones.id("block/reality/lathe_arm"));
         LATHE_BLADE = PartialModel.of(InfinityStones.id("block/reality/lathe_blade"));
+        AETHER_VALVE_POINTER = PartialModel.of(InfinityStones.id("block/reality/aether_valve_pointer"));
         for (int w = 1; w <= 3; w++) {
             VAULT_LOCK[w - 1] = PartialModel.of(InfinityStones.id("block/space_vault/lock_" + w));
             VAULT_DIAL[w - 1] = PartialModel.of(InfinityStones.id("block/space_vault/dial_" + w));

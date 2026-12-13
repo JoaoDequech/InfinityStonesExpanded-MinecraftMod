@@ -152,59 +152,47 @@ final class FearHud {
 
     // ------------------------------------------------------------------ transitions
 
+    /**
+     * Sinking into the shadow (user 11/12, replaces the flat hands + ink spiral): the world dims and loses its colour,
+     * then black oil climbs the screen from below with a glossy, rippling surface, closes over the eyes, and holds black
+     * until the realm's waking. The 3D side (puddle, tendrils, the body going under) is SinkClient, seen by everyone.
+     */
     private static void arrival(GuiGraphics g, int w, int h, float pt, float t) {
         FearState.Timer e = FearState.enter;
         float p = e.p(pt);
-        boolean full = e.total >= 90;
-        float cx = w / 2F, cy = h / 2F;
-        if (full && p < 0.55F) {
-            int hands = 8;
-            float rise = easeOutCubic(Mth.clamp(p / 0.32F, 0, 1));
-            float grip = Mth.clamp((p - 0.3F) / 0.2F, 0, 1);
-            for (int i = 0; i < hands; i++) {
-                float hx = w * (0.08F + 0.84F * (i + 0.5F * hash(i, 9)) / hands);
-                float hh = h * (0.25F + 0.4F * hash(i, 4)) * rise + Mth.sin(t * 0.3F + i) * 6F;
-                float lean = (cx - hx) * 0.25F * grip;
-                float tipx = hx + lean + Mth.sin(t * 0.25F + i * 2) * 5F, tipy = h - hh;
-                line(g, hx, h + 6, tipx, tipy + 22, 22 - hh / h * 6, argb(1F, 0x020202));
-                for (int f = 0; f < 5; f++) {
-                    float spread = (f - 2) * 0.42F * (1F - grip * 0.85F);
-                    float len = 26 + 8 * hash(i, f);
-                    line(g, tipx, tipy + 22, tipx + Mth.sin(spread) * len + lean * 0.2F, tipy + 22 - Mth.cos(spread) * len, 5F, argb(1F, 0x020202));
+        // 1) dread: a cold dark tint creeping in from the edges
+        vignette(g, w, h, 0x05020A, Mth.clamp(0.25F + p * 0.9F, 0, 0.95F));
+        g.fill(0, 0, w, h, argb(0.18F + 0.25F * p, 0x0A0612));
+        // 2) the oil: rises from below once the tendrils have hold (p 0.3), over the eyes by p 0.88
+        float rise = easeInOut(Mth.clamp((p - 0.3F) / 0.58F, 0, 1));
+        if (rise > 0F) {
+            float level = h * (1F - rise * 1.08F); // surface y; past the top at the end
+            float amp = 7F * (1F - rise) + 1.5F;
+            int step = 3;
+            for (int x = 0; x < w; x += step) {
+                float wave = Mth.sin(x * 0.045F + t * 0.21F) * amp + Mth.sin(x * 0.11F - t * 0.37F) * amp * 0.45F
+                        + Mth.sin(x * 0.013F + t * 0.07F) * amp * 1.4F;
+                int top = (int) (level + wave);
+                if (top < h) {
+                    g.fill(x, Math.max(top, 0), x + step, h, argb(0.97F, 0x030106));
+                    // glossy surface: a thin cold sheen and a violet underglow right below it
+                    if (top > 0) {
+                        g.fill(x, top, x + step, top + 1, argb(0.55F, 0x8C7FA8));
+                        g.fill(x, top + 1, x + step, top + 4, argb(0.35F, 0x2A1838));
+                    }
                 }
             }
-        }
-        if (p > 0.18F && p < 0.62F) {
-            float k = Mth.clamp((p - 0.18F) / 0.12F, 0, 1);
-            long seed = e.total * 7L;
-            for (int i = 0; i < 16; i++) {
-                float a = hash(i, 11) * 6.283F;
-                float x = cx, y = cy;
-                float len = (0.3F + hash(i, 12) * 0.75F) * Math.max(w, h) * 0.6F * k;
-                for (int s = 0; s < 7; s++) {
-                    float na = a + (hash(i, 20 + s) - 0.5F) * 0.9F;
-                    float nx = x + Mth.cos(na) * len / 7, ny = y + Mth.sin(na) * len / 7;
-                    line(g, x, y, nx, ny, 2.2F - s * 0.2F, argb(0.9F * (1F - p * 0.5F), 0xE8E8F0));
-                    line(g, x + 1, y + 1, nx + 1, ny + 1, 1F, argb(0.8F, 0x000000));
-                    x = nx; y = ny; a = na;
-                }
+            // drops running down the part of the view still above the oil
+            for (int i = 0; i < 9; i++) {
+                float dx = w * hash(i, 31);
+                float born = 0.35F + 0.4F * hash(i, 32);
+                float k = Mth.clamp((p - born) / 0.25F, 0, 1);
+                if (k <= 0F || k >= 1F) continue;
+                float y0 = level - 40F - 60F * hash(i, 33);
+                g.fill((int) dx, (int) y0, (int) dx + 2, (int) (y0 + 30F * k), argb(0.8F * (1F - k), 0x030106));
             }
         }
-        float ink = Mth.clamp((p - (full ? 0.45F : 0.05F)) / (full ? 0.45F : 0.85F), 0, 1);
-        if (ink > 0F) {
-            float far = (float) Math.hypot(w, h) * 0.62F * easeInOut(ink) * 1.25F;
-            for (int arm = 0; arm < 4; arm++) {
-                float ang = t * 0.08F + arm * 1.5708F;
-                for (int s = 0; s < 22; s++) {
-                    float r = far * (s / 22F), r2 = far * ((s + 1) / 22F);
-                    float a0 = ang + s * 0.22F, a1 = ang + (s + 1) * 0.22F;
-                    line(g, cx + Mth.cos(a0) * r, cy + Mth.sin(a0) * r, cx + Mth.cos(a1) * r2, cy + Mth.sin(a1) * r2, 10 + s * 3.2F * ink, argb(0.96F, 0x010101));
-                }
-            }
-            disc(g, cx, cy, far * 0.98F, far * 0.98F, argb(1F, 0), argb(ink > 0.85F ? 1F : 0.9F * ink, 0), 40, false);
-            if (ink >= 0.97F) g.fill(0, 0, w, h, 0xFF000000);
-        }
-        if (p < 0.08F) g.fill(0, 0, w, h, argb(1F - p / 0.08F, 0xFFFFFF));
+        if (p > 0.88F) g.fill(0, 0, w, h, 0xFF000000);
     }
 
     private static void waking(GuiGraphics g, int w, int h, float pt, float t) {

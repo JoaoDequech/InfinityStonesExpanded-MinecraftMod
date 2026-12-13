@@ -3,6 +3,7 @@ package com.infinitystones.tensura.compat.create.client;
 import com.infinitystones.tensura.InfinityStones;
 import com.infinitystones.tensura.compat.create.CreateCompat;
 import com.infinitystones.tensura.compat.create.CreateMachineBlockEntities;
+import com.simibubi.create.content.fluids.pipes.TransparentStraightPipeRenderer;
 import com.infinitystones.tensura.compat.create.CosmicReactorBlockEntity;
 import com.infinitystones.tensura.compat.create.StellarCrucibleBlockEntity;
 import net.minecraft.client.Minecraft;
@@ -54,6 +55,10 @@ public final class CreateClientRegistrar {
         event.registerBlockEntityRenderer(CreateMachineBlockEntities.SPACE_VAULT.get(), SpaceStorageRenderers.Vault::new);
         event.registerBlockEntityRenderer(CreateMachineBlockEntities.SPACE_TANK_HORIZONTAL.get(), SpaceStorageRenderers.Tank::new);
         event.registerBlockEntityRenderer(CreateMachineBlockEntities.SPACE_VAULT_VERTICAL.get(), SpaceStorageRenderers.Vault::new);
+        event.registerBlockEntityRenderer(CreateMachineBlockEntities.AETHER_PIPE_WINDOW.get(), TransparentStraightPipeRenderer::new);
+        event.registerBlockEntityRenderer(CreateMachineBlockEntities.AETHER_VALVE.get(), AetherValveRenderer::new);
+        event.registerBlockEntityRenderer(CreateMachineBlockEntities.AETHER_TANK.get(), AetherTankRenderer::new);
+        event.registerBlockEntityRenderer(CreateMachineBlockEntities.STELLAR_CARTOGRAPHER.get(), StellarCartographerRenderer::new);
     }
 
     @SubscribeEvent

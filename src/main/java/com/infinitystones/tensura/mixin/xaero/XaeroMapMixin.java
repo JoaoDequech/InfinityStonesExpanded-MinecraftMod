@@ -1,6 +1,6 @@
 package com.infinitystones.tensura.mixin.xaero;
 
-import com.infinitystones.tensura.client.wheel.XaeroPick;
+import com.infinitystones.tensura.client.wheel.MapPick;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.Level;
 import org.spongepowered.asm.mixin.Mixin;
@@ -23,8 +23,8 @@ public abstract class XaeroMapMixin {
 
     @Inject(method = "handleRightClick", at = @At("HEAD"), cancellable = true, remap = false, require = 0)
     private void infinity$pick(CallbackInfo ci) {
-        if (!XaeroPick.active()) return;
-        XaeroPick.picked(rightClickX, rightClickZ, rightClickDim);
+        if (!MapPick.active()) return;
+        MapPick.picked(rightClickX, rightClickZ, rightClickDim);
         ci.cancel();
     }
 }

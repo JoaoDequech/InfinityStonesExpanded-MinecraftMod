@@ -117,6 +117,7 @@ final class FearPresets {
         }
         FearSessions.LIVE.put(c.getUUID(), live);
         FearNet.send(c, FearNet.ENTER, 1, 0);
+        com.infinitystones.tensura.skill.ability.extra.fx.FxNet.sink(c.serverLevel(), c, 96);
         FearSessions.beginScene(live, c, live.sceneSeq.isEmpty() ? "" : live.sceneSeq.get(0));
     }
 

@@ -1,0 +1,75 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "create"
+    }
+  ],
+  "type": "create:sequenced_assembly",
+  "ingredient": {
+    "item": "create:brass_casing"
+  },
+  "loops": 3,
+  "results": [
+    {
+      "id": "infinity:spatial_compressor",
+      "count": 1
+    }
+  ],
+  "sequence": [
+    {
+      "type": "create:deploying",
+      "ingredients": [
+        {
+          "item": "infinity:spatial_compressor_unfinished"
+        },
+        {
+          "item": "infinity:spatial_press_plate"
+        }
+      ],
+      "results": [
+        {
+          "id": "infinity:spatial_compressor_unfinished"
+        }
+      ]
+    },
+    {
+      "type": "create:deploying",
+      "ingredients": [
+        {
+          "item": "infinity:spatial_compressor_unfinished"
+        },
+        {
+          "item": "infinity:fold_casing"
+        }
+      ],
+      "results": [
+        {
+          "id": "infinity:spatial_compressor_unfinished"
+        }
+      ]
+    },
+    {
+      "type": "create:deploying",
+      "ingredients": [
+        {
+          "item": "infinity:spatial_compressor_unfinished"
+        },
+        {
+          "item": "create:mechanical_piston"
+        }
+      ],
+      "results": [
+        {
+          "id": "infinity:spatial_compressor_unfinished"
+        }
+      ]
+    }
+  ],
+  "transitionalItem": {
+    "id": "infinity:spatial_compressor_unfinished"
+  },
+  "transitional_item": {
+    "id": "infinity:spatial_compressor_unfinished"
+  }
+}

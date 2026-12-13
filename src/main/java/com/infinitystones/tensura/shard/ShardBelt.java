@@ -52,7 +52,7 @@ public final class ShardBelt {
     }
 
     private static void add(List<ShardRegistry.Shard> out, ItemStack st) {
-        if (!ShardSweep.isShard(st)) return;
+        if (!ShardSweep.isGem(st)) return;
         ShardData d = st.get(ShardRegistries.SHARD.get());
         ShardRegistry.Shard s = d == null ? null : ShardRegistry.live(d.id());
         if (s != null && !out.contains(s)) out.add(s);

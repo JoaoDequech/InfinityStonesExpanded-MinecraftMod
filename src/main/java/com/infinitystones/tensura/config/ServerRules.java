@@ -14,6 +14,10 @@ public final class ServerRules {
     public static final ModConfigSpec.BooleanValue BIOME_PAINTER;
     public static final ModConfigSpec.IntValue BIOME_MAX_RADIUS;
     public static final ModConfigSpec.BooleanValue MATTER_PRINTER;
+    public static final ModConfigSpec.BooleanValue BULWARK_ENABLED;
+    public static final ModConfigSpec.IntValue BULWARK_MAX_RADIUS;
+    public static final ModConfigSpec.BooleanValue BULWARK_ALLOW_TIER3;
+    public static final ModConfigSpec.BooleanValue BULWARK_RESPECT_CLAIMS;
 
     static {
         var b = new ModConfigSpec.Builder();
@@ -32,6 +36,12 @@ public final class ServerRules {
         b.pop();
         b.push("matter_printer");
         MATTER_PRINTER = b.comment("Matter Printers print at all (the blocks they refuse: tag infinity:printer_blacklist)").define("enabled", true);
+        b.pop();
+        b.push("bulwark");
+        BULWARK_ENABLED = b.comment("Fold Bulwark shields work at all").define("enabled", true);
+        BULWARK_MAX_RADIUS = b.comment("Largest radius a Fold Bulwark may cover (blocks)").defineInRange("max_radius", 24, 8, 64);
+        BULWARK_ALLOW_TIER3 = b.comment("Allow Tier 3 (unbreakable zone) on servers").define("allow_tier3", true);
+        BULWARK_RESPECT_CLAIMS = b.comment("Bulwark only protects inside the owner's claims or unclaimed land").define("respect_claims", true);
         b.pop();
         SPEC = b.build();
     }
@@ -55,6 +65,19 @@ public final class ServerRules {
     }
     public static boolean matterPrinter() {
         try { return MATTER_PRINTER.get(); } catch (IllegalStateException e) { return true; }
+    }
+
+    public static boolean bulwarkEnabled() {
+        try { return BULWARK_ENABLED.get(); } catch (IllegalStateException e) { return true; }
+    }
+    public static int bulwarkMaxRadius() {
+        try { return BULWARK_MAX_RADIUS.get(); } catch (IllegalStateException e) { return 24; }
+    }
+    public static boolean bulwarkAllowTier3() {
+        try { return BULWARK_ALLOW_TIER3.get(); } catch (IllegalStateException e) { return true; }
+    }
+    public static boolean bulwarkRespectClaims() {
+        try { return BULWARK_RESPECT_CLAIMS.get(); } catch (IllegalStateException e) { return true; }
     }
 
     private ServerRules() {}

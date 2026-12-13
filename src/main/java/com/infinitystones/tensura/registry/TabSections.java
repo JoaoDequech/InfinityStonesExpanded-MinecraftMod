@@ -50,9 +50,14 @@ public final class TabSections {
             s("residues", 0x8C7BFF, "infinity:space_residue", ids("power_residue", "space_residue", "reality_residue", "soul_residue",
                     "mind_residue", "time_residue")),
             s("create_space", 0x2F8CFF, "infinity:fold_controller", ids("void_dust", "void_condenser", "fold_casing", "fold_controller",
-                    "fold_port", "fold_card", "stone_socket", "space_tank", "space_tank_horizontal", "space_vault", "space_vault_vertical")),
+                    "fold_port", "fold_card", "stone_socket", "space_tank", "space_tank_horizontal", "space_vault", "space_vault_vertical",
+                    "fold_elevator", "fold_belt_gate", "fold_bulwark", "gravity_well", "spatial_compressor", "spatial_press_plate", "stellar_cartographer",
+                    "cartographer_frame", "cartographer_core", "cartographer_lens_assembly", "star_chart_film", "stellar_crucible", "cosmic_reactor",
+                    "cosmic_crystal", "cosmic_gear", "graviton_lens", "graviton_mixture")),
             s("create_reality", 0xE22B3B, "infinity:aether_distiller", ids("aether_dust", "aether_distiller", "reality_fan", "uncrafter", "unweaving_core", "rewrite_press", "chroma_mixer", "form_lathe", "phase_chute", "transmuter", "genesis_grove", "illusion_projector", "law_pylon", "biome_painter", "matter_printer", "crimson_alloy", "crimson_sheet",
-                    "aether_pane", "reality_lens", "reality_mechanism", "crimson_casing")));
+                    "aether_pane", "reality_lens", "reality_mechanism", "crimson_casing",
+                    "aether_pipe", "aether_pipe_window", "aether_valve", "aether_tank")),
+            s("create_time", 0x3FD27A, "infinity:chronal_grinder", ids("chronal_grinder", "chronal_sand", "chronal_shard", "temporal_chime", "temporal_bell", "temporal_chime_core")));
 
     private static final Map<String, Section> BY_KEY = new HashMap<>();
     static { for (Section x : MAIN) BY_KEY.put(x.key(), x); for (Section x : RESOURCES) BY_KEY.put(x.key(), x); }
@@ -67,10 +72,13 @@ public final class TabSections {
         return d == null ? "" : d.copyTag().getString("Section");
     }
 
+    /** Machine lines still in the works: shown only in dev builds (tab and JEI). */
+    public static boolean devOnly(String key) { return key.equals("create_reality") || key.equals("create_time"); }
+
     static void fill(CreativeModeTab.Output out, List<Section> sections) {
         int n = 0, uid = 0;
         for (Section sec : sections) {
-            if (sec.key().equals("create_reality") && !com.infinitystones.tensura.compat.create.CreateCompat.realityLine()) continue;
+            if (devOnly(sec.key()) && !com.infinitystones.tensura.compat.create.CreateCompat.realityLine()) continue;
             List<Item> items = sec.ids().stream().map(ResourceLocation::parse).filter(BuiltInRegistries.ITEM::containsKey).map(BuiltInRegistries.ITEM::get).toList();
             if (items.isEmpty()) continue;
             while (n % 9 != 0) { out.accept(banner("", uid++), CreativeModeTab.TabVisibility.PARENT_TAB_ONLY); n++; }

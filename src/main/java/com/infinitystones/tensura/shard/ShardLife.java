@@ -42,6 +42,13 @@ public final class ShardLife {
             p.displayClientMessage(Component.translatable("infinity.shard.not_yours"), true);
             return;
         }
+        reg.seen(s, p);
+        if (st.is(ShardRegistries.MINI_GAUNTLET.get())) // gems set in a Baby Gauntlet travel with it
+            for (ItemStack gem : MiniGauntletItem.gems(st)) {
+                ShardData gd = gem.get(ShardRegistries.SHARD.get());
+                ShardRegistry.Shard gs = gd == null ? null : ShardRegistry.live(gd.id());
+                if (gs != null) reg.seen(gs, p);
+            }
         ShardData fresh = s.data();
         if (!fresh.equals(d)) st.set(ShardRegistries.SHARD.get(), fresh);
     }

@@ -80,8 +80,8 @@ public final class GenesisClient {
     private static float ground(ClientLevel l, double x, double z, float fallback) {
         int bx = Mth.floor(x), bz = Mth.floor(z);
         if (!l.hasChunk(bx >> 4, bz >> 4)) return fallback;
-        int h = l.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, bx, bz);
-        return h <= l.getMinBuildHeight() + 1 ? fallback : h;
+        int h = com.infinitystones.tensura.client.ClientGround.top(l, bx, bz, fallback, 24);
+        return h == com.infinitystones.tensura.client.ClientGround.NONE ? fallback : h + 1;
     }
 
     // ------------------------------------------------------------------ tick

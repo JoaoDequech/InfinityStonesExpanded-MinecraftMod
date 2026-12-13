@@ -1,0 +1,30 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "create"
+    }
+  ],
+  "type": "create:mechanical_crafting",
+  "pattern": [
+    " R ",
+    "SCS",
+    " R "
+  ],
+  "key": {
+    "C": {
+      "item": "infinity:cartographer_core"
+    },
+    "S": {
+      "item": "minecraft:spyglass"
+    },
+    "R": {
+      "item": "infinity:space_residue"
+    }
+  },
+  "result": {
+    "id": "infinity:stellar_cartographer",
+    "count": 1
+  },
+  "accept_mirrored": false
+}

@@ -48,7 +48,6 @@ public final class TreeCommand {
         if (Boolean.getBoolean("infinity.dev")) event.getDispatcher().register(Commands.literal("infinity_dev_grant").requires(s -> s.hasPermission(2))
                 .executes(c -> {
                     ServerPlayer p = c.getSource().getPlayerOrException();
-                    com.infinitystones.tensura.skill.StoneTier.devSetAll(p);
                     com.infinitystones.tensura.gauntlet.GauntletPowers.devHeal(p);
                     int n = StoneProgress.devGrantAll(p);
                     c.getSource().sendSuccess(() -> Component.literal("dev grant: " + n + " stones"), false);
@@ -116,9 +115,29 @@ public final class TreeCommand {
                 .then(Commands.argument("stone", StringArgumentType.word()).then(Commands.argument("node", StringArgumentType.word())
                         .then(Commands.argument("phase", com.mojang.brigadier.arguments.IntegerArgumentType.integer(0, 2)).executes(c -> {
                             Stone s = stone(c);
-                            if (s == null) return 0;
+                            if (s == null || visible(c, s, StringArgumentType.getString(c, "node")) == null) return 0;
                             com.infinitystones.tensura.wheel.WheelService.use(c.getSource().getPlayerOrException(), s.ordinal(),
                                     StringArgumentType.getString(c, "node"), com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(c, "phase"), true);
+                            return 1;
+                        })))));
+        // lab: a power's level, same as scrolling over it on the wheel (the client sees it on the next wheel sync)
+        if (Boolean.getBoolean("infinity.dev")) event.getDispatcher().register(Commands.literal("infinity_dev_why").requires(s -> s.hasPermission(2))
+                .then(Commands.argument("stone", StringArgumentType.word()).then(Commands.argument("node", StringArgumentType.word()).executes(c -> {
+                    Stone s = stone(c);
+                    if (s == null || visible(c, s, StringArgumentType.getString(c, "node")) == null) return 0;
+                    String r = com.infinitystones.tensura.skill.NodeEffects.why(c.getSource().getPlayerOrException(), s, StringArgumentType.getString(c, "node"));
+                    c.getSource().sendSuccess(() -> Component.literal(r), false);
+                    return 1;
+                }))));
+        if (Boolean.getBoolean("infinity.dev")) event.getDispatcher().register(Commands.literal("infinity_dev_level").requires(s -> s.hasPermission(2))
+                .then(Commands.argument("stone", StringArgumentType.word()).then(Commands.argument("node", StringArgumentType.word())
+                        .then(Commands.argument("value", com.mojang.brigadier.arguments.IntegerArgumentType.integer()).executes(c -> {
+                            Stone s = stone(c);
+                            var n = s == null ? null : visible(c, s, StringArgumentType.getString(c, "node"));
+                            if (n == null) return 0;
+                            int v = com.infinitystones.tensura.wheel.AbilitySettings.set(c.getSource().getPlayerOrException(), n,
+                                    com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(c, "value"));
+                            c.getSource().sendSuccess(() -> Component.literal(n.id() + " = " + v), false);
                             return 1;
                         })))));
     }
@@ -133,9 +152,8 @@ public final class TreeCommand {
         ServerPlayer p = c.getSource().getPlayerOrException();
         Stone s = stone(c);
         if (s == null) { c.getSource().sendFailure(Component.translatable("infinity.tree.unknown_stone")); return 0; }
-        var inst = StoneProgress.instance(p, s);
-        if (inst.isEmpty()) { c.getSource().sendFailure(Component.translatable("infinity.tree.not_learned")); return 0; }
-        Set<String> bought = StoneProgress.bought(inst.get());
+        if (!StoneProgress.learned(p, s)) { c.getSource().sendFailure(Component.translatable("infinity.tree.not_learned")); return 0; }
+        Set<String> bought = StoneProgress.bought(p, s);
         Set<Stone> held = StoneProgress.heldStones(p);
         c.getSource().sendSuccess(() -> Component.translatable("infinity.tree.header", Component.translatable("infinity.skill." + s.key + "_stone"))
                 .withStyle(ChatFormatting.GOLD), false);
@@ -167,6 +185,13 @@ public final class TreeCommand {
         }
         c.getSource().sendFailure(StoneProgress.describe(r));
         return 0;
+    }
+
+    /** A node the caller may name: hidden ones answer exactly like a node that does not exist, for every command and every permission level. */
+    private static StoneTree.Node visible(CommandContext<CommandSourceStack> c, Stone s, String id) {
+        StoneTree.Node n = StoneTree.of(s).nodes.get(id);
+        ServerPlayer p = c.getSource().getPlayer();
+        return n == null || p == null || StoneTier.hidden(p, n) ? null : n;
     }
 
     private TreeCommand() {}

@@ -15,6 +15,9 @@
       "id": "minecraft:filled_map",
       "required": false
     },
-    "infinity:uncrafter"
+    {
+      "id": "infinity:uncrafter",
+      "required": false
+    }
   ]
 }

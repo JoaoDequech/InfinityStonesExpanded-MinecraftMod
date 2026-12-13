@@ -34,6 +34,13 @@ public final class DustFluid {
     public static final DeferredHolder<Fluid, BaseFlowingFluid.Flowing> AETHER_FLOWING = FLUIDS.register("flowing_aether_dust", () -> new BaseFlowingFluid.Flowing(aether()));
     private static BaseFlowingFluid.Properties aether() { return new BaseFlowingFluid.Properties(AETHER_TYPE, AETHER_SOURCE, AETHER_FLOWING); }
 
+    /** Chronal Dust (Time line), drawn as drifting emerald grains. */
+    public static final DeferredHolder<FluidType, FluidType> CHRONAL_TYPE = TYPES.register("chronal_dust", () -> new FluidType(FluidType.Properties.create()
+            .descriptionId("fluid.infinity.chronal_dust").density(400).viscosity(600).lightLevel(6).canSwim(false).canDrown(false).canPushEntity(false)));
+    public static final DeferredHolder<Fluid, BaseFlowingFluid.Source> CHRONAL_SOURCE = FLUIDS.register("chronal_dust", () -> new BaseFlowingFluid.Source(chronal()));
+    public static final DeferredHolder<Fluid, BaseFlowingFluid.Flowing> CHRONAL_FLOWING = FLUIDS.register("flowing_chronal_dust", () -> new BaseFlowingFluid.Flowing(chronal()));
+    private static BaseFlowingFluid.Properties chronal() { return new BaseFlowingFluid.Properties(CHRONAL_TYPE, CHRONAL_SOURCE, CHRONAL_FLOWING); }
+
     public static void register(IEventBus bus) { TYPES.register(bus); FLUIDS.register(bus); }
 
     private DustFluid() {}

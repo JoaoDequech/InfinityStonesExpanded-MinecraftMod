@@ -33,6 +33,7 @@ public class VoidCondenserBlockEntity extends DustMakerBlockEntity {
     @Override protected String nameKey() { return "block.infinity.void_condenser"; }
     @Override protected ChatFormatting nameColour() { return ChatFormatting.AQUA; }
     @Override protected int[] yields() { return new int[]{EYE_YIELD, RESIDUE_YIELD}; }
+    @Override protected String yieldKey() { return "infinity.machine.yield"; }
     @Override protected void onBatch(ServerLevel sl) {
         sl.playSound(null, worldPosition, SoundEvents.ENDER_EYE_DEATH, SoundSource.BLOCKS, 0.6F, 0.8F + sl.random.nextFloat() * 0.3F);
     }

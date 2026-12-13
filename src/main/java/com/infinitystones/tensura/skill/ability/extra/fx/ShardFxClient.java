@@ -57,8 +57,10 @@ public final class ShardFxClient {
 
     /** A mini gem shattering: holographic shards fly out, glitch and fade. */
     private static final class Burst {
-        final Vec3 pos; final int rgb, seed; int age;
-        Burst(Vec3 pos, int rgb, int seed) { this.pos = pos; this.rgb = rgb; this.seed = seed; }
+        final Vec3 pos; final int rgb, seed; final float scale; int age;
+        Burst(Vec3 pos, int rgb, int seed) { this(pos, rgb, seed, 1F, 0); }
+        /** delay: ticks before it shows (age starts negative). */
+        Burst(Vec3 pos, int rgb, int seed, float scale, int delay) { this.pos = pos; this.rgb = rgb; this.seed = seed; this.scale = scale; this.age = -delay; }
     }
 
     private static final List<Burst> BURSTS = new ArrayList<>();
@@ -67,6 +69,7 @@ public final class ShardFxClient {
     public static void burst(ShardNet.BurstMsg m) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null) return;
+        if (m.stone() == com.infinitystones.tensura.shard.ShardRules.GAUNTLET) { gauntletBurst(mc, m); return; }
         int st = Mth.clamp(m.stone(), 0, Stone.values().length - 1);
         int rgb = Stone.values()[st].color() & 0xFFFFFF;
         if (BURSTS.size() > 24) BURSTS.remove(0);
@@ -76,6 +79,30 @@ public final class ShardFxClient {
             Vec3 d = new Vec3(RNG.nextGaussian(), RNG.nextGaussian(), RNG.nextGaussian()).normalize().scale(0.05 + RNG.nextDouble() * 0.2);
             mc.level.addParticle(i % 3 == 0 ? ParticleTypes.ELECTRIC_SPARK : i % 3 == 1 ? ParticleTypes.END_ROD : new DustParticleOptions(col, 0.9F),
                     m.x(), m.y(), m.z(), d.x, d.y, d.z);
+        }
+    }
+
+    /**
+     * The Baby Gauntlet dying: a big cyan hologram tear first, then its six stones' colours burst one after another in a
+     * rising spiral (a tick apart), then a white flash, with a shower of sparks and dust in all six colours.
+     */
+    private static void gauntletBurst(Minecraft mc, ShardNet.BurstMsg m) {
+        Vec3 c = new Vec3(m.x(), m.y(), m.z());
+        while (BURSTS.size() > 16) BURSTS.remove(0);
+        BURSTS.add(new Burst(c, com.infinitystones.tensura.shard.ShardRules.HOLO_RGB, RNG.nextInt(), 2.4F, 0));
+        Stone[] st = Stone.values();
+        for (int i = 0; i < st.length; i++) {
+            double a = i * Math.PI / 3;
+            Vec3 p = c.add(Math.cos(a) * 0.35, 0.08 * i, Math.sin(a) * 0.35);
+            BURSTS.add(new Burst(p, st[i].color() & 0xFFFFFF, RNG.nextInt(), 1.5F, 2 + i * 2));
+        }
+        BURSTS.add(new Burst(c.add(0, 0.4, 0), 0xFFFFFF, RNG.nextInt(), 3.0F, 15));
+        for (int i = 0; i < 90; i++) {
+            int rgb = st[i % st.length].color() & 0xFFFFFF;
+            var col = new Vector3f((rgb >> 16 & 255) / 255F, (rgb >> 8 & 255) / 255F, (rgb & 255) / 255F);
+            Vec3 d = new Vec3(RNG.nextGaussian(), RNG.nextGaussian() * 0.7 + 0.3, RNG.nextGaussian()).normalize().scale(0.1 + RNG.nextDouble() * 0.35);
+            mc.level.addParticle(i % 4 == 0 ? ParticleTypes.ELECTRIC_SPARK : i % 4 == 1 ? ParticleTypes.END_ROD : new DustParticleOptions(col, 1.3F),
+                    c.x, c.y, c.z, d.x, d.y, d.z);
         }
     }
 
@@ -91,8 +118,7 @@ public final class ShardFxClient {
             return;
         }
         ANIMS.removeIf(a -> a.entity == m.entity());
-        int st = Mth.clamp(m.stone(), 0, Stone.values().length - 1);
-        ANIMS.add(new Anim(m.entity(), Stone.values()[st].color() & 0xFFFFFF));
+        ANIMS.add(new Anim(m.entity(), com.infinitystones.tensura.shard.ShardRules.rgb(m.stone())));
     }
 
     @SubscribeEvent
@@ -358,7 +384,8 @@ public final class ShardFxClient {
     }
 
     private static void drawBurst(Draw d, Burst b, float pt, PoseStack ps, MultiBufferSource buf, boolean textured) {
-        float t = b.age + pt;
+        if (b.age < 0) return; // still waiting for its turn
+        float t = b.age + pt, k = b.scale;
         float life = Mth.clamp(t / BURST_LIFE, 0, 1);
         float cap = ShardShaders.glow();
         float al = (float) Math.pow(1 - life, 1.2) * cap;
@@ -367,8 +394,8 @@ public final class ShardFxClient {
         if (textured) {
             float f = Mth.clamp(1 - t / 9F, 0, 1);
             if (f > 0) {
-                d.flare(ps, buf, b.pos, (0.5F + 1.9F * f) * ShardShaders.radius(), 0xFFFFFF, f * cap, t);
-                d.flare(ps, buf, b.pos, (0.8F + 2.6F * f) * ShardShaders.radius(), rgb, 0.8F * f * cap, -t * 0.5F);
+                d.flare(ps, buf, b.pos, (0.5F + 1.9F * f) * ShardShaders.radius() * k, 0xFFFFFF, f * cap, t);
+                d.flare(ps, buf, b.pos, (0.8F + 2.6F * f) * ShardShaders.radius() * k, rgb, 0.8F * f * cap, -t * 0.5F);
             }
             return;
         }
@@ -377,19 +404,19 @@ public final class ShardFxClient {
             d.color(0xFFFFFF);
             for (int i = 0; i < 4; i++) {
                 float jump = hash(b.seed + i, (int) (t * 1.5F));
-                double dy = (jump - 0.5) * 0.7, len = 0.12 + hash(b.seed, i + (int) t) * 0.4;
+                double dy = (jump - 0.5) * 0.7 * k, len = (0.12 + hash(b.seed, i + (int) t) * 0.4) * k;
                 Vec3 o = b.pos.add(0, dy, 0);
                 Vec3 axis = i % 2 == 0 ? new Vec3(1, 0, 0) : new Vec3(0, 0, 1);
                 d.line(o.subtract(axis.scale(len)), o.add(axis.scale(len)), 0.006F, 0.8F * (1 - t / 9F) * cap);
             }
         }
         d.color(rgb);
-        d.ringN(b.pos, new Vec3(0, 1, 0), 0.1F + 1.3F * easeOut(life * 1.6F), 0.03F, 0.7F * (1 - life) * cap, 0);
+        d.ringN(b.pos, new Vec3(0, 1, 0), (0.1F + 1.3F * easeOut(life * 1.6F)) * k, 0.03F * k, 0.7F * (1 - life) * cap, 0);
         for (int i = 0; i < FRAGMENTS; i++) {
             if (hash(b.seed + i, b.age / 2) < 0.16F + life * 0.2F) continue;                       // glitch: flickers out for a moment
             Vec3 dir = new Vec3(hash(b.seed, i * 3) - 0.5, hash(b.seed, i * 3 + 1) - 0.4, hash(b.seed, i * 3 + 2) - 0.5).normalize();
             double speed = 0.05 + hash(b.seed, i + 77) * 0.16;
-            double dist = speed * t * (1 - t / (2.0 * BURST_LIFE));
+            double dist = speed * t * (1 - t / (2.0 * BURST_LIFE)) * k;
             Vec3 p = b.pos.add(dir.scale(dist)).add(0, -0.0042 * t * t, 0);
             if (hash(b.seed + i, b.age / 3 + 9) < 0.28F)                                           // glitch: snaps to a coarse grid
                 p = new Vec3(Math.round(p.x * 20) / 20.0, Math.round(p.y * 20) / 20.0, Math.round(p.z * 20) / 20.0);
@@ -398,7 +425,7 @@ public final class ShardFxClient {
             double ang = t * (0.3 + hash(b.seed, i + 500) * 0.5);
             Vec3 u = u0.scale(Math.cos(ang)).add(axis.cross(u0).scale(Math.sin(ang)));
             Vec3 v = axis.cross(u);
-            float size = 0.045F + hash(b.seed, i + 600) * 0.07F;
+            float size = (0.045F + hash(b.seed, i + 600) * 0.07F) * (0.6F + 0.4F * k);
             Vec3 a1 = p.add(u.scale(size)), a2 = p.add(u.scale(-size * 0.5).add(v.scale(size * 0.87))), a3 = p.add(u.scale(-size * 0.5).subtract(v.scale(size * 0.87)));
             boolean white = hash(b.seed + i, b.age) < 0.3F;
             d.color(white ? 0xFFFFFF : rgb);

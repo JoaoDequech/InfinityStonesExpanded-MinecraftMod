@@ -1,0 +1,8 @@
+{
+  "variants": {
+    "facing=north": { "model": "infinity:block/space/fold_belt_gate" },
+    "facing=south": { "model": "infinity:block/space/fold_belt_gate", "y": 180 },
+    "facing=west": { "model": "infinity:block/space/fold_belt_gate", "y": 270 },
+    "facing=east": { "model": "infinity:block/space/fold_belt_gate", "y": 90 }
+  }
+}

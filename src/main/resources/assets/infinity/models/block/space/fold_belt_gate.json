@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "top": "infinity:block/space/fold_belt_gate_top",
+    "bottom": "infinity:block/space/fold_belt_gate_bottom",
+    "front": "infinity:block/space/fold_belt_gate_front",
+    "side": "infinity:block/space/fold_belt_gate_side"
+  }
+}

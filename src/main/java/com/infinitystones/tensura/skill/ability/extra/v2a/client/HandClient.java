@@ -143,7 +143,7 @@ public final class HandClient {
             k.setDown(false);
         }
         if (mc.screen != null && !allowedScreen(mc.screen)) mc.setScreen(null);
-        face(mc.player);
+        // the held player cannot move but looks around freely (user 11/12)
     }
 
     @SubscribeEvent
@@ -177,20 +177,6 @@ public final class HandClient {
             holdTicks++;
             if (holdTicks >= 8 && holdTicks % 3 == 0) send(1);
         } else holdTicks = 0;
-    }
-    /** The held player faces the camera and cannot turn. */
-    private static void face(LocalPlayer p) {
-        float yaw = shotYaw + 180F;
-        p.setYRot(yaw); p.yRotO = yaw;
-        p.setXRot(0F); p.xRotO = 0F;
-        p.yHeadRot = yaw; p.yHeadRotO = yaw;
-        p.yBodyRot = yaw; p.yBodyRotO = yaw;
-    }
-
-    @SubscribeEvent
-    public static void frame(RenderFrameEvent.Pre e) {
-        Minecraft mc = Minecraft.getInstance();
-        if (mode == 1 && mc.player != null) face(mc.player);
     }
 
     @SubscribeEvent

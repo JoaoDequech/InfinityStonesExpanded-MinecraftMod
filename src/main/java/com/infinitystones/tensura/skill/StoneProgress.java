@@ -1,7 +1,5 @@
 package com.infinitystones.tensura.skill;
 
-import io.github.manasmods.manascore.skill.api.ManasSkillInstance;
-import io.github.manasmods.manascore.skill.api.SkillAPI;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -23,29 +21,10 @@ import java.util.Set;
  * a node is unlocked when it is bought (or free), all parent nodes are unlocked and all required stones are carried.
  */
 public final class StoneProgress {
-    private static final String BOUGHT = "infinity_bought";
+    /** True once the player has learned this stone (first time carrying it). */
+    public static boolean learned(Player player, Stone stone) { return StoneData.learned(player, stone); }
 
-    public static Optional<ManasSkillInstance> instance(Player player, Stone stone) {
-        return SkillAPI.getSkillsFrom(player).getSkill(stone.skillId());
-    }
-
-    public static Set<String> bought(ManasSkillInstance inst) {
-        Set<String> out = new HashSet<>();
-        CompoundTag tag = inst.getTag();
-        if (tag != null && tag.contains(BOUGHT, Tag.TAG_LIST)) {
-            ListTag list = tag.getList(BOUGHT, Tag.TAG_STRING);
-            for (int i = 0; i < list.size(); i++) out.add(list.getString(i));
-        }
-        return out;
-    }
-
-    private static boolean isBought(ManasSkillInstance inst, String nodeId) {
-        CompoundTag tag = inst.getTag();
-        if (tag == null || !tag.contains(BOUGHT, Tag.TAG_LIST)) return false;
-        ListTag list = tag.getList(BOUGHT, Tag.TAG_STRING);
-        for (int i = 0, n = list.size(); i < n; i++) if (list.getString(i).equals(nodeId)) return true;
-        return false;
-    }
+    public static Set<String> bought(Player player, Stone stone) { return StoneData.bought(player, stone); }
 
     public static boolean isUnlocked(Player player, Stone stone, String nodeId) {
         return isUnlocked(player, stone, nodeId, heldStones(player), 0);
@@ -75,9 +54,8 @@ public final class StoneProgress {
         if (depth == 0 && com.infinitystones.tensura.shard.ShardGrants.grants(player, stone, nodeId)) return true; // lent by a mini gem
         boolean veiled = StoneTier.hidden(player, node);
         if (veiled && depth == 0) return false;
-        Optional<ManasSkillInstance> inst = instance(player, stone);
-        if (inst.isEmpty()) return false;
-        if (!veiled && node.cost() != null && !isBought(inst.get(), nodeId)) return false;
+        if (!StoneData.learned(player, stone)) return false;
+        if (!veiled && node.cost() != null && !StoneData.bought(player, stone).contains(nodeId)) return false;
         for (String parent : node.parents()) if (!isUnlocked(player, stone, parent, held, depth + 1)) return false;
         for (String power : node.requiresPowers()) {
             Stone other = Stone.byOriginalPower(power);
@@ -95,9 +73,8 @@ public final class StoneProgress {
         if (node == null || StoneTier.hidden(player, node)) return BuyResult.UNKNOWN_NODE;
         if (node.cost() == null) return BuyResult.NOT_BUYABLE;
         if (!stone.ownedBy(player)) return BuyResult.NEED_STONE;
-        Optional<ManasSkillInstance> inst = instance(player, stone);
-        if (inst.isEmpty()) return BuyResult.NEED_STONE;
-        if (bought(inst.get()).contains(nodeId)) return BuyResult.ALREADY_OWNED;
+        StoneData.learn(player, stone);
+        if (StoneData.bought(player, stone).contains(nodeId)) return BuyResult.ALREADY_OWNED;
         Set<Stone> held = heldStones(player);
         for (String parent : node.parents()) if (!parentOk(player, stone, parent, held)) return BuyResult.LOCKED_PARENT;
         for (String power : node.requiresPowers()) {
@@ -105,29 +82,20 @@ public final class StoneProgress {
             if (other != null && !other.ownedBy(player)) return BuyResult.NEED_OTHER_STONES;
         }
         if (!pay(player, node.cost())) return BuyResult.NOT_ENOUGH;
-        CompoundTag tag = inst.get().getOrCreateTag();
-        ListTag list = tag.contains(BOUGHT, Tag.TAG_LIST) ? tag.getList(BOUGHT, Tag.TAG_STRING) : new ListTag();
-        list.add(StringTag.valueOf(nodeId));
-        tag.put(BOUGHT, list);
-        inst.get().markDirty();
-        SkillAPI.getSkillsFrom(player).markDirty();
+        StoneData.addBought(player, stone, nodeId);
         NodeEffects.onBought(player, stone, node);
         return BuyResult.OK;
     }
 
-    /** Dev command only (-Dinfinity.dev): marks every node of each learned stone as bought. Returns stones touched. */
+    /** Test tools only: learns all six stones and marks every node as bought (was: only stones already learned, so a test tag gave one stone). */
     public static int devGrantAll(ServerPlayer player) {
         int n = 0;
         for (Stone stone : Stone.values()) {
-            Optional<ManasSkillInstance> inst = instance(player, stone);
-            if (inst.isEmpty()) continue;
-            ListTag list = new ListTag();
-            for (String id : StoneTree.of(stone).nodes.keySet()) list.add(StringTag.valueOf(id));
-            inst.get().getOrCreateTag().put(BOUGHT, list);
-            inst.get().markDirty();
+            StoneData.learn(player, stone);
+            // never the attuned tier: hidden powers are reached only through the name-tag path, no command grants them
+            StoneData.setBought(player, stone, StoneTree.of(stone).nodes.values().stream().filter(nd -> !nd.upper()).map(StoneTree.Node::id).collect(java.util.stream.Collectors.toSet()));
             n++;
         }
-        SkillAPI.getSkillsFrom(player).markDirty();
         return n;
     }
 
@@ -135,16 +103,11 @@ public final class StoneProgress {
     public static boolean grantMissing(ServerPlayer player) {
         boolean changed = false;
         for (Stone stone : Stone.values()) {
-            Optional<ManasSkillInstance> inst = instance(player, stone);
-            if (inst.isEmpty()) continue;
-            if (bought(inst.get()).containsAll(StoneTree.of(stone).nodes.keySet())) continue;
-            ListTag list = new ListTag();
-            for (String id : StoneTree.of(stone).nodes.keySet()) list.add(StringTag.valueOf(id));
-            inst.get().getOrCreateTag().put(BOUGHT, list);
-            inst.get().markDirty();
+            if (!StoneData.learned(player, stone)) continue;
+            if (StoneData.bought(player, stone).containsAll(StoneTree.of(stone).nodes.keySet())) continue;
+            StoneData.setBought(player, stone, StoneTree.of(stone).nodes.keySet());
             changed = true;
         }
-        if (changed) SkillAPI.getSkillsFrom(player).markDirty();
         return changed;
     }
 
@@ -153,6 +116,7 @@ public final class StoneProgress {
         if ("xp_levels".equals(cost.type())) {
             if (player.experienceLevel < cost.amount()) return false;
             player.giveExperienceLevels(-cost.amount());
+            StoneData.addPaid(player, "xp", cost.amount());
             return true;
         }
         if (!cost.isItem() || cost.item() == null) return false;
@@ -169,7 +133,38 @@ public final class StoneProgress {
             left -= take;
         }
         player.getInventory().setChanged();
+        StoneData.addPaid(player, cost.item().toString(), cost.amount());
         return true;
+    }
+
+    /** Share of what was paid that the Reset gives back (user 11/12: 60%, to discourage swapping builds). */
+    public static final int REFUND_PERCENT = 60;
+
+    /**
+     * The Reset: every bought node of the six stones is forgotten, switches go off, the hidden tier is dropped, and 60% of
+     * what was really paid (items and XP levels) comes back. Free grants (test tags, Tensura skills) refund nothing.
+     * Returns {items refunded, XP levels refunded}.
+     */
+    public static int[] resetAll(ServerPlayer player) {
+        for (Stone stone : Stone.values()) if (StoneData.learned(player, stone)) StoneData.setBought(player, stone, java.util.Set.of());
+        StoneTier.clear(player);
+        NodeEffects.resetSwitches(player);
+        net.minecraft.nbt.CompoundTag paid = StoneData.takePaid(player);
+        int items = 0, xp = 0;
+        for (String key : paid.getAllKeys()) {
+            int back = paid.getInt(key) * REFUND_PERCENT / 100;
+            if (back <= 0) continue;
+            if ("xp".equals(key)) { xp = back; player.giveExperienceLevels(back); continue; }
+            Item item = BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.parse(key));
+            items += back;
+            while (back > 0) {
+                ItemStack s = new ItemStack(item, Math.min(back, item.getDefaultMaxStackSize()));
+                back -= s.getCount();
+                if (!player.getInventory().add(s)) player.drop(s, false);
+            }
+        }
+        StoneData.sync(player);
+        return new int[]{items, xp};
     }
 
     public static Component describe(BuyResult r) {

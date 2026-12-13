@@ -55,6 +55,7 @@ public final class FxClient {
             case FxNet.BROKEN_TINT -> { broken = f.life(); return; }
             case FxNet.NIGHTMARE -> { nightmare = f.life(); return; }
             case FxNet.AVATAR_TINT -> { avatar = f.life(); return; }
+            case FxNet.SINK -> { com.infinitystones.tensura.skill.ability.extra.fear.client.SinkClient.start(f.ea(), f.life()); return; }
             default -> { }
         }
         if (f.id() == 0 || !KEYED.containsKey(f.id())) cue(f, false);

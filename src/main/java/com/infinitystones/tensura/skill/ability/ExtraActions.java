@@ -38,7 +38,7 @@ public final class ExtraActions {
             case "infinity:gauntlet_undo_death" -> UndoDeath.press(p);
             case "infinity:soul_possession" -> alt ? com.infinitystones.tensura.soul.Possession.openPlayerMenu(p) : com.infinitystones.tensura.soul.Possession.possessAimedMob(p);
             case "infinity:soul_capture" -> com.infinitystones.tensura.soul.SoulJar.press(p, alt);
-            default -> null;
+            default -> com.infinitystones.tensura.gauntlet.act.Acts.press(p, n.originalType(), alt);
         };
     }
 

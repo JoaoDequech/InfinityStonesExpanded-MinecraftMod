@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "bottom": "infinity:block/space/fold_elevator_bottom",
+    "top": "infinity:block/space/fold_elevator_top",
+    "side": "infinity:block/space/fold_elevator_side"
+  }
+}

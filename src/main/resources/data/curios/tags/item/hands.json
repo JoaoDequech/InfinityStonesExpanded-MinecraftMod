@@ -1,7 +1,7 @@
 {
-    "replace": false,
-    "values":[
-        "infinity:infinity_gauntlet"
-       
-    ]
+  "replace": false,
+  "values": [
+    "infinity:infinity_gauntlet",
+    "infinity:mini_gauntlet"
+  ]
 }

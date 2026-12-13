@@ -1,0 +1,11 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "down": "infinity:block/fold_bulwark_bottom",
+    "up": "infinity:block/fold_bulwark_top",
+    "north": "infinity:block/fold_bulwark_side",
+    "south": "infinity:block/fold_bulwark_side",
+    "east": "infinity:block/fold_bulwark_side",
+    "west": "infinity:block/fold_bulwark_side"
+  }
+}

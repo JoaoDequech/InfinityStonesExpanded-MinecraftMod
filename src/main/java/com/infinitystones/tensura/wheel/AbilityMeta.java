@@ -120,7 +120,8 @@ public final class AbilityMeta {
     /** The setting as this player may use it. */
     public static @Nullable SettingSpec setting(StoneTree.Node n, net.minecraft.world.entity.player.Player p) {
         SettingSpec s = setting(n);
-        return s == null || (p != null && StoneTier.has(p, n.stone())) ? s : s.limited();
+        return s == null || (p != null && (StoneTier.has(p, n.stone())
+                || com.infinitystones.tensura.shard.ShardGrants.lendsHidden(p, n.stone(), n.id()))) ? s : s.limited();
     }
 
     /** Channel = started and stopped from the wheel (no key holding). */

@@ -9,10 +9,13 @@
     "GhostTrackingMixin",
     "ChunkMapMixin",
     "TrackedEntityMixin",
-    "PlayerSoundMixin"
+    "PlayerSoundMixin",
+    "PlayerAstralMixin"
   ],
   "client": [
     "HumanoidModelMixin",
+    "PlayerModelMixin",
+    "WalkAnimationAccess",
     "ItemInHandMixin",
     "GlowMixin"
   ],

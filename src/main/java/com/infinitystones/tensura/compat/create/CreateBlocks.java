@@ -123,6 +123,27 @@ public final class CreateBlocks {
     public static final DeferredBlock<Block> CRIMSON_CASING = BLOCKS.registerSimpleBlock("crimson_casing",
             BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_RED).sound(SoundType.NETHERITE_BLOCK).strength(2.0F, 6.0F));
     public static final DeferredItem<BlockItem> CRIMSON_CASING_ITEM = BLOCK_ITEMS.registerSimpleBlockItem("crimson_casing", CRIMSON_CASING);
+
+    // --- Aether infrastructure (pipe, window, valve, tank) ---
+    public static final DeferredBlock<com.infinitystones.tensura.compat.create.reality.AetherPipeBlock> AETHER_PIPE = BLOCKS.register("aether_pipe",
+            () -> new com.infinitystones.tensura.compat.create.reality.AetherPipeBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_RED)
+                    .sound(SoundType.METAL).strength(3.0F, 8.0F).requiresCorrectToolForDrops().noOcclusion()));
+    public static final DeferredItem<BlockItem> AETHER_PIPE_ITEM = BLOCK_ITEMS.registerSimpleBlockItem("aether_pipe", AETHER_PIPE);
+
+    public static final DeferredBlock<com.infinitystones.tensura.compat.create.reality.AetherPipeWindowBlock> AETHER_PIPE_WINDOW = BLOCKS.register("aether_pipe_window",
+            () -> new com.infinitystones.tensura.compat.create.reality.AetherPipeWindowBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_RED)
+                    .sound(SoundType.METAL).strength(3.0F, 8.0F).requiresCorrectToolForDrops().noOcclusion()));
+    public static final DeferredItem<BlockItem> AETHER_PIPE_WINDOW_ITEM = BLOCK_ITEMS.registerSimpleBlockItem("aether_pipe_window", AETHER_PIPE_WINDOW);
+
+    public static final DeferredBlock<com.infinitystones.tensura.compat.create.reality.AetherValveBlock> AETHER_VALVE = BLOCKS.register("aether_valve",
+            () -> new com.infinitystones.tensura.compat.create.reality.AetherValveBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_RED)
+                    .sound(SoundType.METAL).strength(3.0F, 8.0F).requiresCorrectToolForDrops().noOcclusion()));
+    public static final DeferredItem<BlockItem> AETHER_VALVE_ITEM = BLOCK_ITEMS.registerSimpleBlockItem("aether_valve", AETHER_VALVE);
+
+    public static final DeferredBlock<com.infinitystones.tensura.compat.create.reality.AetherTankBlock> AETHER_TANK = BLOCKS.register("aether_tank",
+            () -> new com.infinitystones.tensura.compat.create.reality.AetherTankBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_RED)
+                    .sound(SoundType.METAL).strength(3.0F, 8.0F).requiresCorrectToolForDrops().noOcclusion().lightLevel(s -> 5)));
+    public static final DeferredItem<BlockItem> AETHER_TANK_ITEM = BLOCK_ITEMS.registerSimpleBlockItem("aether_tank", AETHER_TANK);
     /** Half-built Reality Mechanism on the sequenced assembly belt. */
     public static final DeferredItem<Item> INCOMPLETE_UNWEAVING_CORE = BLOCK_ITEMS.register("incomplete_unweaving_core",
             () -> new com.simibubi.create.content.processing.sequenced.SequencedAssemblyItem(new Item.Properties()));
@@ -174,6 +195,51 @@ public final class CreateBlocks {
             () -> new com.infinitystones.tensura.compat.create.space.FoldVeilBlock(BlockBehaviour.Properties.of().noCollission().noLootTable()
                     .replaceable().noOcclusion().instabreak().pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY)
                     .isValidSpawn((st, l, p, e) -> false).isRedstoneConductor((st, l, p) -> false).isSuffocating((st, l, p) -> false)));
+
+    // --- Space line: Spatial Compressor (9 blocks → 1 Folded Block, kinetic) ---
+    public static final DeferredBlock<com.infinitystones.tensura.compat.create.space.SpatialCompressorBlock> SPATIAL_COMPRESSOR = BLOCKS.register("spatial_compressor",
+            () -> new com.infinitystones.tensura.compat.create.space.SpatialCompressorBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLUE)
+                    .sound(SoundType.METAL).strength(4.0F, 10.0F).requiresCorrectToolForDrops().noOcclusion()));
+    public static final DeferredItem<BlockItem> SPATIAL_COMPRESSOR_ITEM = BLOCK_ITEMS.registerSimpleBlockItem("spatial_compressor", SPATIAL_COMPRESSOR);
+
+    // --- Space line: Fold Belt Gate (item teleporter between paired gates, kinetic) ---
+    public static final DeferredBlock<com.infinitystones.tensura.compat.create.space.FoldBeltGateBlock> FOLD_BELT_GATE = BLOCKS.register("fold_belt_gate",
+            () -> new com.infinitystones.tensura.compat.create.space.FoldBeltGateBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLUE)
+                    .sound(SoundType.METAL).strength(3.0F, 8.0F).requiresCorrectToolForDrops().noOcclusion()));
+    public static final DeferredItem<BlockItem> FOLD_BELT_GATE_ITEM = BLOCK_ITEMS.registerSimpleBlockItem("fold_belt_gate", FOLD_BELT_GATE);
+
+    // --- Space line: Gravity Well (entity item collector, kinetic) ---
+    public static final DeferredBlock<com.infinitystones.tensura.compat.create.space.GravityWellBlock> GRAVITY_WELL = BLOCKS.register("gravity_well",
+            () -> new com.infinitystones.tensura.compat.create.space.GravityWellBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLUE)
+                    .sound(SoundType.METAL).strength(4.0F, 10.0F).requiresCorrectToolForDrops().noOcclusion()));
+    public static final DeferredItem<BlockItem> GRAVITY_WELL_ITEM = BLOCK_ITEMS.registerSimpleBlockItem("gravity_well", GRAVITY_WELL);
+    public static final DeferredBlock<com.infinitystones.tensura.compat.create.space.FoldElevatorBlock> FOLD_ELEVATOR = BLOCKS.register("fold_elevator",
+            () -> new com.infinitystones.tensura.compat.create.space.FoldElevatorBlock(BlockBehaviour.Properties.ofFullCopy(net.minecraft.world.level.block.Blocks.IRON_BLOCK)));
+    public static final DeferredItem<BlockItem> FOLD_ELEVATOR_ITEM = BLOCK_ITEMS.registerSimpleBlockItem("fold_elevator", FOLD_ELEVATOR);
+
+    // --- Space line: Fold Bulwark (area shield, kinetic) ---
+    public static final DeferredBlock<com.infinitystones.tensura.compat.create.space.FoldBulwarkBlock> FOLD_BULWARK = BLOCKS.register("fold_bulwark",
+            () -> new com.infinitystones.tensura.compat.create.space.FoldBulwarkBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLUE)
+                    .sound(SoundType.METAL).strength(5.0F, 12.0F).requiresCorrectToolForDrops().noOcclusion()));
+    public static final DeferredItem<BlockItem> FOLD_BULWARK_ITEM = BLOCK_ITEMS.registerSimpleBlockItem("fold_bulwark", FOLD_BULWARK);
+
+    // --- Space line: Stellar Cartographer (structure scanner, kinetic) ---
+    public static final DeferredBlock<com.infinitystones.tensura.compat.create.space.StellarCartographerBlock> STELLAR_CARTOGRAPHER = BLOCKS.register("stellar_cartographer",
+            () -> new com.infinitystones.tensura.compat.create.space.StellarCartographerBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLUE)
+                    .sound(SoundType.METAL).strength(5.0F, 12.0F).requiresCorrectToolForDrops().noOcclusion()));
+    public static final DeferredItem<BlockItem> STELLAR_CARTOGRAPHER_ITEM = BLOCK_ITEMS.registerSimpleBlockItem("stellar_cartographer", STELLAR_CARTOGRAPHER);
+
+    // --- Time line ---
+    public static final DeferredBlock<com.infinitystones.tensura.compat.create.time.ChronalGrinderBlock> CHRONAL_GRINDER = BLOCKS.register("chronal_grinder",
+            () -> new com.infinitystones.tensura.compat.create.time.ChronalGrinderBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_GREEN)
+                    .sound(SoundType.METAL).strength(3.0F, 8.0F).requiresCorrectToolForDrops().noOcclusion().lightLevel(s -> 5)));
+    public static final DeferredItem<BlockItem> CHRONAL_GRINDER_ITEM = BLOCK_ITEMS.registerSimpleBlockItem("chronal_grinder", CHRONAL_GRINDER);
+
+    // --- Time line: Temporal Chime (redstone pulse clock, kinetic) ---
+    public static final DeferredBlock<com.infinitystones.tensura.compat.create.time.TemporalChimeBlock> TEMPORAL_CHIME = BLOCKS.register("temporal_chime",
+            () -> new com.infinitystones.tensura.compat.create.time.TemporalChimeBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_GREEN)
+                    .sound(SoundType.METAL).strength(3.0F, 8.0F).requiresCorrectToolForDrops().noOcclusion().lightLevel(s -> 7)));
+    public static final DeferredItem<BlockItem> TEMPORAL_CHIME_ITEM = BLOCK_ITEMS.registerSimpleBlockItem("temporal_chime", TEMPORAL_CHIME);
 
     private CreateBlocks() {}
 }

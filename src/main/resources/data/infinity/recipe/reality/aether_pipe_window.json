@@ -1,0 +1,14 @@
+{
+  "neoforge:conditions": [
+    { "type": "neoforge:mod_loaded", "modid": "create" },
+    { "type": "infinity:reality_line" }
+  ],
+  "type": "create:deploying",
+  "ingredients": [
+    { "item": "infinity:aether_pipe" },
+    { "item": "minecraft:glass_pane" }
+  ],
+  "results": [
+    { "id": "infinity:aether_pipe_window", "count": 1 }
+  ]
+}

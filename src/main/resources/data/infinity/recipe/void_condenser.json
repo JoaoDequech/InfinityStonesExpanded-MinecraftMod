@@ -5,31 +5,70 @@
       "modid": "create"
     }
   ],
-  "type": "minecraft:crafting_shaped",
-  "pattern": [
-    "BEB",
-    "SCS",
-    "AAA"
-  ],
-  "key": {
-    "B": {
-      "item": "create:brass_ingot"
-    },
-    "E": {
-      "item": "minecraft:ender_eye"
-    },
-    "S": {
-      "item": "create:shaft"
-    },
-    "C": {
-      "item": "create:andesite_casing"
-    },
-    "A": {
-      "item": "create:andesite_alloy"
-    }
+  "type": "create:sequenced_assembly",
+  "ingredient": {
+    "item": "infinity:fold_casing"
   },
-  "result": {
-    "id": "infinity:void_condenser",
-    "count": 1
+  "transitionalItem": {
+    "id": "infinity:void_condenser_unfinished"
+  },
+  "loops": 1,
+  "sequence": [
+    {
+      "type": "create:deploying",
+      "ingredients": [
+        {
+          "item": "infinity:void_condenser_unfinished"
+        },
+        {
+          "item": "minecraft:ender_eye"
+        }
+      ],
+      "results": [
+        {
+          "id": "infinity:void_condenser_unfinished"
+        }
+      ]
+    },
+    {
+      "type": "create:filling",
+      "ingredients": [
+        {
+          "item": "infinity:void_condenser_unfinished"
+        },
+        {
+          "fluid": "infinity:aether_dust",
+          "amount": 250,
+          "type": "neoforge:single"
+        }
+      ],
+      "results": [
+        {
+          "id": "infinity:void_condenser_unfinished"
+        }
+      ]
+    },
+    {
+      "type": "create:pressing",
+      "ingredients": [
+        {
+          "item": "infinity:void_condenser_unfinished"
+        }
+      ],
+      "results": [
+        {
+          "id": "infinity:void_condenser_unfinished"
+        }
+      ]
+    }
+  ],
+  "results": [
+    {
+      "count": 1,
+      "id": "infinity:void_condenser"
+    }
+  ],
+  "transitional_item": {
+    "id": "infinity:void_condenser_unfinished"
   }
 }

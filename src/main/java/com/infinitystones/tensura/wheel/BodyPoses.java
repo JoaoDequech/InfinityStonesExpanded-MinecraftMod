@@ -29,6 +29,8 @@ public final class BodyPoses {
             "construct", "shape", "mold", "build", "lattice", "matter"};
 
     public static Pose of(StoneTree.Node n) {
+        // on/off switches (flight, passives) never gesture: a channel pose here stayed up for as long as the switch was on
+        if (n.isPassiveToggle()) return new Pose(NONE, 0);
         JsonObject o = StoneTree.of(n.stone()).json(n.id());
         int ticks = o.has("pose_ticks") ? o.get("pose_ticks").getAsInt() : 0;
         int kind = o.has("pose") ? parse(o.get("pose").getAsString()) : guess(n);
@@ -57,7 +59,7 @@ public final class BodyPoses {
     private static void by(int kind, String... ids) { for (String id : ids) BY_ID.put(id, kind); }
     static {
         // utility switches: no gesture at all
-        by(NONE, "gauntlet_snap", "passive", "un-passive", "size_toggle", "save_block_on", "Save Block Off", "effects", "flight_toggle",
+        by(NONE, "gauntlet_snap", "passive", "un-passive", "size_toggle", "save_block_on", "Save Block Off", "effects", "flight_toggle", "flight-dummy",
                 "radiation_texture_toggle", "screen_toggle", "daylight_cycle_toggle", "teleport_gui", "black_hole_off", "reset_time_speed", "gauntlet_veil", "reality_hold");
         by(CALL, "meteor_gate", "meteor_storm", "celestial_annihilation_aim");
         by(RAISE, "debris_orbit");

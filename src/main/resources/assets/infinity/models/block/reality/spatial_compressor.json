@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "front": "infinity:block/reality/spatial_compressor_front",
+    "side": "infinity:block/reality/spatial_compressor_side",
+    "top": "infinity:block/reality/spatial_compressor_top"
+  }
+}

@@ -1,0 +1,75 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "create"
+    }
+  ],
+  "type": "create:sequenced_assembly",
+  "ingredient": {
+    "item": "infinity:fold_casing"
+  },
+  "loops": 2,
+  "results": [
+    {
+      "id": "infinity:fold_bulwark",
+      "count": 1
+    }
+  ],
+  "sequence": [
+    {
+      "type": "create:deploying",
+      "ingredients": [
+        {
+          "item": "infinity:fold_bulwark_unfinished"
+        },
+        {
+          "item": "infinity:void_plating"
+        }
+      ],
+      "results": [
+        {
+          "id": "infinity:fold_bulwark_unfinished"
+        }
+      ]
+    },
+    {
+      "type": "create:filling",
+      "ingredients": [
+        {
+          "item": "infinity:fold_bulwark_unfinished"
+        },
+        {
+          "type": "neoforge:single",
+          "amount": 400,
+          "fluid": "infinity:void_dust",
+          "type": "neoforge:single"
+        }
+      ],
+      "results": [
+        {
+          "id": "infinity:fold_bulwark_unfinished"
+        }
+      ]
+    },
+    {
+      "type": "create:pressing",
+      "ingredients": [
+        {
+          "item": "infinity:fold_bulwark_unfinished"
+        }
+      ],
+      "results": [
+        {
+          "id": "infinity:fold_bulwark_unfinished"
+        }
+      ]
+    }
+  ],
+  "transitionalItem": {
+    "id": "infinity:fold_bulwark_unfinished"
+  },
+  "transitional_item": {
+    "id": "infinity:fold_bulwark_unfinished"
+  }
+}

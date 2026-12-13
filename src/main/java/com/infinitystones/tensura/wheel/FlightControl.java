@@ -28,6 +28,9 @@ public final class FlightControl {
     private static final float VANILLA = 0.05F;
     private static final Set<UUID> SPEED_SET = new HashSet<>();
     private static final Set<UUID> PALADIN = new HashSet<>();
+    private static final Set<UUID> LYING = new HashSet<>();
+    /** From this flight speed level up the body lies down when flying fast (user 10/12, Palladium style). */
+    public static final int LIE_LEVEL = 4;
     private static final Map<UUID, Integer> FAST_TICKS = new HashMap<>();
     private static final Map<UUID, net.minecraft.world.phys.Vec3> LAST_POS = new HashMap<>();
 
@@ -61,11 +64,13 @@ public final class FlightControl {
         int ticks = FAST_TICKS.getOrDefault(id, 0);
         ticks = fastNow ? Math.min(ticks + 1, 10) : Math.max(ticks - 1, 0);
         if (ticks == 0) FAST_TICKS.remove(id); else FAST_TICKS.put(id, ticks);
-        boolean was = PALADIN.contains(id);
-        boolean now = was ? ticks > 0 && active && p.getAbilities().flying : ticks >= 4;
-        if (now != was) {
+        boolean was = PALADIN.contains(id), wasLie = LYING.contains(id);
+        boolean now = active && p.getAbilities().flying; // user 10/12: Palladium-like flight, the client leans the body by speed
+        boolean lie = now && level >= LIE_LEVEL;
+        if (now != was || lie != wasLie) {
             if (now) PALADIN.add(id); else PALADIN.remove(id);
-            PacketDistributor.sendToPlayersTrackingEntityAndSelf(p, new WheelPayloads.FlyPose(p.getId(), now));
+            if (lie) LYING.add(id); else LYING.remove(id);
+            PacketDistributor.sendToPlayersTrackingEntityAndSelf(p, new WheelPayloads.FlyPose(p.getId(), now, lie));
         }
     }
 
@@ -80,16 +85,16 @@ public final class FlightControl {
     @SubscribeEvent
     public static void startTracking(PlayerEvent.StartTracking e) {
         if (e.getTarget() instanceof ServerPlayer flyer && PALADIN.contains(flyer.getUUID()) && e.getEntity() instanceof ServerPlayer viewer)
-            PacketDistributor.sendToPlayer(viewer, new WheelPayloads.FlyPose(flyer.getId(), true));
+            PacketDistributor.sendToPlayer(viewer, new WheelPayloads.FlyPose(flyer.getId(), true, LYING.contains(flyer.getUUID())));
     }
 
     @SubscribeEvent
     public static void logout(PlayerEvent.PlayerLoggedOutEvent e) {
         UUID id = e.getEntity().getUUID();
         if (SPEED_SET.remove(id) && e.getEntity() instanceof ServerPlayer sp) sp.getAbilities().setFlyingSpeed(VANILLA); // abilities are saved with the player
-        FAST_TICKS.remove(id); LAST_POS.remove(id);
+        FAST_TICKS.remove(id); LAST_POS.remove(id); LYING.remove(id);
         if (PALADIN.remove(id) && e.getEntity() instanceof ServerPlayer p)
-            PacketDistributor.sendToPlayersTrackingEntity(p, new WheelPayloads.FlyPose(p.getId(), false));
+            PacketDistributor.sendToPlayersTrackingEntity(p, new WheelPayloads.FlyPose(p.getId(), false, false));
     }
 
     private FlightControl() {}

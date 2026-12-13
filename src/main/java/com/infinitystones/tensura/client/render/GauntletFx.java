@@ -107,10 +107,8 @@ public final class GauntletFx {
         Minecraft mc = Minecraft.getInstance();
         LocalPlayer p = mc.player;
         if (p == null || mc.level == null) return;
-        InteractionHand hand = p.getMainHandItem().is(ModItems.INFINITY_GAUNTLET.get()) ? InteractionHand.MAIN_HAND
-                : p.getOffhandItem().is(ModItems.INFINITY_GAUNTLET.get()) ? InteractionHand.OFF_HAND : null;
-        if (hand == null) return;
-        HumanoidArm arm = hand == InteractionHand.MAIN_HAND ? p.getMainArm() : p.getMainArm().getOpposite();
+        if (WornGauntlet.worn(p).isEmpty()) return; // real or Baby Gauntlet, in a hand or an accessory slot
+        HumanoidArm arm = WornGauntlet.castArm(p);
         Vec3 look = p.getViewVector(1F);
         Vec3 side = look.cross(new Vec3(0, 1, 0)).normalize().scale(arm == HumanoidArm.RIGHT ? 0.35 : -0.35);
         Vec3 c = p.getEyePosition().add(look.scale(0.7)).add(side).add(0, -0.35, 0);

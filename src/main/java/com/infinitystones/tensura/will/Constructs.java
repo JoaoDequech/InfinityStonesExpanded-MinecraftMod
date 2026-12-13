@@ -68,7 +68,7 @@ public final class Constructs {
     // ---------------- entry point (validated) ----------------
 
     /** 0 list · 1 start design · 2 cancel design · 3 save design(name) · 4 copy aimed contraption(name) · 5 summon(i) ·
-     *  6 dismiss all · 7 delete(i) · 8 rename(i,name) · 9 move up(i) · 10 dismiss summoned copies of (i). */
+     *  6 dismiss all · 7 delete(i) · 8 rename(i,name) · 9 move up(i) · 10 dismiss summoned copies of (i) · 11 edit(i) · 12 star(i). */
     public static void action(ServerPlayer p, int action, int index, String name) {
         if (!allowed(p)) { if (action != 0) p.displayClientMessage(Component.translatable("infinity.wheel.locked").withStyle(ChatFormatting.GRAY), true); sync(p); return; }
         name = clean(name);
@@ -83,7 +83,7 @@ public final class Constructs {
             case 7 -> { if (index >= 0 && index < list.size()) { list.remove(index); ConstructStore.get(p.server).changed(); } }
             case 8 -> { if (index >= 0 && index < list.size() && !name.isEmpty()) {
                 String old = list.get(index).name();
-                list.set(index, new ConstructStore.Blueprint(name, list.get(index).blocks()));
+                list.set(index, new ConstructStore.Blueprint(name, list.get(index).blocks(), list.get(index).fav()));
                 ConstructStore.get(p.server).changed();
                 // summoned copies follow the new name (so "dismiss copies" still finds them)
                 for (UUID id : Bodies.constructsOf(p.serverLevel(), p.getUUID())) {
@@ -94,6 +94,11 @@ public final class Constructs {
             case 9 -> { if (index > 0 && index < list.size()) { list.add(index - 1, list.remove(index)); ConstructStore.get(p.server).changed(); } }
             case 10 -> { if (index >= 0 && index < list.size()) dismiss(p, list.get(index).name()); }
             case 11 -> { if (index >= 0 && index < list.size()) edit(p, index, list.get(index)); }
+            case 12 -> { if (index >= 0 && index < list.size()) {
+                ConstructStore.Blueprint b = list.get(index);
+                list.set(index, new ConstructStore.Blueprint(b.name(), b.blocks(), !b.fav()));
+                ConstructStore.get(p.server).changed();
+            } }
             default -> { }
         }
         sync(p);
@@ -131,7 +136,7 @@ public final class Constructs {
             ConstructStore.Blueprint bp;
             if (d.editIndex() >= 0 && d.editIndex() < list.size() && list.get(d.editIndex()).name().equals(d.editName())) {
                 // editing: the saved construct is replaced in place (same slot, same name unless a new one was typed)
-                bp = new ConstructStore.Blueprint(name.isEmpty() ? d.editName() : name, capture(level, blocks));
+                bp = new ConstructStore.Blueprint(name.isEmpty() ? d.editName() : name, capture(level, blocks), list.get(d.editIndex()).fav());
                 list.set(d.editIndex(), bp);
             } else {
                 bp = new ConstructStore.Blueprint(name.isEmpty() ? (d.editName().isEmpty() ? "Construct " + (list.size() + 1) : d.editName()) : name, capture(level, blocks));
@@ -409,9 +414,10 @@ public final class Constructs {
         List<String> names = new ArrayList<>();
         List<Integer> counts = new ArrayList<>();
         List<List<Integer>> previews = new ArrayList<>();
+        List<Boolean> favs = new ArrayList<>();
         var lookup = p.serverLevel().holderLookup(Registries.BLOCK);
         for (ConstructStore.Blueprint b : list) {
-            names.add(b.name()); counts.add(b.count());
+            names.add(b.name()); counts.add(b.count()); favs.add(b.fav());
             // compact preview for the construct wheel: x,y,z,stateId per block (first 700 blocks)
             List<Integer> flat = new ArrayList<>();
             for (int i = 0; i < Math.min(700, b.blocks().size()); i++) {
@@ -423,7 +429,7 @@ public final class Constructs {
         }
         Design d = DESIGNS.get(p.getUUID());
         PacketDistributor.sendToPlayer(p, new WheelPayloads.ConstructList(names, counts, d != null,
-                d == null ? 0 : d.blocks().size(), Bodies.constructsOf(p.serverLevel(), p.getUUID()).size(), previews));
+                d == null ? 0 : d.blocks().size(), Bodies.constructsOf(p.serverLevel(), p.getUUID()).size(), previews, favs));
     }
 
     @SubscribeEvent

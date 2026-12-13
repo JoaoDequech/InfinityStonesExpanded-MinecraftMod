@@ -61,6 +61,9 @@ public final class ShardSweep {
         final HolderLookup.Provider regs;
         final boolean deep;
         int killed, fxLeft = 3;
+        boolean gauntlet; // a Baby Gauntlet died (own message)
+        @org.jetbrains.annotations.Nullable ServerPlayer player; // whose things these are: a dying Baby hands him its gems
+        final List<ItemStack> handBack = new ArrayList<>();
 
         Ctx(ServerLevel level, Vec3 pos, boolean deep) {
             this.level = level; this.pos = pos; this.deep = deep; this.regs = level.registryAccess();
@@ -74,7 +77,10 @@ public final class ShardSweep {
 
     // ---------------------------------------------------------------- predicates
 
-    static boolean isShard(ItemStack s) { return !s.isEmpty() && s.is(ShardRegistries.MINI_JOIA.get()); }
+    /** A mini gem or a Baby Gauntlet: both live in the registry and die (shatter) the same way. */
+    static boolean isShard(ItemStack s) { return !s.isEmpty() && s.getItem() instanceof ShardItem; }
+
+    static boolean isGem(ItemStack s) { return !s.isEmpty() && s.is(ShardRegistries.MINI_JOIA.get()); }
 
     static boolean dead(ItemStack s) {
         if (!isShard(s)) return false;
@@ -88,9 +94,25 @@ public final class ShardSweep {
     static int scrub(ItemStack st, Ctx ctx) {
         if (st.isEmpty()) return KEEP;
         if (isShard(st)) {
-            if (!dead(st)) return KEEP;
+            if (!dead(st)) return st.is(ShardRegistries.MINI_GAUNTLET.get()) ? nested(st, ctx) : KEEP; // a live Baby Gauntlet loses its dead gems
             ShardData d = st.get(ShardRegistries.SHARD.get());
-            ctx.kill(d == null ? 0 : d.stone());
+            int stone = d == null ? 0 : d.stone();
+            if (stone == ShardRules.GAUNTLET) {
+                if (d != null && WITH_GEMS.remove(d.id())) { // destroyed "with its gems": they break with it
+                    ShardRegistry reg = ShardRegistry.get();
+                    for (ItemStack gem : MiniGauntletItem.gems(st)) {
+                        ShardData gd = gem.get(ShardRegistries.SHARD.get());
+                        if (gd != null && reg != null) reg.revoke(gd.id());
+                    }
+                    st.remove(DataComponents.CONTAINER);
+                } else if (ctx.player != null) { // its live mini gems go back to the player, they keep their own time
+                    for (ItemStack gem : MiniGauntletItem.gems(st)) if (!gem.isEmpty() && !dead(gem)) ctx.handBack.add(gem.copy());
+                    st.remove(DataComponents.CONTAINER);
+                } else MiniGauntletItem.release(st, ctx.level, ctx.pos); // nobody holds it: its live mini gems fall out
+                ctx.killed++;
+                ctx.gauntlet = true;
+                shatter(ctx.level, ctx.pos, stone);
+            } else ctx.kill(stone);
             return DEAD;
         }
         return ctx.deep ? nested(st, ctx) : KEEP;
@@ -171,7 +193,8 @@ public final class ShardSweep {
         return ch;
     }
 
-    private static boolean isShardTag(CompoundTag c) { return ITEM_ID.equals(c.getString("id")); }
+    // shortcut: a Baby Gauntlet dying inside a modded container's raw NBT takes its gems with it (no world position to drop them)
+    private static boolean isShardTag(CompoundTag c) { String id = c.getString("id"); return ITEM_ID.equals(id) || "infinity:mini_gauntlet".equals(id); }
 
     private static boolean deadTag(CompoundTag c) {
         try {
@@ -203,20 +226,25 @@ public final class ShardSweep {
         }
     }
 
+    /** Baby Gauntlets their creator destroyed together with the mini gems set in them (consumed by the sweep). */
+    static final java.util.Set<java.util.UUID> WITH_GEMS = java.util.concurrent.ConcurrentHashMap.newKeySet();
+
     /** Everything a player carries or has open. Returns how many were destroyed. */
     public static int scrubPlayer(ServerPlayer p, boolean deep) {
         double yaw = Math.toRadians(p.yBodyRot);
         Vec3 hip = p.position().add(-Math.cos(yaw) * 0.34, p.isShiftKeyDown() ? 0.7 : 0.88, -Math.sin(yaw) * 0.34); // where the belt hologram floats
         Ctx ctx = new Ctx(p.serverLevel(), hip, deep);
+        ctx.player = p;
         scrubContainer(p.getInventory(), ctx);
         scrubContainer(p.getEnderChestInventory(), ctx);
         CuriosCompat.forEach(p, s -> { if (scrub(s, ctx) == DEAD) s.setCount(0); });
         scrubMenu(p.inventoryMenu, ctx);
         if (p.containerMenu != p.inventoryMenu) scrubMenu(p.containerMenu, ctx);
+        for (ItemStack gem : ctx.handBack) if (!p.getInventory().add(gem)) p.drop(gem, false); // full inventory: at his feet
         if (ctx.killed > 0) {
             p.inventoryMenu.broadcastChanges();
             p.containerMenu.broadcastChanges();
-            p.displayClientMessage(Component.translatable("infinity.shard.shattered"), true);
+            p.displayClientMessage(Component.translatable(ctx.gauntlet ? "infinity.shard.baby.shattered" : "infinity.shard.shattered"), true);
             ShardBelt.sync(p);
             ShardNet.syncWheel(p, true);
         }
@@ -328,6 +356,12 @@ public final class ShardSweep {
      */
     public static void shatter(ServerLevel level, Vec3 pos, int stone) {
         PacketDistributor.sendToPlayersNear(level, null, pos.x, pos.y, pos.z, 64, new ShardNet.BurstMsg(stone, pos.x, pos.y, pos.z));
+        if (stone == ShardRules.GAUNTLET) { // the Baby Gauntlet goes out big: deep crack, power-down, a bell of six tones
+            level.playSound(null, pos.x, pos.y, pos.z, SoundEvents.GLASS_BREAK, SoundSource.PLAYERS, 1.0F, 0.6F);
+            level.playSound(null, pos.x, pos.y, pos.z, SoundEvents.BEACON_DEACTIVATE, SoundSource.PLAYERS, 0.9F, 1.4F);
+            level.playSound(null, pos.x, pos.y, pos.z, SoundEvents.TRIDENT_THUNDER.value(), SoundSource.PLAYERS, 0.25F, 1.8F);
+            level.playSound(null, pos.x, pos.y, pos.z, SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.PLAYERS, 1.0F, 0.7F);
+        }
         level.playSound(null, pos.x, pos.y, pos.z, SoundEvents.GLASS_BREAK, SoundSource.PLAYERS, 0.55F, 1.7F);
         level.playSound(null, pos.x, pos.y, pos.z, SoundEvents.AMETHYST_BLOCK_BREAK, SoundSource.PLAYERS, 0.8F, 1.4F);
         level.playSound(null, pos.x, pos.y, pos.z, SoundEvents.NOTE_BLOCK_BIT.value(), SoundSource.PLAYERS, 0.45F, 0.5F);

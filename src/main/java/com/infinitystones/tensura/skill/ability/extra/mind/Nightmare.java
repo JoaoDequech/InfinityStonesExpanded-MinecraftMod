@@ -53,6 +53,13 @@ public final class Nightmare implements Ability {
     public boolean press(ServerPlayer p, boolean alt) {
         LivingEntity t = Aim.living(p, 32, e -> Rules.canHarm(p, e));
         if (t == null) return Fx.fail(p, "infinity.extra.mind.no_target");
+        // Shift + cast at a player, with the realm's power: sent into it instead of dreaming here (user 11/12)
+        // right-click on the wheel (alt) is the reliable trigger: the wheel releases Shift before the press reaches us (user 13/12)
+        if (t instanceof ServerPlayer victim && (alt || p.isShiftKeyDown())) {
+            if (com.infinitystones.tensura.skill.ability.extra.fear.FearSessions.canCast(p))
+                return com.infinitystones.tensura.skill.ability.extra.fear.FearSessions.sendAimed(p, victim);
+            if (alt) return Fx.fail(p, "infinity.extra.mind.nightmare_send_locked");
+        }
         ServerLevel l = p.serverLevel();
         Tasks.Handle old = ACTIVE.remove(t);
         if (old != null) old.cancel();

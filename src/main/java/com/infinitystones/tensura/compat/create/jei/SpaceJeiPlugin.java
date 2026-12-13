@@ -77,6 +77,29 @@ public class SpaceJeiPlugin implements IModPlugin {
         info(reg, CreateBlocks.LAW_PYLON_ITEM.get().getDefaultInstance(), "law_pylon");
         info(reg, CreateBlocks.BIOME_PAINTER_ITEM.get().getDefaultInstance(), "biome_painter");
         info(reg, CreateBlocks.MATTER_PRINTER_ITEM.get().getDefaultInstance(), "matter_printer");
+        info(reg, CreateBlocks.AETHER_PIPE_ITEM.get().getDefaultInstance(), "aether_pipe");
+        info(reg, CreateBlocks.AETHER_PIPE_WINDOW_ITEM.get().getDefaultInstance(), "aether_pipe_window");
+        info(reg, CreateBlocks.AETHER_TANK_ITEM.get().getDefaultInstance(), "aether_tank");
+        info(reg, CreateBlocks.AETHER_VALVE_ITEM.get().getDefaultInstance(), "aether_valve");
+        info(reg, CreateBlocks.COSMIC_REACTOR_ITEM.get().getDefaultInstance(), "cosmic_reactor");
+        info(reg, CreateBlocks.FOLD_BELT_GATE_ITEM.get().getDefaultInstance(), "fold_belt_gate");
+        info(reg, CreateBlocks.FOLD_BULWARK_ITEM.get().getDefaultInstance(), "fold_bulwark");
+        info(reg, CreateBlocks.FOLD_ELEVATOR_ITEM.get().getDefaultInstance(), "fold_elevator");
+        info(reg, CreateBlocks.GRAVITY_WELL_ITEM.get().getDefaultInstance(), "gravity_well");
+        info(reg, CreateBlocks.SPACE_TANK_ITEM.get().getDefaultInstance(), "space_tank");
+        info(reg, CreateBlocks.SPACE_TANK_HORIZONTAL_ITEM.get().getDefaultInstance(), "space_tank_horizontal");
+        info(reg, CreateBlocks.SPACE_VAULT_ITEM.get().getDefaultInstance(), "space_vault");
+        info(reg, CreateBlocks.SPACE_VAULT_VERTICAL_ITEM.get().getDefaultInstance(), "space_vault_vertical");
+        info(reg, CreateBlocks.SPATIAL_COMPRESSOR_ITEM.get().getDefaultInstance(), "spatial_compressor");
+        info(reg, CreateBlocks.STELLAR_CARTOGRAPHER_ITEM.get().getDefaultInstance(), "stellar_cartographer");
+        info(reg, CreateBlocks.STELLAR_CRUCIBLE_ITEM.get().getDefaultInstance(), "stellar_crucible");
+        // --- Time line ---
+        info(reg, CreateBlocks.CHRONAL_GRINDER_ITEM.get().getDefaultInstance(), "chronal_grinder");
+        info(reg, CreateItems.CHRONAL_SAND.get().getDefaultInstance(), "chronal_sand");
+        info(reg, CreateItems.CHRONAL_SHARD.get().getDefaultInstance(), "chronal_shard");
+        info(reg, CreateBlocks.TEMPORAL_CHIME_ITEM.get().getDefaultInstance(), "temporal_chime");
+        info(reg, CreateBlocks.VOID_PLATING_ITEM.get().getDefaultInstance(), "void_plating");
+        info(reg, CreateBlocks.FOLD_CASING_ITEM.get().getDefaultInstance(), "fold_casing");
         var mc = net.minecraft.client.Minecraft.getInstance();
         if (mc.level != null && CreateCompat.realityLine())
             reg.addRecipes(TRANSMUTING, mc.level.getRecipeManager().getAllRecipesFor(com.infinitystones.tensura.compat.create.reality.TransmutingRecipe.TYPE.get())
@@ -98,9 +121,8 @@ public class SpaceJeiPlugin implements IModPlugin {
     @Override
     public void onRuntimeAvailable(mezz.jei.api.runtime.IJeiRuntime rt) {
         if (!CreateCompat.isLoaded() || CreateCompat.realityLine()) return;
-        var sec = com.infinitystones.tensura.registry.TabSections.byKey("create_reality");
-        if (sec == null) return;
-        List<ItemStack> hide = sec.ids().stream().map(ResourceLocation::parse).filter(net.minecraft.core.registries.BuiltInRegistries.ITEM::containsKey)
+        List<ItemStack> hide = java.util.stream.Stream.of("create_reality", "create_time").map(com.infinitystones.tensura.registry.TabSections::byKey)
+                .filter(java.util.Objects::nonNull).flatMap(sec -> sec.ids().stream()).map(ResourceLocation::parse).filter(net.minecraft.core.registries.BuiltInRegistries.ITEM::containsKey)
                 .map(id -> new ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(id))).toList();
         rt.getIngredientManager().removeIngredientsAtRuntime(mezz.jei.api.constants.VanillaTypes.ITEM_STACK, hide);
     }

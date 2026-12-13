@@ -104,7 +104,8 @@ public final class QuickSlotsScreen extends Screen {
     }
 
     /** Spinning 3D miniature of a saved construct, tinted as hard light. */
-    private void preview(GuiGraphics g, int idx, float x, float y, float size, long t, float o) {
+    public static void preview(GuiGraphics g, int idx, float x, float y, float size, long t, float o) {
+        var minecraft = net.minecraft.client.Minecraft.getInstance();
         var previews = WheelPayloads.constructs.previews();
         if (minecraft == null || idx < 0 || idx >= previews.size()) return;
         List<Integer> flat = previews.get(idx);

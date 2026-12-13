@@ -834,7 +834,7 @@ public final class PolishFx {
     }
     private static final Map<UUID, Flyer> FLYERS = new HashMap<>();
 
-    /** Mind flight: golden ribbon + sparks behind a fast flyer, and a sonic ring when it breaks into a sprint. */
+    /** Mind flight: a faint dust wake behind a fast flyer, and a quiet burst of light when it breaks into a sprint. */
     private static void flightTick(ServerPlayer p, int ticks) {
         Flyer f = FLYERS.computeIfAbsent(p.getUUID(), k -> new Flyer());
         Vec3 cur = p.position();
@@ -846,19 +846,16 @@ public final class PolishFx {
         if (f.avg < 0.6 || delta.lengthSqr() < 1e-6) return;
         ServerLevel lv = p.serverLevel();
         Vec3 dir = delta.normalize();
-        int col = c(Stone.MIND);
         Vec3 back = cur.add(0, 0.9, 0).subtract(dir.scale(0.5));
-        lv.sendParticles(PortFx.dust(Stone.MIND, 1.4F), back.x, back.y, back.z, 3, 0.2, 0.3, 0.2, 0);
-        if (ticks % 2 == 0) lv.sendParticles(ParticleTypes.END_ROD, back.x, back.y, back.z, 1, 0.1, 0.2, 0.1, 0.01);
-        if (ticks % 3 == 0) {
-            FxNet.beam(lv, f.mark.add(0, 0.9, 0), cur.add(0, 0.9, 0), col, 0.11F, 16);
-            f.mark = cur;
-        }
+        // user 10/12: the strong golden beams are gone; only a faint dust wake stays behind a fast flyer
+        if (ticks % 2 == 0) lv.sendParticles(PortFx.dust(Stone.MIND, 0.8F), back.x, back.y, back.z, 1, 0.15, 0.25, 0.15, 0);
+        f.mark = cur;
         if (f.avg > 0.95 && ticks - f.lastRing > 30) {
             f.lastRing = ticks;
             Vec3 ring = cur.add(0, 0.9, 0).add(dir.scale(0.8));
-            at(lv, ring, dir, 2.6F, Stone.MIND, 16, T1 | FAST);
-            FxNet.flare(lv, ring, 3F, l(Stone.MIND), 8);
+            // user 10/12: no runes in flight; a quiet burst of light where the air breaks
+            FxNet.flare(lv, ring, 2.2F, l(Stone.MIND), 6);
+            lv.sendParticles(ParticleTypes.END_ROD, ring.x, ring.y, ring.z, 6, 0.35, 0.35, 0.35, 0.04);
         }
     }
 

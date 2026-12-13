@@ -126,7 +126,7 @@ public final class RealityHold implements Ability {
             if (phase != 1) return finishing();
             Bits.place(e, anchor());
             if (e instanceof ServerPlayer sp) HandLock.enforce(sp);
-            e.setYRot(e.getYRot() + (float) Math.sin(age * 0.07) * 0.4F); // a slow helpless turn
+            if (!(e instanceof ServerPlayer)) e.setYRot(e.getYRot() + (float) Math.sin(age * 0.07) * 0.4F); // a slow helpless turn (players keep their camera)
             float k = Math.abs(grip);
             // pressure: hurts in proportion, never kills by itself
             if (k >= 0.3F && age % 10 == 0) {

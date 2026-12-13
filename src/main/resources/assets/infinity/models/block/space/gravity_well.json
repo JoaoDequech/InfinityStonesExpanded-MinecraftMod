@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "front": "infinity:block/space/gravity_well_front",
+    "side": "infinity:block/space/gravity_well_side",
+    "top": "infinity:block/space/gravity_well_top"
+  }
+}

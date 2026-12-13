@@ -28,12 +28,16 @@ public final class VisualClient {
             event.register(GlowFx.model("item/gem/" + s.key));
             event.register(GlowFx.model("item/gauntlet/gem_" + s.key));
         }
-        event.register(GlowFx.model("item/gauntlet/base"));
-        event.register(GlowFx.model("item/gauntlet/palm"));
-        for (String f : new String[]{"soul", "reality", "space", "power"})
-            for (int n = 1; n <= 3; n++) event.register(GlowFx.model("item/gauntlet/seg_" + f + "_" + n));
-        event.register(GlowFx.model("item/gauntlet/seg_thumb_1"));
-        event.register(GlowFx.model("item/gauntlet/seg_thumb_2"));
+        // each gauntlet piece twice: gold, and the Baby Gauntlet hologram copy (baby_<piece>)
+        for (String pre : new String[]{"", "baby_"}) {
+            event.register(GlowFx.model("item/gauntlet/" + pre + "base"));
+            event.register(GlowFx.model("item/gauntlet/" + pre + "palm"));
+            for (String f : new String[]{"soul", "reality", "space", "power"})
+                for (int n = 1; n <= 3; n++) event.register(GlowFx.model("item/gauntlet/" + pre + "seg_" + f + "_" + n));
+            event.register(GlowFx.model("item/gauntlet/" + pre + "seg_thumb_1"));
+            event.register(GlowFx.model("item/gauntlet/" + pre + "seg_thumb_2"));
+        }
+        for (Stone s : Stone.values()) event.register(GlowFx.model("item/mini_joia/" + s.key + "_0")); // Baby Gauntlet sockets
         event.register(GlowFx.model("item/base/eye_of_agamotto"));
         for (String carrier : VisualLayout.CARRIERS.keySet()) event.register(GlowFx.model("item/base/" + carrier));
     }
@@ -47,6 +51,7 @@ public final class VisualClient {
                 ModItems.COSMI_ROD_MIND.get(), ModItems.COSMI_ROD_POWER.get(), ModItems.COSMI_ROD_SPACE.get(),
                 ModItems.COSMI_ROD_REALITY.get(), ModItems.COSMI_ROD_SOUL.get(), ModItems.COSMI_ROD_TIME.get());
         event.registerItem(extension(GauntletRenderer::new), ModItems.INFINITY_GAUNTLET.get());
+        event.registerItem(extension(com.infinitystones.tensura.shard.client.MiniGauntletRenderer::new), com.infinitystones.tensura.shard.ShardRegistries.MINI_GAUNTLET.get());
     }
 
     @SubscribeEvent
@@ -69,8 +74,11 @@ public final class VisualClient {
         if (!net.neoforged.fml.ModList.get().isLoaded("accessories")) return;
         event.enqueueWork(() -> {
             try {
-                Class.forName("io.wispforest.accessories.api.client.AccessoriesRendererRegistry")
-                        .getMethod("registerNoRenderer", net.minecraft.world.item.Item.class).invoke(null, ModItems.INFINITY_GAUNTLET.get());
+                var none = Class.forName("io.wispforest.accessories.api.client.AccessoriesRendererRegistry")
+                        .getMethod("registerNoRenderer", net.minecraft.world.item.Item.class);
+                none.invoke(null, ModItems.INFINITY_GAUNTLET.get());
+                // the Baby Gauntlet too: its copy floated at the shoulder, even under the Gauntlet Veil (user 12/12)
+                none.invoke(null, com.infinitystones.tensura.shard.ShardRegistries.MINI_GAUNTLET.get());
             } catch (ReflectiveOperationException | LinkageError e) {
                 InfinityStones.LOGGER.warn("Could not hide the Accessories copy of the gauntlet: {}", e.toString());
             }

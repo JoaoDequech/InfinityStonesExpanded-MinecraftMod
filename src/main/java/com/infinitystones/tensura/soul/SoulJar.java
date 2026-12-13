@@ -45,7 +45,14 @@ import java.util.UUID;
  * execute (sky sigils + ember lightning), send to the Soul World, or release already possessed.
  * Stored on the player (survives death): Rules.data(p) / "infinity_soul_jar" = [{nbt, name}].
  */
+@net.neoforged.fml.common.EventBusSubscriber(modid = InfinityStones.MOD_ID)
 public final class SoulJar {
+    /** The control panel shows how many souls are held, so the list rides along at login (menu stays closed). */
+    @net.neoforged.bus.api.SubscribeEvent
+    public static void login(net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedInEvent e) {
+        if (e.getEntity() instanceof ServerPlayer p && !list(p).isEmpty()) sendList(p, false);
+    }
+
     private static final String KEY = "infinity_soul_jar";
     private static final int MAX = 54;
     public static final int RELEASE = 0, EXECUTE = 1, SOUL_WORLD = 2, POSSESS = 3, REFRESH = 9;

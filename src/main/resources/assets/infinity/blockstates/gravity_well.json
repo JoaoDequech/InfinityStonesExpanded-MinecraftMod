@@ -1,0 +1,8 @@
+{
+  "variants": {
+    "facing=north": { "model": "infinity:block/space/gravity_well" },
+    "facing=east": { "model": "infinity:block/space/gravity_well", "y": 90 },
+    "facing=south": { "model": "infinity:block/space/gravity_well", "y": 180 },
+    "facing=west": { "model": "infinity:block/space/gravity_well", "y": 270 }
+  }
+}

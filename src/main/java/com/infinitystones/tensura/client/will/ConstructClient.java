@@ -150,20 +150,18 @@ public final class ConstructClient {
         for (Fx f : FX) {
             float k = Mth.clamp((now - f.start()) / (f.summon() ? 18F : 14F), 0, 1);
             if (f.summon()) {
-                // summon: a seal opens under the construct and a second one sweeps up through it, then both fade
+                // summon (user 10/12: no runes): streamers spiral up out of the ground and open around the construct, then fade
                 float grow = 1 - (1 - k) * (1 - k) * (1 - k);
                 float a = k < 0.7F ? 1 : (1 - k) / 0.3F;
-                double r = f.size() * (0.4 + 0.9 * grow);
-                HardLightFx.seal(vc, m, f.at().add(0, -f.size() * 0.55, 0), new Vec3(0, 1, 0), r, t, 0.85F * a, 1);
-                HardLightFx.seal(vc, m, f.at().add(0, -f.size() * 0.55 + f.size() * 1.1 * grow, 0), new Vec3(0, 1, 0), r * 0.8, t, 0.5F * a, -1);
+                Vec3 at = f.at().add(0, -f.size() * 0.55 * (1 - grow), 0);
+                AetherFx.streamers(vc, m, at, f.size() * (0.5 + 0.6 * grow), t, 6, 3F, 0.6 + 0.6 * grow, 0.8F * a);
+                AetherFx.flare(vc, m, f.at(), f.size() * (0.6 + 0.6 * grow), 0.3F * a);
             } else {
-                // implode: three seals collapse into the centre and wink out
+                // implode: the streamers pull in to a point and a last flash winks out
                 float s = (1 - k) * (1 - k);
                 float a = 1 - k * k;
-                double r = f.size() * (0.1 + 1.2 * s);
-                HardLightFx.seal(vc, m, f.at(), new Vec3(0, 1, 0), r, t * 3, 0.8F * a, 1);
-                HardLightFx.seal(vc, m, f.at(), new Vec3(1, 0, 0), r * 0.9, t * 3, 0.5F * a, -1);
-                HardLightFx.seal(vc, m, f.at(), new Vec3(0, 0, 1), r * 0.9, t * 3, 0.5F * a, 1);
+                AetherFx.streamers(vc, m, f.at(), f.size() * (0.2 + 1.0 * s), t * 3, 6, 4F, s, 0.8F * a);
+                AetherFx.flare(vc, m, f.at(), f.size() * (0.3 + 0.6 * k), 0.6F * Mth.sin(Mth.PI * k));
             }
         }
     }

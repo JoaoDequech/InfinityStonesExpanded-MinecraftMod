@@ -26,6 +26,10 @@ public final class ShardRegistries {
     public static final DeferredItem<ShardItem> MINI_JOIA = ITEMS.register("mini_joia",
             () -> new ShardItem(new Item.Properties().stacksTo(1).rarity(Rarity.EPIC).fireResistant()));
 
+    /** Baby Gauntlet: holds up to six mini gems (one per stone), never real stones. */
+    public static final DeferredItem<MiniGauntletItem> MINI_GAUNTLET = ITEMS.register("mini_gauntlet",
+            () -> new MiniGauntletItem(new Item.Properties().stacksTo(1).rarity(Rarity.EPIC).fireResistant()));
+
     public static void init(IEventBus bus) {
         ITEMS.register(bus);
         COMPONENTS.register(bus);

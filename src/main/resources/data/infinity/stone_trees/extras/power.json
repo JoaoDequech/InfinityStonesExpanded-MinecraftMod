@@ -433,6 +433,40 @@
       "commands": [],
       "first_tick_commands": [],
       "last_tick_commands": []
+    },
+    {
+      "id": "gauntlet_act_clap",
+      "tier": 2,
+      "original_type": "infinity:gauntlet_act_clap",
+      "title": "@ability.infinity.gauntlet.act_clap.title",
+      "description": "@ability.infinity.gauntlet.act_clap.description",
+      "icon": "minecraft:ender_eye",
+      "cost": {
+        "type": "item",
+        "item": "infinity:aspects_of_existance",
+        "amount": 40
+      },
+      "parents": [],
+      "requires_stones": [
+        "infinity:mind_stone",
+        "infinity:space_stone",
+        "infinity:reality_stone",
+        "infinity:soul_stone",
+        "infinity:time_stone"
+      ],
+      "activation": "press",
+      "cooldown_ticks": 1200,
+      "in_tree": true,
+      "in_bar": true,
+      "gui_position": [
+        -1,
+        -6
+      ],
+      "commands": [],
+      "first_tick_commands": [],
+      "last_tick_commands": [],
+      "pose": "conjure",
+      "pose_ticks": 20
     }
   ]
 }

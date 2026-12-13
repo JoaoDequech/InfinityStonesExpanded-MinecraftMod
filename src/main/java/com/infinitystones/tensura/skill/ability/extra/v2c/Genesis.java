@@ -47,6 +47,8 @@ public final class Genesis implements Ability {
     public static final Genesis INSTANCE = new Genesis();
     static final String NODE = "genesis", MODE = "reality.genesis", K = "infinity.extra.v2c.genesis.", KEY = "infinity_genesis_biome";
     private static final int PAGE = 12;
+    /** Up to 256 blocks (user 13/12). Past ~64 the wave slows down instead of rewriting more columns per tick. */
+    static final int MAX_RADIUS = 256, COLUMNS_PER_TICK = 320;
     private static final String[] PRESETS = {"desert", "forest", "cherry_grove", "snowy_plains", "mushroom_fields", "jungle", "badlands", "plains", "swamp"};
     private static final String[] PRESET_ICONS = {"minecraft:sand", "minecraft:oak_sapling", "minecraft:cherry_sapling", "minecraft:snowball",
             "minecraft:red_mushroom", "minecraft:jungle_sapling", "minecraft:red_sand", "minecraft:grass_block", "minecraft:lily_pad"};
@@ -75,7 +77,7 @@ public final class Genesis implements Ability {
         var reg = l.registryAccess().registryOrThrow(Registries.BIOME);
         Holder<Biome> biome = id == null ? null : reg.getHolder(ResourceKey.create(Registries.BIOME, id)).orElse(null);
         if (biome == null) return Fx.fail(p, K + "no_biome");
-        int r = ExtraSettings.get(p, MODE, 24, 8, 64, 4);
+        int r = ExtraSettings.get(p, MODE, 24, 8, MAX_RADIUS, 8);
         Vec3 c = hit.getLocation();
 
         Set<Long> allowed = new HashSet<>();
@@ -114,7 +116,7 @@ public final class Genesis implements Ability {
             }
         Arrays.sort(order, 0, n);
         final int cols = n;
-        final int total = 24 + (int) (r * 1.1);
+        final int total = Math.max(24 + (int) (r * 1.1), cols / COLUMNS_PER_TICK); // big radii: a slower wave, never a lag spike
         final int waveId = V2CNet.newId();
 
         float vis = Math.min(r, 24);
@@ -129,13 +131,18 @@ public final class Genesis implements Ability {
 
         final int[] next = {0};
         final boolean[] done = {false};
+        final double[] biomeDone = {0}; // radius whose chunks already carry the new biome: only the ring past it is redone
         Tasks.add(new Tasks.Task() {
             @Override public boolean tick(int age) {
                 float prog = Math.min(1F, (age + 1) / (float) total);
                 double rad = r * (1 - (1 - prog) * (1 - prog));
                 RandomSource rnd = l.random;
                 surface.tick();
-                if (age % 3 == 0 || prog >= 1F) biomes(l, biome, c.x, c.z, Math.min(r, rad + 6));
+                if (age % 3 == 0 || prog >= 1F) {
+                    double outer = Math.min(r, rad + 6);
+                    biomes(l, biome, c.x, c.z, outer, biomeDone[0]);
+                    biomeDone[0] = Math.max(0, outer - 2);
+                }
                 long lim = (long) (rad * rad);
                 while (next[0] < cols && (order[next[0]] >>> 32) <= lim) {
                     int i = (int) (order[next[0]] & 0xFFFFFFFFL);
@@ -150,7 +157,7 @@ public final class Genesis implements Ability {
                 ACTIVE.remove(owner);
                 surface.done();
                 if (!done[0]) {
-                    biomes(l, biome, c.x, c.z, r);
+                    biomes(l, biome, c.x, c.z, r, biomeDone[0]);
                     V2CNet.near(l, c, r + 140, V2CNet.msg(V2CNet.GENESIS_END, waveId, 0, 0, 0F, c, 0));
                 }
                 Vec3 top = Vec3.atCenterOf(l.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, BlockPos.containing(c)));
@@ -185,13 +192,19 @@ public final class Genesis implements Ability {
 
     // ------------------------------------------------------------------ biome
 
-    private static void biomes(ServerLevel l, Holder<Biome> biome, double cx, double cz, double rad) {
+    /** Rewrites the biome inside rad; chunks lying wholly inside {@code inner} were already done on an earlier pass. */
+    private static void biomes(ServerLevel l, Holder<Biome> biome, double cx, double cz, double rad, double inner) {
         if (rad < 1) return;
+        double in2 = inner * inner;
         List<ChunkAccess> changed = new ArrayList<>();
         var sampler = l.getChunkSource().randomState().sampler();
         double r2 = rad * rad;
         for (int x = Mth.floor(cx - rad) >> 4; x <= Mth.floor(cx + rad) >> 4; x++)
             for (int z = Mth.floor(cz - rad) >> 4; z <= Mth.floor(cz + rad) >> 4; z++) {
+                double fx = Math.max(Math.abs(x * 16 - cx), Math.abs(x * 16 + 16 - cx)), fz = Math.max(Math.abs(z * 16 - cz), Math.abs(z * 16 + 16 - cz));
+                if (inner > 0 && fx * fx + fz * fz <= in2) continue; // wholly inside the part already rewritten
+                double nx = Math.max(0, Math.max(x * 16 - cx, cx - (x * 16 + 16))), nz = Math.max(0, Math.max(z * 16 - cz, cz - (z * 16 + 16)));
+                if (nx * nx + nz * nz > r2) continue; // wholly outside the wave
                 LevelChunk chunk = l.getChunkSource().getChunkNow(x, z);
                 if (chunk == null) continue;
                 int[] n = {0};

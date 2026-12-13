@@ -39,6 +39,16 @@ public final class GauntletPose {
         SNAPPED.put(entity, Util.getMillis());
     }
 
+    /** A snap fired without the charge (the Baby Gauntlet's Mini Snap): arm up, fingers snap; mine also flares and bursts. */
+    public static void remoteSnap(int entity) {
+        snapped(entity);
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.player == null || mc.player.getId() != entity) return;
+        GauntletFx.pulse(Stone.SOUL.ordinal());
+        GauntletFx.flareAll();
+        burst(mc.player, mc.options.getCameraType().isFirstPerson());
+    }
+
     /** Seconds since this player snapped, or -1. */
     public static float sinceSnap(Player p) {
         Long at = SNAPPED.get(p.getId());
@@ -132,8 +142,7 @@ public final class GauntletPose {
 
     /** Where the gauntlet hand is in the world (first person: in front of the camera, low on the gauntlet side). */
     static Vec3 hand(Player p, boolean firstPerson) {
-        boolean main = p.getMainHandItem().is(com.infinitystones.tensura.registry.ModItems.INFINITY_GAUNTLET.get());
-        HumanoidArm arm = main ? p.getMainArm() : p.getMainArm().getOpposite();
+        HumanoidArm arm = WornGauntlet.castArm(p);
         float pt = Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false);
         if (firstPerson) {
             Vec3 look = p.getViewVector(pt);

@@ -156,5 +156,79 @@ public final class CreateMachineBlockEntities {
                     (pos, state) -> new com.infinitystones.tensura.compat.create.space.SpaceVaultBlockEntity(CreateMachineBlockEntities.SPACE_VAULT_VERTICAL.get(), pos, state),
                     CreateBlocks.SPACE_VAULT_VERTICAL.get()).build(null));
 
+    @SuppressWarnings("ConstantConditions")
+    public static final Supplier<BlockEntityType<com.infinitystones.tensura.compat.create.reality.AetherTankBlockEntity>> AETHER_TANK =
+            BLOCK_ENTITY_TYPES.register("aether_tank", () -> BlockEntityType.Builder.<com.infinitystones.tensura.compat.create.reality.AetherTankBlockEntity>of(
+                    (pos, state) -> new com.infinitystones.tensura.compat.create.reality.AetherTankBlockEntity(CreateMachineBlockEntities.AETHER_TANK.get(), pos, state),
+                    CreateBlocks.AETHER_TANK.get()).build(null));
+
+    @SuppressWarnings("ConstantConditions")
+    public static final Supplier<BlockEntityType<com.simibubi.create.content.fluids.pipes.FluidPipeBlockEntity>> AETHER_PIPE =
+            BLOCK_ENTITY_TYPES.register("aether_pipe", () -> BlockEntityType.Builder.<com.simibubi.create.content.fluids.pipes.FluidPipeBlockEntity>of(
+                    (pos, state) -> new com.simibubi.create.content.fluids.pipes.FluidPipeBlockEntity(CreateMachineBlockEntities.AETHER_PIPE.get(), pos, state),
+                    CreateBlocks.AETHER_PIPE.get()).build(null));
+
+    @SuppressWarnings("ConstantConditions")
+    public static final Supplier<BlockEntityType<com.simibubi.create.content.fluids.pipes.StraightPipeBlockEntity>> AETHER_PIPE_WINDOW =
+            BLOCK_ENTITY_TYPES.register("aether_pipe_window", () -> BlockEntityType.Builder.<com.simibubi.create.content.fluids.pipes.StraightPipeBlockEntity>of(
+                    (pos, state) -> new com.simibubi.create.content.fluids.pipes.StraightPipeBlockEntity(CreateMachineBlockEntities.AETHER_PIPE_WINDOW.get(), pos, state),
+                    CreateBlocks.AETHER_PIPE_WINDOW.get()).build(null));
+
+    @SuppressWarnings("ConstantConditions")
+    public static final Supplier<BlockEntityType<com.simibubi.create.content.fluids.pipes.valve.FluidValveBlockEntity>> AETHER_VALVE =
+            BLOCK_ENTITY_TYPES.register("aether_valve", () -> BlockEntityType.Builder.<com.simibubi.create.content.fluids.pipes.valve.FluidValveBlockEntity>of(
+                    (pos, state) -> new com.simibubi.create.content.fluids.pipes.valve.FluidValveBlockEntity(CreateMachineBlockEntities.AETHER_VALVE.get(), pos, state),
+                    CreateBlocks.AETHER_VALVE.get()).build(null));
+
+    @SuppressWarnings("ConstantConditions")
+    public static final Supplier<BlockEntityType<com.infinitystones.tensura.compat.create.space.SpatialCompressorBlockEntity>> SPATIAL_COMPRESSOR =
+            BLOCK_ENTITY_TYPES.register("spatial_compressor", () -> BlockEntityType.Builder.<com.infinitystones.tensura.compat.create.space.SpatialCompressorBlockEntity>of(
+                    (pos, state) -> new com.infinitystones.tensura.compat.create.space.SpatialCompressorBlockEntity(CreateMachineBlockEntities.SPATIAL_COMPRESSOR.get(), pos, state),
+                    CreateBlocks.SPATIAL_COMPRESSOR.get()).build(null));
+
+    @SuppressWarnings("ConstantConditions")
+    public static final Supplier<BlockEntityType<com.infinitystones.tensura.compat.create.space.FoldBeltGateBlockEntity>> FOLD_BELT_GATE =
+            BLOCK_ENTITY_TYPES.register("fold_belt_gate", () -> BlockEntityType.Builder.<com.infinitystones.tensura.compat.create.space.FoldBeltGateBlockEntity>of(
+                    (pos, state) -> new com.infinitystones.tensura.compat.create.space.FoldBeltGateBlockEntity(CreateMachineBlockEntities.FOLD_BELT_GATE.get(), pos, state),
+                    CreateBlocks.FOLD_BELT_GATE.get()).build(null));
+
+    @SuppressWarnings("ConstantConditions")
+    public static final Supplier<BlockEntityType<com.infinitystones.tensura.compat.create.space.GravityWellBlockEntity>> GRAVITY_WELL =
+            BLOCK_ENTITY_TYPES.register("gravity_well", () -> BlockEntityType.Builder.<com.infinitystones.tensura.compat.create.space.GravityWellBlockEntity>of(
+                    (pos, state) -> new com.infinitystones.tensura.compat.create.space.GravityWellBlockEntity(CreateMachineBlockEntities.GRAVITY_WELL.get(), pos, state),
+                    CreateBlocks.GRAVITY_WELL.get()).build(null));
+
+    @SuppressWarnings("ConstantConditions")
+    public static final Supplier<BlockEntityType<com.infinitystones.tensura.compat.create.space.FoldElevatorBlockEntity>> FOLD_ELEVATOR =
+            BLOCK_ENTITY_TYPES.register("fold_elevator", () -> BlockEntityType.Builder.<com.infinitystones.tensura.compat.create.space.FoldElevatorBlockEntity>of(
+                    (pos, state) -> new com.infinitystones.tensura.compat.create.space.FoldElevatorBlockEntity(CreateMachineBlockEntities.FOLD_ELEVATOR.get(), pos, state),
+                    CreateBlocks.FOLD_ELEVATOR.get()).build(null));
+
+    @SuppressWarnings("ConstantConditions")
+    public static final Supplier<BlockEntityType<com.infinitystones.tensura.compat.create.space.FoldBulwarkBlockEntity>> FOLD_BULWARK =
+            BLOCK_ENTITY_TYPES.register("fold_bulwark", () -> BlockEntityType.Builder.<com.infinitystones.tensura.compat.create.space.FoldBulwarkBlockEntity>of(
+                    (pos, state) -> new com.infinitystones.tensura.compat.create.space.FoldBulwarkBlockEntity(CreateMachineBlockEntities.FOLD_BULWARK.get(), pos, state),
+                    CreateBlocks.FOLD_BULWARK.get()).build(null));
+
+    @SuppressWarnings("ConstantConditions")
+    public static final Supplier<BlockEntityType<com.infinitystones.tensura.compat.create.space.StellarCartographerBlockEntity>> STELLAR_CARTOGRAPHER =
+            BLOCK_ENTITY_TYPES.register("stellar_cartographer", () -> BlockEntityType.Builder.<com.infinitystones.tensura.compat.create.space.StellarCartographerBlockEntity>of(
+                    (pos, state) -> new com.infinitystones.tensura.compat.create.space.StellarCartographerBlockEntity(CreateMachineBlockEntities.STELLAR_CARTOGRAPHER.get(), pos, state),
+                    CreateBlocks.STELLAR_CARTOGRAPHER.get()).build(null));
+
+    // --- Time line ---
+    @SuppressWarnings("ConstantConditions")
+    public static final Supplier<BlockEntityType<com.infinitystones.tensura.compat.create.time.ChronalGrinderBlockEntity>> CHRONAL_GRINDER =
+            BLOCK_ENTITY_TYPES.register("chronal_grinder", () -> BlockEntityType.Builder.<com.infinitystones.tensura.compat.create.time.ChronalGrinderBlockEntity>of(
+                    (pos, state) -> new com.infinitystones.tensura.compat.create.time.ChronalGrinderBlockEntity(CreateMachineBlockEntities.CHRONAL_GRINDER.get(), pos, state),
+                    CreateBlocks.CHRONAL_GRINDER.get()).build(null));
+
+    // --- Time line: Temporal Chime (redstone pulse clock) ---
+    @SuppressWarnings("ConstantConditions")
+    public static final Supplier<BlockEntityType<com.infinitystones.tensura.compat.create.time.TemporalChimeBlockEntity>> TEMPORAL_CHIME =
+            BLOCK_ENTITY_TYPES.register("temporal_chime", () -> BlockEntityType.Builder.<com.infinitystones.tensura.compat.create.time.TemporalChimeBlockEntity>of(
+                    (pos, state) -> new com.infinitystones.tensura.compat.create.time.TemporalChimeBlockEntity(CreateMachineBlockEntities.TEMPORAL_CHIME.get(), pos, state),
+                    CreateBlocks.TEMPORAL_CHIME.get()).build(null));
+
     private CreateMachineBlockEntities() {}
 }

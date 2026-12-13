@@ -28,13 +28,14 @@ public final class DualModes {
             // round 3 (Mind / Power / Space)
             "mind.puppet_strings", "mind.astral_swap", "power.gravity_hammer", "power.prism_barrage", "space.portal_gun",
             // Infinity Gauntlet powers
-            "soul.gauntlet_return", "power.gauntlet_execution", "mind.gauntlet_dominion", "reality.gauntlet_transmute"
+            "soul.gauntlet_return", "power.gauntlet_execution", "mind.gauntlet_dominion", "reality.gauntlet_transmute",
+            "mind.nightmare", "reality.gauntlet_act_seam", "mind.gauntlet_act_thread", "space.gauntlet_act_globe"
     );
     /** Destination powers that move the aimed target (the rest move the caster). */
     private static final Set<String> DESTINATION_TARGET = Set.of("space.spatial_banishment");
-    private static final Set<String> DESTINATION_SELF = Set.of("space.teleport", "space.teleport_gui");
+    private static final Set<String> DESTINATION_SELF = Set.of("space.teleport", "space.teleport_gui", "space.star_compass");
     /** Powers whose left click itself opens the destination menu (the original "Teleport GUI"). */
-    private static final Set<String> MENU_ON_LEFT = Set.of("space.teleport_gui");
+    private static final Set<String> MENU_ON_LEFT = Set.of("space.teleport_gui", "space.star_compass");
 
     // v2d
     private static final Set<String> DUAL_V2D = Set.of(

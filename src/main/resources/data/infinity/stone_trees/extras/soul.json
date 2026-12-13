@@ -395,6 +395,75 @@
       "commands": [],
       "first_tick_commands": [],
       "last_tick_commands": []
+    },
+    {
+      "id": "gauntlet_act_echo",
+      "original_type": "infinity:gauntlet_act_echo",
+      "title": "@ability.infinity.gauntlet.act_echo.title",
+      "description": "@ability.infinity.gauntlet.act_echo.description",
+      "icon": "minecraft:wither_skeleton_skull",
+      "cost": {
+        "type": "item",
+        "item": "infinity:aspects_of_existance",
+        "amount": 32
+      },
+      "parents": [],
+      "requires_stones": [
+        "infinity:mind_stone",
+        "infinity:power_stone_passive",
+        "infinity:space_stone",
+        "infinity:reality_stone",
+        "infinity:time_stone"
+      ],
+      "activation": "press",
+      "cooldown_ticks": 900,
+      "in_tree": true,
+      "in_bar": true,
+      "gui_position": [
+        2,
+        -2
+      ],
+      "commands": [],
+      "first_tick_commands": [],
+      "last_tick_commands": [],
+      "pose": "self",
+      "pose_ticks": 20
+    },
+    {
+      "id": "astral_projection",
+      "stats": {
+        "damage": "None",
+        "range": "96 m",
+        "duration": "Until you return",
+        "area": "Self",
+        "players": false
+      },
+      "original_type": "infinity:astral_projection",
+      "title": "@ability.infinity.soul_stone.astral_projection.title",
+      "description": "@ability.infinity.soul_stone.astral_projection.description",
+      "icon": "minecraft:phantom_membrane",
+      "cost": {
+        "type": "item",
+        "item": "infinity:aspects_of_existance",
+        "amount": 18
+      },
+      "parents": [
+        "return_pact"
+      ],
+      "requires_stones": [],
+      "activation": "toggle",
+      "cooldown_ticks": 60,
+      "in_tree": true,
+      "in_bar": true,
+      "gui_position": [
+        3,
+        0
+      ],
+      "pose": "self",
+      "pose_ticks": 20,
+      "commands": [],
+      "first_tick_commands": [],
+      "last_tick_commands": []
     }
   ]
 }

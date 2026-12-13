@@ -29,28 +29,28 @@ side = "BOTH"
 
 [[dependencies.${mod_id}]]
 modId = "tensura"
-type = "required"
+type = "optional"
 versionRange = "[2.0.1.5,)"
 ordering = "AFTER"
 side = "BOTH"
 
 [[dependencies.${mod_id}]]
 modId = "manascore_skill"
-type = "required"
+type = "optional"
 versionRange = "[4.0.0.2,)"
 ordering = "AFTER"
 side = "BOTH"
 
 [[dependencies.${mod_id}]]
 modId = "architectury"
-type = "required"
+type = "optional"
 versionRange = "[13.0.8,)"
 ordering = "AFTER"
 side = "BOTH"
 
 [[dependencies.${mod_id}]]
 modId = "geckolib"
-type = "required"
+type = "optional"
 versionRange = "[4.9,)"
 ordering = "AFTER"
 side = "BOTH"

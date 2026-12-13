@@ -11,7 +11,6 @@ import com.mojang.blaze3d.vertex.BufferUploader;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexFormat;
-import io.github.manasmods.manascore.skill.api.ManasSkillInstance;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
@@ -82,7 +81,7 @@ public final class StoneTreeScreen extends Screen {
     @Override protected void init() {
         tabs.clear();
         LocalPlayer p = minecraft == null ? null : minecraft.player;
-        if (p != null) for (Stone s : Stone.values()) if (s.isHeldBy(p) && StoneProgress.instance(p, s).isPresent()) tabs.add(s);
+        if (p != null) for (Stone s : Stone.values()) if (s.isHeldBy(p) && StoneProgress.learned(p, s)) tabs.add(s);
         if (stone == null || !tabs.contains(stone)) {
             Stone remembered = lastStone >= 0 ? Stone.values()[lastStone] : null;
             stone = remembered != null && tabs.contains(remembered) ? remembered : tabs.isEmpty() ? null : tabs.get(0);
@@ -115,8 +114,7 @@ public final class StoneTreeScreen extends Screen {
         if (com.infinitystones.tensura.skill.StoneTier.hidden(p, n)) return State.LOCKED;
         if (StoneProgress.isUnlocked(p, stone, n.id(), held)) return State.OWNED;
         if (n.cost() == null) return State.LOCKED;
-        Optional<ManasSkillInstance> inst = StoneProgress.instance(p, stone);
-        if (inst.isEmpty() || StoneProgress.bought(inst.get()).contains(n.id())) return State.LOCKED;
+        if (!StoneProgress.learned(p, stone) || StoneProgress.bought(p, stone).contains(n.id())) return State.LOCKED;
         for (String parent : n.parents()) if (!StoneProgress.parentOk(p, stone, parent, held)) return State.LOCKED;
         for (String power : n.requiresPowers()) { Stone o = Stone.byOriginalPower(power); if (o != null && !held.contains(o)) return State.LOCKED; }
         return State.AVAILABLE;
@@ -158,6 +156,7 @@ public final class StoneTreeScreen extends Screen {
     @Override public void renderBackground(GuiGraphics g, int mouseX, int mouseY, float partialTick) {}
 
     @Override public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
+        if (WheelScreen.labMouse != null) { mouseX = (int) WheelScreen.labMouse[0]; mouseY = (int) WheelScreen.labMouse[1]; } // lab only: hover-driven parts (the reset hold)
         long time = System.currentTimeMillis();
         float dt = lastFrame < 0 ? 0 : Math.min(0.05F, (time - lastFrame) / 1000F);
         lastFrame = time;
@@ -321,7 +320,9 @@ public final class StoneTreeScreen extends Screen {
             tx += 30;
         }
         Component stoneName = Component.translatable("infinity.skill." + stone.key + "_stone").withStyle(st -> st.withColor(lighten(col, 0.3F) & 0xFFFFFF));
-        g.drawString(font, stoneName, tx + 8, 13, 0xFFFFFFFF, true);
+        // small screens: the name would run under the reset button; the lit tab already says which stone it is
+        if (tx + 8 + font.width(stoneName) < resetX() - 6) g.drawString(font, stoneName, tx + 8, 13, 0xFFFFFFFF, true);
+        renderReset(g, mouseX, mouseY, open);
 
         // footer: currencies + hints
         int aspects = 0;
@@ -349,6 +350,40 @@ public final class StoneTreeScreen extends Screen {
     }
 
     private int buyX, buyY, buyW = PANEL_W - 20, buyH = 20;
+
+    // ---------------- Reset: hold 6 s (bar fills, the tone rises), then every power of the six stones is forgotten ----------------
+    private static final long RESET_HOLD_MS = 6000;
+    private long resetHeldAt = -1;
+    private int resetStep;
+
+    private int resetX() { return width - 96; }
+
+    private void renderReset(GuiGraphics g, int mx, int my, float open) {
+        int x = resetX(), y = 7, w = 88, h = 20;
+        boolean hover = inside(mx, my, x, y, w, h);
+        if (resetHeldAt >= 0 && !hover) resetHeldAt = -1; // slid off: cancelled
+        float k = resetHeldAt < 0 ? 0 : Mth.clamp((System.currentTimeMillis() - resetHeldAt) / (float) RESET_HOLD_MS, 0, 1);
+        g.fill(x, y, x + w, y + h, a(0xD0, hover ? 0x2A0E12 : 0x15080B, open));
+        if (k > 0) { // the bar fills from the left, flickering harder near the end
+            int fill = (int) (w * k);
+            int pulse = (int) (0x60 + 0x50 * k * (0.5F + 0.5F * Mth.sin(System.currentTimeMillis() / (60F - 40F * k))));
+            g.fill(x, y, x + fill, y + h, pulse << 24 | 0xC0303C);
+        }
+        int edge = a(0xFF, k > 0 ? 0xFF6A72 : hover ? 0xD04450 : 0x6A2A32, open);
+        g.fill(x, y, x + w, y + 1, edge); g.fill(x, y + h - 1, x + w, y + h, edge);
+        g.fill(x, y, x + 1, y + h, edge); g.fill(x + w - 1, y, x + w, y + h, edge);
+        Component label = Component.translatable(k > 0 ? "infinity.tree.reset.holding" : "infinity.tree.reset");
+        g.drawCenteredString(font, label, x + w / 2, y + 6, a(0xFF, 0xFFD8DC, open));
+        if (hover && resetHeldAt < 0) g.renderTooltip(font, font.split(Component.translatable("infinity.tree.reset.tip", com.infinitystones.tensura.skill.StoneProgress.REFUND_PERCENT), 220), mx, my + 14);
+        if (resetHeldAt < 0) return;
+        int step = (int) (k * 15); // a rising tone every 0.4 s
+        if (step > resetStep) { resetStep = step; click(0.5F + k * 1.5F); }
+        if (k >= 1F) {
+            resetHeldAt = -1;
+            PacketDistributor.sendToServer(new WheelPayloads.TreeReset());
+            onClose(); // close so the player sees himself lose it
+        }
+    }
 
     // ---------------- residue vault (stored inside the stone) ----------------
     private static final String[] VAULT_KEYS = {"take_one", "take_some", "take_all", "deposit"};
@@ -478,6 +513,7 @@ public final class StoneTreeScreen extends Screen {
             }
             tx += 30;
         }
+        if (inside(mx, my, resetX(), 7, 88, 20)) { resetHeldAt = System.currentTimeMillis(); resetStep = 0; click(0.5F); return true; }
         if (stone != null && clickVault(mx, my)) return true;
         // unlock button
         if (selected != null && inside(mx, my, buyX, buyY, buyW, buyH)) { tryBuy(); return true; }
@@ -503,6 +539,7 @@ public final class StoneTreeScreen extends Screen {
     }
 
     @Override public boolean mouseReleased(double mx, double my, int button) {
+        resetHeldAt = -1; // let go before 6 s: nothing happens
         if (dragging && Math.abs(mx - dragStartX) + Math.abs(my - dragStartY) < 3) selected = null; // click on empty space
         dragging = false;
         return super.mouseReleased(mx, my, button);

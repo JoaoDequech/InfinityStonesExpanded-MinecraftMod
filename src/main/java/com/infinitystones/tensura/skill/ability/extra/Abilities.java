@@ -43,6 +43,7 @@ public final class Abilities {
         r("infinity:spectral_army", com.infinitystones.tensura.skill.ability.extra.soul.SpectralArmy.INSTANCE);
         r("infinity:reaper", com.infinitystones.tensura.skill.ability.extra.soul.Reaper.INSTANCE);
         r("infinity:soul_link", com.infinitystones.tensura.skill.ability.extra.soul.SoulLink.INSTANCE);
+        r("infinity:astral_projection", com.infinitystones.tensura.skill.ability.extra.soul.AstralProjection.INSTANCE);
         r("infinity:return_pact", com.infinitystones.tensura.skill.ability.extra.soul.ReturnPact.INSTANCE);
         r("infinity:past_echo", com.infinitystones.tensura.skill.ability.extra.soul.PastEcho.INSTANCE);
         r("infinity:soul_rift", com.infinitystones.tensura.skill.ability.extra.soul.SoulRift.INSTANCE);

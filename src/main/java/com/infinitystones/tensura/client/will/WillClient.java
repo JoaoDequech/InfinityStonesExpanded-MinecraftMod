@@ -172,15 +172,15 @@ public final class WillClient {
                 size = wb == null ? 1.5 : Math.max(1, Math.min(12, Math.max(wb.getXsize(), Math.max(wb.getYsize(), wb.getZsize())) * 0.62));
             }
             if (end.distanceToSqr(cp) > 160 * 160) continue;
-            if (locked) { lockSeal(vc, m, end, size, time); if (box != null) cage(vc, m, box, cp, time); continue; }
+            if (locked) { lockSeal(vc, m, end, size, time); continue; }
             if (!(holder instanceof Player hp)) continue;
             Vec3 start = hand(mc, hp, cam, pt);
             Vec3 dir = end.subtract(start);
             beam(vc, m, start, end, cp, time);
-            // a small sigil at the fist and a seal behind the target, both facing along the beam
-            HardLightFx.sigil(vc, m, start.add(dir.normalize().scale(0.05)), dir, 0.07, time, 0.75F);
-            HardLightFx.seal(vc, m, end.subtract(dir.normalize().scale(size * 0.2)), dir, size * 1.05, time, 0.55F, 1);
-            if (box != null) cage(vc, m, box, cp, time);
+            // user 10/12: no runes. A glow at the fist, crimson streamers wrapping what is held, a soft halo behind it
+            AetherFx.flare(vc, m, start.add(dir.normalize().scale(0.05)), 0.16, 0.8F);
+            AetherFx.streamers(vc, m, end, size, time, 4, 2.4F, 1.0, 0.7F);
+            AetherFx.flare(vc, m, end, size * 0.9, 0.22F);
         }
         buf.endBatch(com.infinitystones.tensura.skill.ability.extra.fx.FxRT.GLOW);
         ps.popPose();
@@ -227,12 +227,11 @@ public final class WillClient {
         if (PUSHED.remove(e.getEntity().getId())) e.getPoseStack().popPose();
     }
 
-    /** Lock: a horizontal seal through the target and two gyroscope seals turning around it (frozen in hard light). */
+    /** Lock: frozen in reality itself, a slow dense wrap of streamers, a steady halo and drifting glints. */
     private static void lockSeal(VertexConsumer vc, Matrix4f m, Vec3 c, double size, float time) {
-        HardLightFx.seal(vc, m, c, new Vec3(0, 1, 0), size * 1.25, time, 0.7F, 1);
-        double a = time * 0.7;
-        HardLightFx.seal(vc, m, c, new Vec3(Math.cos(a), 0, Math.sin(a)), size * 1.05, time, 0.35F, -1);
-        HardLightFx.seal(vc, m, c, new Vec3(-Math.sin(a), 0.35, Math.cos(a)), size * 0.95, time, 0.3F, 1);
+        AetherFx.streamers(vc, m, c, size * 1.1, time, 6, 0.6F, 1.05, 0.6F);
+        AetherFx.flare(vc, m, c, size * 1.1, 0.25F + 0.05F * Mth.sin(time * 2F));
+        AetherFx.motes(vc, m, c, size * 1.2, time, 10, 0.7F);
     }
 
     /** Where the beam leaves: the right hand (first person: just below and right of the view). */
@@ -296,15 +295,6 @@ public final class WillClient {
         vc.addVertex(m, (float) b.x, (float) b.y, (float) b.z).setColor(R, G, B, alpha);
         vc.addVertex(m, (float) c.x, (float) c.y, (float) c.z).setColor(R, G, B, alpha);
         vc.addVertex(m, (float) d.x, (float) d.y, (float) d.z).setColor(R, G, B, alpha);
-    }
-
-    /** Hard-light cage around a held entity: 12 glowing edges. */
-    private static void cage(VertexConsumer vc, Matrix4f m, AABB bb, Vec3 cam, float time) {
-        float a = 0.45F + 0.2F * Mth.sin(time * 8);
-        double[] xs = {bb.minX, bb.maxX}, ys = {bb.minY, bb.maxY}, zs = {bb.minZ, bb.maxZ};
-        for (double y : ys) for (double z : zs) ribbon(vc, m, new Vec3(bb.minX, y, z), new Vec3(bb.maxX, y, z), cam, 0.025F, a);
-        for (double x : xs) for (double z : zs) ribbon(vc, m, new Vec3(x, bb.minY, z), new Vec3(x, bb.maxY, z), cam, 0.025F, a);
-        for (double x : xs) for (double y : ys) ribbon(vc, m, new Vec3(x, y, bb.minZ), new Vec3(x, y, bb.maxZ), cam, 0.025F, a);
     }
 
     @SuppressWarnings("unused") private static void unused() { LevelRenderer.class.getName(); }

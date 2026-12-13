@@ -70,8 +70,8 @@
       "aim": true,
       "settings": {
         "min": 8,
-        "max": 64,
-        "step": 4,
+        "max": 256,
+        "step": 8,
         "default": 24,
         "label": "infinity.setting.reality.genesis_radius"
       },

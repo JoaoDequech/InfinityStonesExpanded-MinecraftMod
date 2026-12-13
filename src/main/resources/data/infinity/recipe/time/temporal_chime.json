@@ -1,0 +1,95 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "create"
+    },
+    {
+      "type": "infinity:reality_line"
+    }
+  ],
+  "type": "create:sequenced_assembly",
+  "ingredient": {
+    "item": "minecraft:bell"
+  },
+  "transitionalItem": {
+    "id": "infinity:unfinished_temporal_chime"
+  },
+  "loops": 1,
+  "results": [
+    {
+      "id": "infinity:temporal_chime"
+    }
+  ],
+  "sequence": [
+    {
+      "type": "create:deploying",
+      "ingredients": [
+        {
+          "item": "infinity:unfinished_temporal_chime"
+        },
+        {
+          "item": "infinity:chronal_sand"
+        }
+      ],
+      "results": [
+        {
+          "id": "infinity:unfinished_temporal_chime"
+        }
+      ]
+    },
+    {
+      "type": "create:filling",
+      "ingredients": [
+        {
+          "item": "infinity:unfinished_temporal_chime"
+        },
+        {
+          "type": "neoforge:single",
+          "fluid": "infinity:chronal_dust",
+          "amount": 100
+        }
+      ],
+      "results": [
+        {
+          "id": "infinity:unfinished_temporal_chime"
+        }
+      ]
+    },
+    {
+      "type": "create:deploying",
+      "ingredients": [
+        {
+          "item": "infinity:unfinished_temporal_chime"
+        },
+        {
+          "item": "create:brass_casing"
+        }
+      ],
+      "results": [
+        {
+          "id": "infinity:unfinished_temporal_chime"
+        }
+      ]
+    },
+    {
+      "type": "create:deploying",
+      "ingredients": [
+        {
+          "item": "infinity:unfinished_temporal_chime"
+        },
+        {
+          "item": "minecraft:redstone_torch"
+        }
+      ],
+      "results": [
+        {
+          "id": "infinity:unfinished_temporal_chime"
+        }
+      ]
+    }
+  ],
+  "transitional_item": {
+    "id": "infinity:unfinished_temporal_chime"
+  }
+}

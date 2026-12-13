@@ -26,6 +26,8 @@ public abstract class HumanoidModelMixin {
         infinity$castGesture((HumanoidModel<?>) (Object) this, (Player) entity, yaw, pitch);
         infinity$bodyPose((HumanoidModel<?>) (Object) this, (Player) entity, yaw, pitch);
         infinity$snapPose((HumanoidModel<?>) (Object) this, (Player) entity);
+        com.infinitystones.tensura.client.wheel.FlightPoseClient.limbs((HumanoidModel<?>) (Object) this, (Player) entity);
+        com.infinitystones.tensura.client.render.ResetFx.pose((HumanoidModel<?>) (Object) this, (Player) entity);
         float t = PortVisuals.tpose(entity, mc.getTimer().getGameTimeDeltaPartialTick(false));
         if (t <= 0F) return;
         float c1 = 1.70158F, c3 = c1 + 1F, x = t - 1F;
@@ -44,8 +46,7 @@ public abstract class HumanoidModelMixin {
     private static void infinity$castGesture(HumanoidModel<?> m, Player p, float yaw, float pitch) {
         float t = com.infinitystones.tensura.client.render.GauntletFx.elapsed(p);
         if (t < 0) return;
-        boolean held = p.getMainHandItem().is(com.infinitystones.tensura.registry.ModItems.INFINITY_GAUNTLET.get());
-        boolean right = (held ? p.getMainArm() : p.getMainArm().getOpposite()) == net.minecraft.world.entity.HumanoidArm.RIGHT;
+        boolean right = com.infinitystones.tensura.client.render.WornGauntlet.castArm(p) == net.minecraft.world.entity.HumanoidArm.RIGHT;
         ModelPart arm = right ? m.rightArm : m.leftArm, other = right ? m.leftArm : m.rightArm;
         float aimX = -90F + pitch, aimY = (right ? -6F : 6F) + yaw * 0.6F;
         float x, w;
@@ -68,8 +69,7 @@ public abstract class HumanoidModelMixin {
     private static void infinity$snapPose(HumanoidModel<?> m, Player p) {
         float w = com.infinitystones.tensura.client.render.GauntletPose.raise(p);
         if (w <= 0) return;
-        boolean held = p.getMainHandItem().is(com.infinitystones.tensura.registry.ModItems.INFINITY_GAUNTLET.get());
-        boolean right = (held ? p.getMainArm() : p.getMainArm().getOpposite()) == net.minecraft.world.entity.HumanoidArm.RIGHT;
+        boolean right = com.infinitystones.tensura.client.render.WornGauntlet.castArm(p) == net.minecraft.world.entity.HumanoidArm.RIGHT;
         ModelPart arm = right ? m.rightArm : m.leftArm, other = right ? m.leftArm : m.rightArm;
         float side = right ? 1 : -1;
         float s = com.infinitystones.tensura.client.render.GauntletPose.sinceSnap(p);
@@ -95,9 +95,7 @@ public abstract class HumanoidModelMixin {
         if (w <= 0) return;
         float t = com.infinitystones.tensura.client.render.BodyPoseClient.age(id);
         // the gauntlet arm casts (same arm the gauntlet is drawn on); without a gauntlet, the main arm
-        var g = com.infinitystones.tensura.registry.ModItems.INFINITY_GAUNTLET.get();
-        boolean gauntlet = !p.getMainHandItem().is(g) && (p.getOffhandItem().is(g) || com.infinitystones.tensura.skill.CuriosCompat.has(p, s -> s.is(g)));
-        boolean right = (gauntlet ? p.getMainArm().getOpposite() : p.getMainArm()) == net.minecraft.world.entity.HumanoidArm.RIGHT;
+        boolean right = com.infinitystones.tensura.client.render.WornGauntlet.castArm(p) == net.minecraft.world.entity.HumanoidArm.RIGHT;
         ModelPart arm = right ? m.rightArm : m.leftArm, other = right ? m.leftArm : m.rightArm;
         float side = right ? 1 : -1, D = Mth.DEG_TO_RAD;
         float aimX = (-90F + pitch) * D, aimY = (yaw * 0.6F - side * 4F) * D;

@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "down": "infinity:block/stellar_cartographer_bottom",
+    "up": "infinity:block/stellar_cartographer_top",
+    "north": "infinity:block/stellar_cartographer_side",
+    "south": "infinity:block/stellar_cartographer_side",
+    "east": "infinity:block/stellar_cartographer_side",
+    "west": "infinity:block/stellar_cartographer_side",
+    "particle": "infinity:block/stellar_cartographer_side"
+  }
+}

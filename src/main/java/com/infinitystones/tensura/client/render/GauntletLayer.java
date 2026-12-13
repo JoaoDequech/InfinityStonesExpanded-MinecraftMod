@@ -27,11 +27,10 @@ public final class GauntletLayer extends RenderLayer<AbstractClientPlayer, Playe
                        float partialTick, float ageInTicks, float netHeadYaw, float headPitch) {
         if (player.isInvisible() || com.infinitystones.tensura.client.render.BodyPoseClient.veiled(player.getId())) return;
         // Held in a hand (the in-hand item model is hidden, see GauntletRenderer) or worn in an accessory slot.
-        HumanoidArm arm;
-        if (player.getMainHandItem().is(ModItems.INFINITY_GAUNTLET.get())) arm = player.getMainArm();
-        else if (player.getOffhandItem().is(ModItems.INFINITY_GAUNTLET.get())
-                || com.infinitystones.tensura.skill.CuriosCompat.has(player, s -> s.is(ModItems.INFINITY_GAUNTLET.get()))) arm = player.getMainArm().getOpposite();
-        else return;
+        // the real gauntlet first; else a Baby Gauntlet, worn the very same way (hologram look)
+        net.minecraft.world.item.ItemStack worn = WornGauntlet.worn(player);
+        if (worn.isEmpty()) return;
+        HumanoidArm arm = WornGauntlet.arm(player, worn);
         boolean left = arm == HumanoidArm.LEFT;
         pose.pushPose();
         getParentModel().translateToHand(arm, pose);
@@ -41,8 +40,9 @@ public final class GauntletLayer extends RenderLayer<AbstractClientPlayer, Playe
         pose.mulPose(Axis.YP.rotationDegrees(left ? 90F : 180F));
         pose.scale(0.55F, 0.44F, 1.05F); // snug: wraps the 4 px arm, cuff ends mid-forearm
         pose.translate(-0.5F, -17.3F / 16F, -8.125F / 16F);
-        GauntletRenderer.render(pose, buf, light, OverlayTexture.NO_OVERLAY, player,
-                left ? ItemDisplayContext.THIRD_PERSON_LEFT_HAND : ItemDisplayContext.THIRD_PERSON_RIGHT_HAND);
+        ItemDisplayContext ctx = left ? ItemDisplayContext.THIRD_PERSON_LEFT_HAND : ItemDisplayContext.THIRD_PERSON_RIGHT_HAND;
+        if (WornGauntlet.isBaby(worn)) GauntletRenderer.renderHolo(worn, pose, buf, light, OverlayTexture.NO_OVERLAY, player, ctx);
+        else GauntletRenderer.render(pose, buf, light, OverlayTexture.NO_OVERLAY, player, ctx);
         pose.popPose();
     }
 }

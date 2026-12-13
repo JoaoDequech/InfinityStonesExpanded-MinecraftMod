@@ -43,6 +43,12 @@ final class GateScenes {
 
     static void blocks(GateService.OpenGate g, boolean aroundFrom) {
         List<ServerPlayer> viewers = viewers(g, aroundFrom);
+        // whoever is not watching now (walked off, relogged, changed dimension) dropped the view on their side:
+        // forget what they were sent, so they get it again when they come back (friend saw no far side, user 11/12)
+        String end = "|" + g.id() + (aroundFrom ? ":from" : ":to");
+        java.util.Set<String> watching = new java.util.HashSet<>();
+        for (ServerPlayer v : viewers) watching.add(v.getUUID() + end);
+        SENT.keySet().removeIf(k -> k.endsWith(end) && !watching.contains(k));
         if (viewers.isEmpty()) return;
         ServerLevel src = aroundFrom ? g.fromLevel() : g.toLevel();
         BlockPos at = aroundFrom ? g.fromPos() : g.toPos();
@@ -106,6 +112,11 @@ final class GateScenes {
         }
         var msg = new GatePayloads.GateScene(g.id(), aroundFrom, out);
         for (ServerPlayer v : viewers) PacketDistributor.sendToPlayer(v, msg);
+    }
+
+    static void forgetViewer(java.util.UUID viewer) {
+        String id = viewer + "|";
+        SENT.keySet().removeIf(k -> k.startsWith(id));
     }
 
     static void forget(java.util.UUID gate) {

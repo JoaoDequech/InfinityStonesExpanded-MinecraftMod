@@ -26,6 +26,8 @@ import java.util.List;
  */
 public abstract class DustMakerBlockEntity extends KineticBlockEntity implements IHaveGoggleInformation {
     public static final int MIN_RPM = 16, WORK = 200, OUT_MAX = 64;
+    /** Override in subclasses to change the minimum RPM requirement. */
+    protected int minRpm() { return MIN_RPM; }
     protected ItemStack input = ItemStack.EMPTY;
     protected int output, progress;
     private boolean socket, running;
@@ -42,6 +44,8 @@ public abstract class DustMakerBlockEntity extends KineticBlockEntity implements
     protected abstract ChatFormatting nameColour();
     /** Small and big yield, for the goggles line. */
     protected abstract int[] yields();
+    /** Translation key for the goggle yield line (each subclass has its own inputs). */
+    protected abstract String yieldKey();
     /** One batch of dust done (sound). */
     protected abstract void onBatch(ServerLevel sl);
 
@@ -67,7 +71,7 @@ public abstract class DustMakerBlockEntity extends KineticBlockEntity implements
             if (s != socket) { socket = s; if (hasNetwork()) getOrCreateNetwork().updateStressFor(this, calculateStressApplied()); sendData(); }
         }
         float rpm = socket ? 128 : Math.abs(getSpeed());
-        boolean work = !input.isEmpty() && rpm >= MIN_RPM && output + dustYield(input) <= OUT_MAX;
+        boolean work = !input.isEmpty() && rpm >= minRpm() && output + dustYield(input) <= OUT_MAX;
         if (work != running) { running = work; sendData(); }
         if (!work) { progress = 0; return; }
         progress += Math.max(1, (int) (rpm / 8));
@@ -133,12 +137,12 @@ public abstract class DustMakerBlockEntity extends KineticBlockEntity implements
         tooltip.add(Component.literal("    ").append(Component.translatable(nameKey())).withStyle(nameColour()));
         tooltip.add(Component.literal("    ").append(Component.translatable("infinity.machine.input", input.isEmpty() ? Component.literal("-") : input.getHoverName(), input.getCount())).withStyle(ChatFormatting.GRAY));
         tooltip.add(Component.literal("    ").append(Component.translatable("infinity.machine.dust", output, OUT_MAX)).withStyle(nameColour()));
-        tooltip.add(Component.literal("    ").append(Component.translatable("infinity.machine.yield", yields()[0], yields()[1])).withStyle(ChatFormatting.DARK_GRAY));
+        tooltip.add(Component.literal("    ").append(Component.translatable(yieldKey(), yields()[0], yields()[1])).withStyle(ChatFormatting.DARK_GRAY));
         if (socket) tooltip.add(Component.literal("    ").append(Component.translatable("infinity.machine.socket")).withStyle(ChatFormatting.LIGHT_PURPLE));
         else {
             float rpm = Math.abs(getSpeed());
-            tooltip.add(Component.literal("    ").append(Component.translatable(rpm >= MIN_RPM ? "infinity.machine.running" : "infinity.machine.min_rpm", MIN_RPM, (int) rpm))
-                    .withStyle(rpm >= MIN_RPM ? ChatFormatting.GREEN : ChatFormatting.RED));
+            tooltip.add(Component.literal("    ").append(Component.translatable(rpm >= minRpm() ? "infinity.machine.running" : "infinity.machine.min_rpm", minRpm(), (int) rpm))
+                    .withStyle(rpm >= minRpm() ? ChatFormatting.GREEN : ChatFormatting.RED));
         }
         super.addToGoggleTooltip(tooltip, sneaking);
         return true;

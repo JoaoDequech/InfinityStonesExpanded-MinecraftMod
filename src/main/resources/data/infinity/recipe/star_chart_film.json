@@ -1,0 +1,23 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "create"
+    }
+  ],
+  "type": "create:deploying",
+  "ingredients": [
+    {
+      "item": "minecraft:glass_pane"
+    },
+    {
+      "item": "infinity:void_dust"
+    }
+  ],
+  "results": [
+    {
+      "id": "infinity:star_chart_film",
+      "count": 1
+    }
+  ]
+}

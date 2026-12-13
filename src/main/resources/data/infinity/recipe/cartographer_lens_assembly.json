@@ -1,0 +1,25 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "create"
+    }
+  ],
+  "type": "create:filling",
+  "ingredients": [
+    {
+      "item": "infinity:cartographer_frame"
+    },
+    {
+      "type": "neoforge:single",
+      "amount": 300,
+      "fluid": "infinity:void_dust"
+    }
+  ],
+  "results": [
+    {
+      "id": "infinity:cartographer_lens_assembly",
+      "count": 1
+    }
+  ]
+}

@@ -88,17 +88,69 @@ public final class LabBridge {
                     case "click" -> {  // left click on the open screen, in GUI-scaled pixels: "click x y"
                         String[] xy = arg.trim().split("\s+");
                         if (mc.screen != null && xy.length == 2) { double x = Double.parseDouble(xy[0]), y = Double.parseDouble(xy[1]);
-                            mc.screen.mouseClicked(x, y, 0); mc.screen.mouseReleased(x, y, 0); } else ok = false;
+                            var scr = mc.screen; // through the NeoForge events, like a real click (map overlays listen there)
+                            if (!net.neoforged.neoforge.client.ClientHooks.onScreenMouseClickedPre(scr, x, y, 0)) scr.mouseClicked(x, y, 0);
+                            if (mc.screen == scr) scr.mouseReleased(x, y, 0); } else ok = false;
                     }
+                    case "sclick" -> {  // shift-click (quick move) the slot under GUI-scaled x y of the open container screen
+                        String[] xy = arg.trim().split("\s+");
+                        ok = false;
+                        if (mc.screen instanceof net.minecraft.client.gui.screens.inventory.AbstractContainerScreen<?> cs && xy.length == 2) {
+                            double x = Double.parseDouble(xy[0]) - cs.getGuiLeft(), y = Double.parseDouble(xy[1]) - cs.getGuiTop();
+                            for (var sl : cs.getMenu().slots)
+                                if (x >= sl.x - 1 && x < sl.x + 17 && y >= sl.y - 1 && y < sl.y + 17) {
+                                    mc.gameMode.handleInventoryMouseClick(cs.getMenu().containerId, sl.index, 0, net.minecraft.world.inventory.ClickType.QUICK_MOVE, mc.player);
+                                    ok = true; break;
+                                }
+                        }
+                    }
+                    case "srclick" -> {  // right click on the open screen, GUI-scaled, through the NeoForge events: "rclick x y"
+                        String[] xy = arg.trim().split("\\s+");
+                        if (mc.screen != null && xy.length == 2) { double x = Double.parseDouble(xy[0]), y = Double.parseDouble(xy[1]); var scr = mc.screen;
+                            GLFW.glfwSetCursorPos(mc.getWindow().getWindow(), x * mc.getWindow().getGuiScale(), y * mc.getWindow().getGuiScale());
+                            if (!net.neoforged.neoforge.client.ClientHooks.onScreenMouseClickedPre(scr, x, y, 1)) scr.mouseClicked(x, y, 1);
+                            if (mc.screen == scr) scr.mouseReleased(x, y, 1); } else ok = false;
+                    }
+                    case "press", "release" -> {  // half a click, for hold buttons: "press x y" ... "wait n" ... "release x y"
+                        String[] xy = arg.trim().split("\\s+");
+                        if (mc.screen != null && xy.length == 2) { double x = Double.parseDouble(xy[0]), y = Double.parseDouble(xy[1]);
+                            if (verb.equals("press")) mc.screen.mouseClicked(x, y, 0); else mc.screen.mouseReleased(x, y, 0); } else ok = false;
+                    }
+                    case "tree" -> mc.setScreen(new com.infinitystones.tensura.client.wheel.StoneTreeScreen(com.infinitystones.tensura.skill.Stone.valueOf(arg.trim().toUpperCase(java.util.Locale.ROOT))));
+                    case "shardui" -> mc.setScreen(new com.infinitystones.tensura.shard.client.ShardMenuScreen());
+                    case "babyui" -> mc.setScreen(new com.infinitystones.tensura.shard.client.BabyGauntletScreen());
+                    case "gemsui" -> mc.setScreen(new com.infinitystones.tensura.client.wheel.GauntletGemsScreen());
+                    case "orb" -> { if (mc.screen instanceof com.infinitystones.tensura.shard.client.ShardMenuScreen sm) sm.labClickOrb(Integer.parseInt(arg.trim())); else ok = false; }
+                    case "node" -> { if (mc.screen instanceof com.infinitystones.tensura.shard.client.ShardMenuScreen sm) sm.labClickNode(Integer.parseInt(arg.trim())); else ok = false; }
                     case "screen" -> InfinityStones.LOGGER.info("[lab] screen {} {}x{}", mc.screen == null ? "none" : mc.screen.getClass().getSimpleName(),
                             mc.getWindow().getGuiScaledWidth(), mc.getWindow().getGuiScaledHeight());
                     case "shot" -> Screenshot.grab(mc.gameDirectory, arg + ".png", mc.getMainRenderTarget(), c -> {});
                     case "wait" -> waitTicks = Integer.parseInt(arg.trim());
                     case "close" -> { mc.setScreen(null); com.infinitystones.tensura.client.wheel.WheelScreen.labMouse = null; }
                     case "fear" -> com.infinitystones.tensura.skill.ability.extra.fear.client.FearClient.open();   // the Fear panel key
+                    case "type" -> { if (mc.screen != null) for (char ch : arg.toCharArray()) mc.screen.charTyped(ch, 0); else ok = false; } // text into the focused box
+                    case "scroll" -> {  // mouse wheel on the open screen at the lab cursor: "scroll 1" / "scroll -1"
+                        double[] m = com.infinitystones.tensura.client.wheel.WheelScreen.labMouse;
+                        if (mc.screen != null) mc.screen.mouseScrolled(m == null ? 0 : m[0], m == null ? 0 : m[1], 0, Double.parseDouble(arg.trim())); else ok = false;
+                    }
+                    case "ponder" -> {  // open the Ponder scenes of an item: "ponder infinity:space_tank" (reflection: Create stays optional)
+                        try {
+                            var item = net.minecraft.core.registries.BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.parse(arg.trim()));
+                            Object ui = Class.forName("net.createmod.ponder.foundation.ui.PonderUI").getMethod("of", net.minecraft.world.item.ItemStack.class).invoke(null, new net.minecraft.world.item.ItemStack(item));
+                            Class.forName("net.createmod.catnip.gui.ScreenOpener").getMethod("transitionTo", Class.forName("net.createmod.catnip.gui.NavigatableSimiScreen")).invoke(null, ui);
+                        } catch (Exception ex) { InfinityStones.LOGGER.warn("[lab] ponder failed", ex); ok = false; }
+                    }
+                    case "skey" -> {  // a key on the open screen, GLFW code: "skey 85" (U = JEI recipes of the hovered item)
+                        int k = Integer.parseInt(arg.trim());
+                        long w = mc.getWindow().getWindow(); mc.keyboardHandler.keyPress(w, k, 0, GLFW.GLFW_PRESS, 0); mc.keyboardHandler.keyPress(w, k, 0, GLFW.GLFW_RELEASE, 0); // through the handler so mod key events fire
+                    }
                     case "mouse" -> {  // move the real cursor, GUI-scaled pixels: "mouse x y" (screens that pick by hover)
                         String[] xy = arg.trim().split("\s+"); double g = mc.getWindow().getGuiScale();
                         GLFW.glfwSetCursorPos(mc.getWindow().getWindow(), Double.parseDouble(xy[0]) * g, Double.parseDouble(xy[1]) * g);
+                        long win = mc.getWindow().getWindow();  // setting the position fires no callback on Windows: feed Minecraft's own
+                        var cb = GLFW.glfwSetCursorPosCallback(win, null);
+                        GLFW.glfwSetCursorPosCallback(win, cb);
+                        if (cb != null) cb.invoke(win, Double.parseDouble(xy[0]) * g, Double.parseDouble(xy[1]) * g);
                         com.infinitystones.tensura.client.wheel.WheelScreen.labMouse = new double[]{Double.parseDouble(xy[0]), Double.parseDouble(xy[1])};
                     }
                     case "dest" -> {   // the destination panel of a stone power, as its wheel slot opens it: "dest space teleport_gui"
@@ -107,6 +159,10 @@ public final class LabBridge {
                         mc.setScreen(new com.infinitystones.tensura.client.wheel.DestinationScreen(st.ordinal(), sn[1],
                                 com.infinitystones.tensura.skill.DualModes.movesTarget(st.key + "." + sn[1]), 0xFF4B9DFF));
                     }
+                    case "codex" -> mc.setScreen(new com.infinitystones.tensura.client.codex.CodexScreen());
+                    case "createworld" -> net.minecraft.client.gui.screens.worldselection.CreateWorldScreen.openFresh(mc, mc.screen); // bare instances (standalone test): then click Create
+                    case "sinkfx" -> com.infinitystones.tensura.skill.ability.extra.fear.client.SinkClient.preview(false);
+                    case "sinkfx3d" -> com.infinitystones.tensura.skill.ability.extra.fear.client.SinkClient.preview(true);
                     case "wheel" -> mc.setScreen(com.infinitystones.tensura.client.wheel.WheelScreen.released());
                     case "inv" -> { if (mc.player != null) mc.setScreen(new net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen(mc.player, mc.player.connection.enabledFeatures(), mc.options.operatorItemsTab().get())); }
                     case "ctab" -> {    // select a creative tab by id, e.g. "ctab infinity:infinity_resources"

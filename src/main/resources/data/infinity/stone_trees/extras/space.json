@@ -236,8 +236,8 @@
       ],
       "activation": "press",
       "cooldown_ticks": 600,
-      "in_tree": true,
-      "in_bar": true,
+      "in_tree": false,
+      "in_bar": false,
       "gui_position": [
         -4,
         -1
@@ -388,6 +388,74 @@
       "commands": [],
       "first_tick_commands": [],
       "last_tick_commands": []
+    },
+    {
+      "id": "gauntlet_act_tilt",
+      "tier": 2,
+      "original_type": "infinity:gauntlet_act_tilt",
+      "title": "@ability.infinity.gauntlet.act_tilt.title",
+      "description": "@ability.infinity.gauntlet.act_tilt.description",
+      "icon": "minecraft:feather",
+      "cost": {
+        "type": "item",
+        "item": "infinity:aspects_of_existance",
+        "amount": 40
+      },
+      "parents": [],
+      "requires_stones": [
+        "infinity:mind_stone",
+        "infinity:power_stone_passive",
+        "infinity:reality_stone",
+        "infinity:soul_stone",
+        "infinity:time_stone"
+      ],
+      "activation": "press",
+      "cooldown_ticks": 900,
+      "in_tree": true,
+      "in_bar": true,
+      "gui_position": [
+        2,
+        -4
+      ],
+      "commands": [],
+      "first_tick_commands": [],
+      "last_tick_commands": [],
+      "pose": "sky",
+      "pose_ticks": 20
+    },
+    {
+      "id": "gauntlet_act_globe",
+      "tier": 2,
+      "original_type": "infinity:gauntlet_act_globe",
+      "title": "@ability.infinity.gauntlet.act_globe.title",
+      "description": "@ability.infinity.gauntlet.act_globe.description",
+      "icon": "minecraft:glass",
+      "cost": {
+        "type": "item",
+        "item": "infinity:aspects_of_existance",
+        "amount": 48
+      },
+      "parents": [],
+      "requires_stones": [
+        "infinity:mind_stone",
+        "infinity:power_stone_passive",
+        "infinity:reality_stone",
+        "infinity:soul_stone",
+        "infinity:time_stone"
+      ],
+      "activation": "press",
+      "cooldown_ticks": 20,
+      "in_tree": true,
+      "in_bar": true,
+      "gui_position": [
+        1,
+        -4
+      ],
+      "commands": [],
+      "first_tick_commands": [],
+      "last_tick_commands": [],
+      "pose": "conjure",
+      "pose_ticks": 20
     }
   ]
 }

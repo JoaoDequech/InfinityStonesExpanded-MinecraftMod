@@ -5,28 +5,70 @@
       "modid": "create"
     }
   ],
-  "type": "minecraft:crafting_shaped",
-  "pattern": [
-    " F ",
-    "DCD",
-    " A "
-  ],
-  "key": {
-    "F": {
-      "item": "create:brass_funnel"
-    },
-    "D": {
-      "item": "infinity:void_dust"
-    },
-    "C": {
-      "item": "infinity:fold_casing"
-    },
-    "A": {
-      "item": "create:andesite_alloy"
-    }
+  "type": "create:sequenced_assembly",
+  "ingredient": {
+    "item": "infinity:fold_casing"
   },
-  "result": {
-    "id": "infinity:fold_port",
-    "count": 1
+  "transitionalItem": {
+    "id": "infinity:fold_port_unfinished"
+  },
+  "loops": 1,
+  "sequence": [
+    {
+      "type": "create:deploying",
+      "ingredients": [
+        {
+          "item": "infinity:fold_port_unfinished"
+        },
+        {
+          "item": "infinity:void_dust"
+        }
+      ],
+      "results": [
+        {
+          "id": "infinity:fold_port_unfinished"
+        }
+      ]
+    },
+    {
+      "type": "create:filling",
+      "ingredients": [
+        {
+          "item": "infinity:fold_port_unfinished"
+        },
+        {
+          "fluid": "infinity:void_dust",
+          "amount": 250,
+          "type": "neoforge:single"
+        }
+      ],
+      "results": [
+        {
+          "id": "infinity:fold_port_unfinished"
+        }
+      ]
+    },
+    {
+      "type": "create:pressing",
+      "ingredients": [
+        {
+          "item": "infinity:fold_port_unfinished"
+        }
+      ],
+      "results": [
+        {
+          "id": "infinity:fold_port_unfinished"
+        }
+      ]
+    }
+  ],
+  "results": [
+    {
+      "count": 1,
+      "id": "infinity:fold_port"
+    }
+  ],
+  "transitional_item": {
+    "id": "infinity:fold_port_unfinished"
   }
 }

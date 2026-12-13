@@ -25,6 +25,7 @@ public final class GateEvents {
     @SubscribeEvent
     public static void logout(PlayerEvent.PlayerLoggedOutEvent e) {
         GateService.cleanupPlayer(e.getEntity().getUUID());
+        GateScenes.forgetViewer(e.getEntity().getUUID()); // their client dropped every far-side view
     }
 
     /** Fix #5: clear all static state holding ServerLevel references on server stop. */

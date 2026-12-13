@@ -1,0 +1,27 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "create"
+    }
+  ],
+  "type": "create:mechanical_crafting",
+  "accept_mirrored": true,
+  "key": {
+    "A": {
+      "item": "create:andesite_casing"
+    },
+    "V": {
+      "item": "infinity:void_dust"
+    }
+  },
+  "pattern": [
+    "AVA",
+    "VVV",
+    "AVA"
+  ],
+  "result": {
+    "count": 1,
+    "id": "infinity:spatial_press_plate"
+  }
+}

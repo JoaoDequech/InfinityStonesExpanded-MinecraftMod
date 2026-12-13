@@ -13,34 +13,34 @@ import net.minecraft.util.Mth;
 import org.joml.Matrix4f;
 
 /** Smooth 2D primitives for the mini-gem menu: discs, rings, radial glows, gradient lines, glints. */
-final class ShardGfx {
+public final class ShardGfx {
     private static boolean additive;
 
-    static void additive(boolean on) { additive = on; }
+    public static void additive(boolean on) { additive = on; }
 
-    static int alpha(int c, float a) { return (Mth.clamp((int) (a * 255), 0, 255) << 24) | (c & 0xFFFFFF); }
+    public static int alpha(int c, float a) { return (Mth.clamp((int) (a * 255), 0, 255) << 24) | (c & 0xFFFFFF); }
 
-    static int withA(int c, int a) { return (Mth.clamp(a, 0, 255) << 24) | (c & 0xFFFFFF); }
+    public static int withA(int c, int a) { return (Mth.clamp(a, 0, 255) << 24) | (c & 0xFFFFFF); }
 
-    static int mix(int a, int b, float t) {
+    public static int mix(int a, int b, float t) {
         t = Mth.clamp(t, 0, 1);
         int r = (int) Mth.lerp(t, a >> 16 & 255, b >> 16 & 255), g = (int) Mth.lerp(t, a >> 8 & 255, b >> 8 & 255), bl = (int) Mth.lerp(t, a & 255, b & 255);
         return 0xFF000000 | r << 16 | g << 8 | bl;
     }
 
-    static int lighten(int c, float f) { return mix(c, 0xFFFFFF, f); }
+    public static int lighten(int c, float f) { return mix(c, 0xFFFFFF, f); }
 
-    static int darken(int c, float f) { return mix(c, 0x000000, f); }
+    public static int darken(int c, float f) { return mix(c, 0x000000, f); }
 
-    static float easeOutBack(float t) {
+    public static float easeOutBack(float t) {
         t = Mth.clamp(t, 0, 1);
         float c1 = 1.70158F, c3 = c1 + 1;
         return 1 + c3 * (float) Math.pow(t - 1, 3) + c1 * (float) Math.pow(t - 1, 2);
     }
 
-    static float easeOutCubic(float t) { t = Mth.clamp(t, 0, 1); return 1 - (1 - t) * (1 - t) * (1 - t); }
+    public static float easeOutCubic(float t) { t = Mth.clamp(t, 0, 1); return 1 - (1 - t) * (1 - t) * (1 - t); }
 
-    static float easeInOut(float t) { t = Mth.clamp(t, 0, 1); return t * t * (3 - 2 * t); }
+    public static float easeInOut(float t) { t = Mth.clamp(t, 0, 1); return t * t * (3 - 2 * t); }
 
     private static void draw(BufferBuilder bb) {
         RenderSystem.enableBlend();
@@ -54,7 +54,7 @@ final class ShardGfx {
     }
 
     /** Annulus sector, angles in radians (0 = up, clockwise). */
-    static void ring(GuiGraphics g, float cx, float cy, float rIn, float rOut, float a0, float a1, int argb) {
+    public static void ring(GuiGraphics g, float cx, float cy, float rIn, float rOut, float a0, float a1, int argb) {
         if ((argb >>> 24) == 0 || a1 <= a0 || rOut <= rIn) return;
         Matrix4f m = g.pose().last().pose();
         int steps = Math.max(3, (int) Math.ceil((a1 - a0) / 0.07F));
@@ -72,14 +72,14 @@ final class ShardGfx {
         draw(bb);
     }
 
-    static void circle(GuiGraphics g, float cx, float cy, float r, float thick, int argb) {
+    public static void circle(GuiGraphics g, float cx, float cy, float r, float thick, int argb) {
         ring(g, cx, cy, r - thick * 0.5F, r + thick * 0.5F, 0, Mth.TWO_PI, argb);
     }
 
-    static void disc(GuiGraphics g, float cx, float cy, float r, int argb) { ring(g, cx, cy, 0, r, 0, Mth.TWO_PI, argb); }
+    public static void disc(GuiGraphics g, float cx, float cy, float r, int argb) { ring(g, cx, cy, 0, r, 0, Mth.TWO_PI, argb); }
 
     /** Radial glow: opaque-ish centre fading to nothing at the edge. */
-    static void glow(GuiGraphics g, float cx, float cy, float r, int rgb, float a) {
+    public static void glow(GuiGraphics g, float cx, float cy, float r, int rgb, float a) {
         a *= ShardShaders.gui();
         if (a <= 0.003F || r <= 0) return;
         Matrix4f m = g.pose().last().pose();
@@ -96,7 +96,7 @@ final class ShardGfx {
     }
 
     /** Line with a colour gradient along its length. */
-    static void line(GuiGraphics g, float x0, float y0, float x1, float y1, float thick, int c0, int c1) {
+    public static void line(GuiGraphics g, float x0, float y0, float x1, float y1, float thick, int c0, int c1) {
         float dx = x1 - x0, dy = y1 - y0, len = Mth.sqrt(dx * dx + dy * dy);
         if (len < 0.01F) return;
         float nx = -dy / len * thick * 0.5F, ny = dx / len * thick * 0.5F;
@@ -112,7 +112,7 @@ final class ShardGfx {
     }
 
     /** Four-point glint (a star with long horizontal and vertical rays). */
-    static void glint(GuiGraphics g, float cx, float cy, float len, float rot, int rgb, float a) {
+    public static void glint(GuiGraphics g, float cx, float cy, float len, float rot, int rgb, float a) {
         a *= ShardShaders.gui();
         if (a <= 0.01F) return;
         int core = alpha(rgb, a), tip = alpha(rgb, 0);
@@ -132,7 +132,7 @@ final class ShardGfx {
     }
 
     /** Vertical gradient rectangle. */
-    static void gradient(GuiGraphics g, float x, float y, float w, float h, int top, int bottom) {
+    public static void gradient(GuiGraphics g, float x, float y, float w, float h, int top, int bottom) {
         Matrix4f m = g.pose().last().pose();
         BufferBuilder bb = Tesselator.getInstance().begin(VertexFormat.Mode.TRIANGLES, DefaultVertexFormat.POSITION_COLOR);
         bb.addVertex(m, x, y, 0).setColor(top);
@@ -145,7 +145,7 @@ final class ShardGfx {
     }
 
     /** Horizontal gradient rectangle. */
-    static void gradientH(GuiGraphics g, float x, float y, float w, float h, int left, int right) {
+    public static void gradientH(GuiGraphics g, float x, float y, float w, float h, int left, int right) {
         Matrix4f m = g.pose().last().pose();
         BufferBuilder bb = Tesselator.getInstance().begin(VertexFormat.Mode.TRIANGLES, DefaultVertexFormat.POSITION_COLOR);
         bb.addVertex(m, x, y, 0).setColor(left);

@@ -4,6 +4,7 @@ import com.infinitystones.tensura.InfinityStones;
 import com.infinitystones.tensura.compat.create.CreateBlocks;
 import com.infinitystones.tensura.compat.create.CreateItems;
 import com.infinitystones.tensura.compat.create.reality.AetherDistillerBlockEntity;
+import com.infinitystones.tensura.compat.create.reality.AetherTankBlockEntity;
 import com.infinitystones.tensura.compat.create.reality.RealityFanBlockEntity;
 import com.infinitystones.tensura.compat.create.reality.UncrafterBlockEntity;
 import com.infinitystones.tensura.compat.create.reality.RewritePressBlockEntity;
@@ -54,6 +55,10 @@ public class RealityPonder implements PonderPlugin {
         helper.addStoryBoard(CreateBlocks.LAW_PYLON.getId(), "reality/law_pylon", RealityPonder::pylon);
         helper.addStoryBoard(CreateBlocks.BIOME_PAINTER.getId(), "reality/biome_painter", RealityPonder::painter);
         helper.addStoryBoard(CreateBlocks.MATTER_PRINTER.getId(), "reality/matter_printer", RealityPonder::printer);
+        helper.addStoryBoard(CreateBlocks.AETHER_PIPE.getId(), "reality/aether_pipe", RealityPonder::aetherPipe);
+        helper.addStoryBoard(CreateBlocks.AETHER_PIPE_WINDOW.getId(), "reality/aether_pipe", RealityPonder::aetherPipe);
+        helper.addStoryBoard(CreateBlocks.AETHER_VALVE.getId(), "reality/aether_valve", RealityPonder::aetherValve);
+        helper.addStoryBoard(CreateBlocks.AETHER_TANK.getId(), "reality/aether_tank", RealityPonder::aetherTank);
     }
 
     private static CompoundTag stack(ResourceLocation id) {
@@ -561,6 +566,122 @@ public class RealityPonder implements PonderPlugin {
         scene.idle(90);
         scene.world().setKineticSpeed(drive, 0);
         socketEnding(scene, util, util.grid().at(4, 1, 4), () -> scene.world().modifyBlockEntityNBT(sel, MatterPrinterBlockEntity.class, n -> n.putBoolean("Socket", true)));
+    }
+
+    static void aetherPipe(SceneBuilder b, SceneBuildingUtil util) {
+        CreateSceneBuilder scene = new CreateSceneBuilder(b);
+        scene.title("aether_pipe", "Transporting Aether Dust through pipes");
+        scene.configureBasePlate(0, 0, 7);
+        scene.showBasePlate();
+        BlockPos shaft = util.grid().at(0, 1, 2), cog = util.grid().at(0, 1, 3),
+                pump = util.grid().at(1, 1, 2), pipe1 = util.grid().at(2, 1, 2),
+                window = util.grid().at(3, 1, 2), pipe2 = util.grid().at(4, 1, 2),
+                copper = util.grid().at(5, 1, 2);
+        Selection drive = util.select().position(shaft).add(util.select().position(cog)).add(util.select().position(pump));
+        Selection pipes = util.select().fromTo(2, 1, 2, 5, 1, 2);
+        scene.idle(10);
+        scene.world().showSection(util.select().position(shaft).add(util.select().position(cog)), Direction.DOWN);
+        scene.idle(10);
+        scene.world().showSection(util.select().position(pump), Direction.DOWN);
+        scene.idle(10);
+        scene.world().setKineticSpeed(drive, 64);
+        scene.effects().rotationSpeedIndicator(cog);
+        scene.overlay().showText(70).text("A Mechanical Pump pushes the crimson dust through the network")
+                .pointAt(util.vector().topOf(pump)).placeNearTarget().colored(PonderPalette.INPUT).attachKeyFrame();
+        scene.idle(80);
+        scene.world().showSection(pipes, Direction.DOWN);
+        scene.idle(15);
+        scene.overlay().showText(70).text("Aether Dust flows through pipes like any Create fluid")
+                .pointAt(util.vector().topOf(pipe1)).placeNearTarget().attachKeyFrame();
+        scene.idle(80);
+        scene.overlay().showText(70).text("Glass windows reveal the flow inside")
+                .pointAt(util.vector().topOf(window)).placeNearTarget().colored(PonderPalette.GREEN).attachKeyFrame();
+        scene.idle(80);
+        scene.overlay().showText(70).text("Aether Pipes connect seamlessly to copper Fluid Pipes")
+                .pointAt(util.vector().blockSurface(copper, Direction.WEST)).placeNearTarget().colored(PonderPalette.BLUE).attachKeyFrame();
+        scene.idle(80);
+        scene.markAsFinished();
+    }
+
+    static void aetherValve(SceneBuilder b, SceneBuildingUtil util) {
+        CreateSceneBuilder scene = new CreateSceneBuilder(b);
+        scene.title("aether_valve", "Controlling the Flow");
+        scene.configureBasePlate(0, 0, 7);
+        scene.showBasePlate();
+        BlockPos shaft = util.grid().at(0, 1, 2), cog = util.grid().at(0, 1, 3),
+                pipe1 = util.grid().at(1, 1, 2), valve = util.grid().at(2, 1, 2),
+                pipe2 = util.grid().at(3, 1, 2), tank = util.grid().at(4, 1, 2);
+        Selection drive = util.select().position(shaft).add(util.select().position(cog)).add(util.select().position(valve));
+        Selection valveSel = util.select().position(valve);
+        scene.idle(10);
+        scene.world().showSection(util.select().position(shaft).add(util.select().position(cog)), Direction.DOWN);
+        scene.idle(10);
+        scene.world().showSection(util.select().fromTo(1, 1, 2, 4, 1, 2), Direction.DOWN);
+        scene.idle(15);
+        scene.world().setKineticSpeed(drive, 64);
+        scene.effects().rotationSpeedIndicator(cog);
+        scene.overlay().showText(70).text("Rotation opens the Aether Valve")
+                .pointAt(util.vector().topOf(valve)).placeNearTarget().attachKeyFrame();
+        scene.idle(80);
+        scene.overlay().showText(70).text("When open, fluid passes freely; the pointer shows the current state")
+                .pointAt(util.vector().blockSurface(valve, Direction.EAST)).placeNearTarget().colored(PonderPalette.GREEN).attachKeyFrame();
+        scene.idle(80);
+        scene.world().setKineticSpeed(drive, -64);
+        scene.effects().rotationSpeedIndicator(cog);
+        scene.world().modifyBlocks(valveSel, s -> s.setValue(com.simibubi.create.content.fluids.pipes.valve.FluidValveBlock.ENABLED, false), false);
+        scene.idle(20);
+        scene.overlay().showText(70).text("Reversing the rotation closes the valve")
+                .pointAt(util.vector().topOf(valve)).placeNearTarget().colored(PonderPalette.RED).attachKeyFrame();
+        scene.idle(80);
+        scene.world().setKineticSpeed(drive, 64);
+        scene.effects().rotationSpeedIndicator(cog);
+        scene.world().modifyBlocks(valveSel, s -> s.setValue(com.simibubi.create.content.fluids.pipes.valve.FluidValveBlock.ENABLED, true), false);
+        scene.idle(20);
+        scene.overlay().showText(70).text("Forward rotation opens it again")
+                .pointAt(util.vector().blockSurface(valve, Direction.NORTH)).placeNearTarget().colored(PonderPalette.BLUE).attachKeyFrame();
+        scene.idle(80);
+        scene.markAsFinished();
+    }
+
+    static void aetherTank(SceneBuilder b, SceneBuildingUtil util) {
+        CreateSceneBuilder scene = new CreateSceneBuilder(b);
+        scene.title("aether_tank", "Storing Aether Dust");
+        scene.configureBasePlate(0, 0, 5);
+        scene.showBasePlate();
+        BlockPos pipeW = util.grid().at(0, 1, 2), pipeN = util.grid().at(2, 1, 1),
+                tankPos = util.grid().at(2, 1, 2), comp = util.grid().at(3, 1, 2);
+        Selection tankSel = util.select().position(tankPos);
+        scene.idle(10);
+        scene.world().showSection(util.select().position(pipeW).add(util.select().position(pipeN)), Direction.DOWN);
+        scene.idle(10);
+        scene.world().showSection(tankSel.add(util.select().position(comp)), Direction.DOWN);
+        scene.idle(15);
+        scene.overlay().showText(70).text("The Aether Tank stores up to 8,000 mB of crimson dust")
+                .pointAt(util.vector().topOf(tankPos)).placeNearTarget().attachKeyFrame();
+        scene.idle(80);
+        scene.overlay().showText(70).text("Fill or drain from any connected side")
+                .pointAt(util.vector().blockSurface(tankPos, Direction.WEST)).placeNearTarget().colored(PonderPalette.INPUT).attachKeyFrame();
+        scene.idle(80);
+        for (int i = 1; i <= 6; i++) {
+            int amount = i * 1333;
+            scene.world().modifyBlockEntityNBT(tankSel, com.infinitystones.tensura.compat.create.reality.AetherTankBlockEntity.class,
+                    n -> {
+                        CompoundTag fluidTag = new CompoundTag();
+                        fluidTag.putString("id", "infinity:aether_dust");
+                        fluidTag.putInt("amount", amount);
+                        CompoundTag tankTag = new CompoundTag();
+                        tankTag.put("Fluid", fluidTag);
+                        n.put("Tank", tankTag);
+                    });
+            scene.idle(12);
+        }
+        scene.overlay().showText(70).text("A Comparator reads how full the tank is")
+                .pointAt(util.vector().topOf(comp)).placeNearTarget().colored(PonderPalette.BLUE).attachKeyFrame();
+        scene.idle(80);
+        scene.overlay().showText(70).text("Breaking it keeps the contents inside the item")
+                .pointAt(util.vector().blockSurface(tankPos, Direction.DOWN)).placeNearTarget().colored(PonderPalette.GREEN).attachKeyFrame();
+        scene.idle(80);
+        scene.markAsFinished();
     }
 
     private static net.minecraft.nbt.CompoundTag templateTag(String id, int count) {

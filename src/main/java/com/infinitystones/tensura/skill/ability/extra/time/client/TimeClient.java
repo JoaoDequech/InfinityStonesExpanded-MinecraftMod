@@ -121,7 +121,8 @@ public final class TimeClient {
         }
         for (int k = 0; k < c.ring.length; k++) {
             double a = Math.PI * 2 * k / c.ring.length;
-            float hh = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Mth.floor(c.cx + Math.cos(a) * c.r), Mth.floor(c.cz + Math.sin(a) * c.r));
+            int gy = com.infinitystones.tensura.client.ClientGround.top(level, Mth.floor(c.cx + Math.cos(a) * c.r), Mth.floor(c.cz + Math.sin(a) * c.r), c.cy, 6);
+            float hh = gy == com.infinitystones.tensura.client.ClientGround.NONE ? (float) c.cy : gy + 1;
             c.ring[k] = (float) Mth.clamp(hh, c.cy - 6, c.cy + 6);
         }
         c.cloudY = (float) Math.min(c.cy + 32, Math.max(c.cy + 16, c.maxH + 7));

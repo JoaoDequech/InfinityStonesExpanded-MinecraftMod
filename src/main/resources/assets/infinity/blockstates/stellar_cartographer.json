@@ -1,0 +1,8 @@
+{
+  "variants": {
+    "facing=north": { "model": "infinity:block/stellar_cartographer" },
+    "facing=south": { "model": "infinity:block/stellar_cartographer", "y": 180 },
+    "facing=west": { "model": "infinity:block/stellar_cartographer", "y": 270 },
+    "facing=east": { "model": "infinity:block/stellar_cartographer", "y": 90 }
+  }
+}

@@ -85,21 +85,17 @@ public final class Rules {
      */
     public static final float PUBLIC_BOSS_CAP = 60F, HIDDEN_BOSS_CAP = 160F;
 
-    /** Tensura magic damage credited to the caster (kill credit), never a melee hit. */
+    /** Magic damage (Tensura's when installed) credited to the caster (kill credit), never a melee hit. */
     public static DamageSource magic(ServerPlayer caster) { return source(caster, null, false); }
 
     /** Where PvP is off or the target is a protected teammate the source loses its owner (the hit still lands, project decision). */
     public static DamageSource source(ServerPlayer caster, @Nullable Entity target, boolean hidden) {
         var type = caster.serverLevel().registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.DAMAGE_TYPE)
-                .getHolderOrThrow(io.github.manasmods.tensura.damage.TensuraDamageTypes.MAGIC_GENERIC);
+                .getHolderOrThrow(com.infinitystones.tensura.compat.TensuraCompat.isLoaded() ? com.infinitystones.tensura.compat.tensura.TensuraBridge.magicType() : net.minecraft.world.damagesource.DamageTypes.MAGIC);
         boolean noOwner = target instanceof Player other && (!caster.server.isPvpAllowed() || !caster.canHarmPlayer(other) || com.infinitystones.tensura.compat.ClaimsCompat.opacLoaded());
         // without a causing entity ServerPlayer.hurt skips its PvP check; the caster stays the direct entity so claims can still tell who did it
         DamageSource s = noOwner ? new DamageSource(type, caster, null) : new DamageSource(type, caster, caster);
-        if (hidden) {
-            var t = (io.github.manasmods.tensura.damage.TensuraDamageSource) s;
-            t.tensura$setResistanceBypassLevel(2F); // Nullification ignored entirely
-            t.tensura$setBarrierBypassLevel(1F);    // Tensura: Barriers honours this
-        }
+        if (hidden && com.infinitystones.tensura.compat.TensuraCompat.isLoaded()) com.infinitystones.tensura.compat.tensura.TensuraBridge.bypass(s); // Tensura: nullification and barriers ignored
         return s;
     }
 
@@ -108,9 +104,11 @@ public final class Rules {
         return amount(target, flat, pct, hidden, hidden ? HIDDEN_BOSS_CAP : PUBLIC_BOSS_CAP);
     }
 
-    /** The flat part is only a floor for small mobs (capped at 40, hidden 100) so it never one-shots a 100 HP player. */
+    /** The flat part is only a floor for small mobs (capped at 40, hidden 100; against players at 35% of their max HP) so a public power never one-shots a player. */
     public static float amount(LivingEntity target, float flat, float pct, boolean hidden, float bossCap) {
         float floor = Math.min(flat, hidden ? 100F : 40F);
+        // standalone: vanilla players have 20 HP, so the flat floor of a public power never takes more than 35% of a player in one hit
+        if (!hidden && target instanceof net.minecraft.world.entity.player.Player) floor = Math.min(floor, 0.35F * target.getMaxHealth());
         float a = Math.max(floor, pct * target.getMaxHealth());
         if (isBoss(target)) a = Math.min(a, Math.max(floor, bossCap));
         return a;
@@ -152,9 +150,7 @@ public final class Rules {
                 .getHolderOrThrow(net.minecraft.world.damagesource.DamageTypes.GENERIC_KILL);
         boolean noOwner = target instanceof Player other && (!caster.server.isPvpAllowed() || !caster.canHarmPlayer(other) || com.infinitystones.tensura.compat.ClaimsCompat.opacLoaded());
         DamageSource s = noOwner ? new DamageSource(type, caster, null) : new DamageSource(type, caster, caster);
-        var t = (io.github.manasmods.tensura.damage.TensuraDamageSource) s;
-        t.tensura$setResistanceBypassLevel(2F);
-        t.tensura$setBarrierBypassLevel(1F);
+        if (com.infinitystones.tensura.compat.TensuraCompat.isLoaded()) com.infinitystones.tensura.compat.tensura.TensuraBridge.bypass(s);
         return s;
     }
 

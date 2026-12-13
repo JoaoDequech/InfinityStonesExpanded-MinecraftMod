@@ -22,10 +22,12 @@ public final class ConstructStore extends SavedData {
     public static final int QUICK_SLOTS = 8;
     private static final String ID = "infinity_constructs";
 
-    public record Blueprint(String name, ListTag blocks) {
+    /** fav: starred in the control panel (listed first there). */
+    public record Blueprint(String name, ListTag blocks, boolean fav) {
+        public Blueprint(String name, ListTag blocks) { this(name, blocks, false); }
         public int count() { return blocks.size(); }
-        CompoundTag save() { CompoundTag t = new CompoundTag(); t.putString("name", name); t.put("blocks", blocks); return t; }
-        static Blueprint load(CompoundTag t) { return new Blueprint(t.getString("name"), t.getList("blocks", Tag.TAG_COMPOUND)); }
+        CompoundTag save() { CompoundTag t = new CompoundTag(); t.putString("name", name); t.put("blocks", blocks); if (fav) t.putBoolean("fav", true); return t; }
+        static Blueprint load(CompoundTag t) { return new Blueprint(t.getString("name"), t.getList("blocks", Tag.TAG_COMPOUND), t.getBoolean("fav")); }
     }
 
     private final Map<UUID, List<Blueprint>> byPlayer = new HashMap<>();

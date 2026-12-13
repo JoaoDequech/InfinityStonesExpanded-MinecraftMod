@@ -17,5 +17,12 @@ public final class ModComponents {
                     .cacheEncoding()
                     .build());
 
+    /** Stores the original ItemStack inside a Folded Block item (compress/decompress round-trip). */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<net.minecraft.world.item.ItemStack>> FOLDED_BLOCK_CONTENTS =
+            COMPONENTS.register("folded_block_contents", () -> DataComponentType.<net.minecraft.world.item.ItemStack>builder()
+                    .persistent(net.minecraft.world.item.ItemStack.CODEC)
+                    .networkSynchronized(net.minecraft.world.item.ItemStack.STREAM_CODEC)
+                    .build());
+
     private ModComponents() {}
 }

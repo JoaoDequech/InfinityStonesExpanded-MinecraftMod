@@ -39,14 +39,16 @@ public final class WheelPayloads {
     }
 
     /** Server → flyer + trackers: entity is in the "paladin" horizontal flight pose. */
-    public record FlyPose(int entity, boolean on) implements CustomPacketPayload {
+    public record FlyPose(int entity, boolean on, boolean lie) implements CustomPacketPayload {
         public static final Type<FlyPose> TYPE = new Type<>(InfinityStones.id("fly_pose"));
         public static final StreamCodec<ByteBuf, FlyPose> CODEC = StreamCodec.composite(
-                ByteBufCodecs.VAR_INT, FlyPose::entity, ByteBufCodecs.BOOL, FlyPose::on, FlyPose::new);
+                ByteBufCodecs.VAR_INT, FlyPose::entity, ByteBufCodecs.BOOL, FlyPose::on, ByteBufCodecs.BOOL, FlyPose::lie, FlyPose::new);
         @Override public Type<FlyPose> type() { return TYPE; }
     }
     /** Client copy: entity ids currently in the paladin pose. */
     public static final java.util.Set<Integer> paladinFlyers = java.util.concurrent.ConcurrentHashMap.newKeySet();
+    /** Flyers at speed 4 or more: only they lie down when flying fast (Palladium style). */
+    public static final java.util.Set<Integer> lyingFlyers = java.util.concurrent.ConcurrentHashMap.newKeySet();
 
     /** Client → server: Alt + mouse wheel on a power with a setting. delta = +1 / -1. */
     public record Setting(int stone, String node, int delta) implements CustomPacketPayload {
@@ -115,6 +117,20 @@ public final class WheelPayloads {
     }
 
     /** Client → server: buy a tree node (server re-validates and pays). */
+    /** Tree Reset (held 6 s on the tree screen). */
+    public record TreeReset() implements CustomPacketPayload {
+        public static final Type<TreeReset> TYPE = new Type<>(InfinityStones.id("tree_reset"));
+        public static final StreamCodec<ByteBuf, TreeReset> CODEC = StreamCodec.unit(new TreeReset());
+        @Override public Type<TreeReset> type() { return TYPE; }
+    }
+
+    /** Someone reset their tree: play the "losing power" animation on them. */
+    public record ResetFxMsg(int entity) implements CustomPacketPayload {
+        public static final Type<ResetFxMsg> TYPE = new Type<>(InfinityStones.id("tree_reset_fx"));
+        public static final StreamCodec<ByteBuf, ResetFxMsg> CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, ResetFxMsg::entity, ResetFxMsg::new);
+        @Override public Type<ResetFxMsg> type() { return TYPE; }
+    }
+
     public record TreeBuy(int stone, String node) implements CustomPacketPayload {
         public static final Type<TreeBuy> TYPE = new Type<>(InfinityStones.id("tree_buy"));
         public static final StreamCodec<ByteBuf, TreeBuy> CODEC = StreamCodec.composite(
@@ -175,15 +191,21 @@ public final class WheelPayloads {
     /** Server → owner: saved constructs (first 8 = quick slots), design state, how many are summoned. */
     /** previews: per construct a flat list x,y,z,blockStateId,... (capped) for the 3D preview in the construct wheel. */
     public record ConstructList(List<String> names, List<Integer> counts, boolean designing, int designCount, int active,
-                                List<List<Integer>> previews) implements CustomPacketPayload {
+                                List<List<Integer>> previews, List<Boolean> favs) implements CustomPacketPayload {
         public static final Type<ConstructList> TYPE = new Type<>(InfinityStones.id("construct_list"));
-        public static final StreamCodec<ByteBuf, ConstructList> CODEC = StreamCodec.composite(
-                ByteBufCodecs.STRING_UTF8.apply(ByteBufCodecs.list()), ConstructList::names,
-                ByteBufCodecs.VAR_INT.apply(ByteBufCodecs.list()), ConstructList::counts,
-                ByteBufCodecs.BOOL, ConstructList::designing, ByteBufCodecs.VAR_INT, ConstructList::designCount,
-                ByteBufCodecs.VAR_INT, ConstructList::active,
-                ByteBufCodecs.VAR_INT.apply(ByteBufCodecs.list()).apply(ByteBufCodecs.list()), ConstructList::previews,
-                ConstructList::new);
+        private static final StreamCodec<ByteBuf, List<String>> NAMES = ByteBufCodecs.STRING_UTF8.apply(ByteBufCodecs.list());
+        private static final StreamCodec<ByteBuf, List<Integer>> INTS = ByteBufCodecs.VAR_INT.apply(ByteBufCodecs.list());
+        private static final StreamCodec<ByteBuf, List<List<Integer>>> PREVIEWS = ByteBufCodecs.VAR_INT.apply(ByteBufCodecs.list()).apply(ByteBufCodecs.list());
+        private static final StreamCodec<ByteBuf, List<Boolean>> BOOLS = ByteBufCodecs.BOOL.apply(ByteBufCodecs.list());
+        // seven fields: past what StreamCodec.composite takes, so written by hand
+        public static final StreamCodec<ByteBuf, ConstructList> CODEC = StreamCodec.of((b, m) -> {
+            NAMES.encode(b, m.names); INTS.encode(b, m.counts); ByteBufCodecs.BOOL.encode(b, m.designing);
+            ByteBufCodecs.VAR_INT.encode(b, m.designCount); ByteBufCodecs.VAR_INT.encode(b, m.active);
+            PREVIEWS.encode(b, m.previews); BOOLS.encode(b, m.favs);
+        }, b -> new ConstructList(NAMES.decode(b), INTS.decode(b), ByteBufCodecs.BOOL.decode(b), ByteBufCodecs.VAR_INT.decode(b),
+                ByteBufCodecs.VAR_INT.decode(b), PREVIEWS.decode(b), BOOLS.decode(b)));
+
+        public boolean fav(int i) { return i >= 0 && i < favs.size() && favs.get(i); }
         @Override public Type<ConstructList> type() { return TYPE; }
     }
 
@@ -204,7 +226,7 @@ public final class WheelPayloads {
     }
     public static volatile List<String> constructBodies = List.of();
 
-    public static volatile ConstructList constructs = new ConstructList(List.of(), List.of(), false, 0, 0, List.of());
+    public static volatile ConstructList constructs = new ConstructList(List.of(), List.of(), false, 0, 0, List.of(), List.of());
     public static volatile List<net.minecraft.core.BlockPos> designBlocks = List.of();
 
     /** Client-side copies (read by the client renderer / input handler). */
@@ -217,6 +239,8 @@ public final class WheelPayloads {
     @SubscribeEvent
     public static void register(RegisterPayloadHandlersEvent event) {
         PayloadRegistrar r = event.registrar("1");
+        r.playToServer(com.infinitystones.tensura.skill.StoneData.Request.TYPE, com.infinitystones.tensura.skill.StoneData.Request.CODEC, (msg, ctx) -> ctx.enqueueWork(() -> { if (ctx.player() instanceof net.minecraft.server.level.ServerPlayer sp) com.infinitystones.tensura.skill.StoneData.sync(sp); }));
+        r.playToClient(com.infinitystones.tensura.skill.StoneData.Sync.TYPE, com.infinitystones.tensura.skill.StoneData.Sync.CODEC, (msg, ctx) -> ctx.enqueueWork(() -> com.infinitystones.tensura.skill.StoneData.receive(msg, ctx.player().level().getGameTime())));
         r.playToServer(WillInput.TYPE, WillInput.CODEC, (msg, ctx) -> ctx.enqueueWork(() -> {
             if (ctx.player() instanceof ServerPlayer sp && Float.isFinite(msg.value()))
                 com.infinitystones.tensura.will.WillMode.input(sp, msg.action(), Math.max(-10, Math.min(10, msg.value())));
@@ -233,6 +257,10 @@ public final class WheelPayloads {
             if (ctx.player() instanceof ServerPlayer sp && msg.stone() >= 0 && msg.stone() < com.infinitystones.tensura.skill.Stone.values().length)
                 com.infinitystones.tensura.residue.Residues.vaultAction(sp, com.infinitystones.tensura.skill.Stone.values()[msg.stone()], msg.action());
         }));
+        r.playToServer(TreeReset.TYPE, TreeReset.CODEC, (msg, ctx) -> ctx.enqueueWork(() -> {
+            if (ctx.player() instanceof ServerPlayer sp) WheelService.handleReset(sp);
+        }));
+        r.playToClient(ResetFxMsg.TYPE, ResetFxMsg.CODEC, (msg, ctx) -> ctx.enqueueWork(() -> com.infinitystones.tensura.client.render.ResetFx.start(msg.entity())));
         r.playToServer(TreeBuy.TYPE, TreeBuy.CODEC, (msg, ctx) -> ctx.enqueueWork(() -> {
             if (ctx.player() instanceof ServerPlayer sp) WheelService.handleBuy(sp, msg.stone(), msg.node());
         }));
@@ -243,8 +271,12 @@ public final class WheelPayloads {
         r.playToServer(Destination.TYPE, Destination.CODEC, (msg, ctx) -> ctx.enqueueWork(() -> {
             if (ctx.player() instanceof ServerPlayer sp) WheelService.handleDestination(sp, msg);
         }));
+        r.playToClient(com.infinitystones.tensura.skill.ability.ported.SecondSkin.Flag.TYPE, com.infinitystones.tensura.skill.ability.ported.SecondSkin.Flag.CODEC, (msg, ctx) -> ctx.enqueueWork(() -> {
+            if (msg.on()) com.infinitystones.tensura.skill.ability.ported.SecondSkin.CLIENT.add(msg.entity()); else com.infinitystones.tensura.skill.ability.ported.SecondSkin.CLIENT.remove(msg.entity());
+        }));
         r.playToClient(FlyPose.TYPE, FlyPose.CODEC, (msg, ctx) -> ctx.enqueueWork(() -> {
             if (msg.on()) paladinFlyers.add(msg.entity()); else paladinFlyers.remove(msg.entity());
+            if (msg.on() && msg.lie()) lyingFlyers.add(msg.entity()); else lyingFlyers.remove(msg.entity());
         }));
         r.playToServer(Setting.TYPE, Setting.CODEC, (msg, ctx) -> ctx.enqueueWork(() -> {
             if (ctx.player() instanceof ServerPlayer sp) WheelService.handleSetting(sp, msg.stone(), msg.node(), msg.delta());

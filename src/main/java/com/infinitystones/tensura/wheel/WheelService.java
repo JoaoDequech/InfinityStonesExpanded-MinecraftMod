@@ -2,15 +2,12 @@ package com.infinitystones.tensura.wheel;
 
 import com.infinitystones.tensura.InfinityStones;
 import com.infinitystones.tensura.skill.GauntletStones;
-import com.infinitystones.tensura.skill.ImmortalitySkill;
-import com.infinitystones.tensura.skill.InfinitySkills;
+import com.infinitystones.tensura.skill.Immortality;
 import com.infinitystones.tensura.skill.NodeEffects;
 import com.infinitystones.tensura.skill.Stone;
 import com.infinitystones.tensura.skill.StoneProgress;
 import com.infinitystones.tensura.skill.StoneTier;
 import com.infinitystones.tensura.skill.StoneTree;
-import io.github.manasmods.manascore.skill.api.ManasSkillInstance;
-import io.github.manasmods.manascore.skill.api.SkillAPI;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
@@ -60,12 +57,12 @@ public final class WheelService {
      */
     public static void handleUse(ServerPlayer p, int stoneOrdinal, String nodeId, int phase) { use(p, stoneOrdinal, nodeId, phase, false); }
 
-    /** dev = lab test harness (/infinity_dev_use): skips the carry / unlock / tier checks, nothing else. */
+    /** dev = lab test harness (/infinity_dev_use): skips the carry / unlock checks only; hidden powers stay out of reach of every command. */
     public static void use(ServerPlayer p, int stoneOrdinal, String nodeId, int phase, boolean dev) {
         if (com.infinitystones.tensura.skill.ability.extra.space.SpiritualGathering.isTrapped(p)) return;
         if (phase < 0 || phase > 2) return;
         if (stoneOrdinal < 0) { // legacy client id for immortality
-            if (IMMORTALITY.equals(nodeId) && phase != 1 && Stone.SOUL.isHeldBy(p) && StoneTier.has(p, Stone.SOUL)) { ImmortalitySkill.toggle(p); castFx(p, Stone.SOUL); }
+            if (IMMORTALITY.equals(nodeId) && phase != 1 && Stone.SOUL.isHeldBy(p) && StoneTier.has(p, Stone.SOUL)) { Immortality.toggle(p); castFx(p, Stone.SOUL); }
             sync(p, true);
             return;
         }
@@ -74,11 +71,13 @@ public final class WheelService {
         if (com.infinitystones.tensura.skill.ability.extra.fear.FearSessions.selfLocked(p) && !(stone == Stone.MIND && com.infinitystones.tensura.skill.ability.extra.fear.FearExit.NODE.equals(nodeId))) return;
         StoneTree.Node node = StoneTree.of(stone).nodes.get(nodeId);
         if (node == null || !(node.isActive() || node.isPassiveToggle()) || StoneTree.HIDDEN_IN_WHEEL.contains(node.modeId())) return;
-        if (!dev && StoneTier.hidden(p, node)) return;
+        if (StoneTier.hidden(p, node)) return;
         if (phase == 1) { stopHold(p, node); return; }
         StoneTree.Node current = HOLDING.get(p.getUUID());
         if (current != null && current.modeId().equals(node.modeId())) { stopHold(p, node); return; } // channel = start/stop toggle
         if (!dev && !stone.isHeldBy(p) || !dev && !StoneProgress.isUnlocked(p, stone, nodeId)) { deny(p, "infinity.wheel.locked"); return; }
+        // public API: other mods may refuse a listed power (protected areas...); powers outside the public list are never announced
+        if (com.infinitystones.tensura.api.InfinityStonesApi.listed(node) && net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(new com.infinitystones.tensura.api.StonePowerEvent(p, stone.key, nodeId)).isCanceled()) { deny(p, "infinity.wheel.refused"); return; }
         boolean alt = phase == 2;
         boolean borrowed = com.infinitystones.tensura.shard.ShardGrants.isBorrowed(p, stone, node); // lent by a mini gem
         if (borrowed) {
@@ -88,8 +87,12 @@ public final class WheelService {
                 com.infinitystones.tensura.shard.ShardNet.syncWheel(p, true);
                 return;
             }
+            double cost = com.infinitystones.tensura.shard.ShardRules.magiculeCost(p, node.modeId());
+            if (cost > 0 && !hasMagicule(p, cost)) {
+                p.displayClientMessage(Component.translatable("infinity.shard.no_magicule", (int) Math.ceil(cost)).withStyle(ChatFormatting.GRAY), true);
+                return;
+            }
         }
-        if (!borrowed && !node.upper()) spendMagicule(p);
         if (!AbilityMeta.isSwitch(node)) stopHold(p, null); // flipping a switch never interrupts a channel
         switch (node.activation()) {
             case PASSIVE -> { NodeEffects.use(p, node, false); castFx(p, stone); pose(p, node); }
@@ -115,24 +118,21 @@ public final class WheelService {
         com.infinitystones.tensura.shard.ShardNet.syncWheel(p, true);
     }
 
-    /** A power used through a mini gem: its own cooldown starts and the (higher) magicule cost is paid. */
+    /** A power used through a mini gem: its own cooldown starts. */
     private static void chargeShard(ServerPlayer p, StoneTree.Node node) {
         com.infinitystones.tensura.shard.ShardGrants.startCooldown(p, node.modeId());
-        spendMagicule(p, com.infinitystones.tensura.shard.ShardRules.magiculeCost(node.modeId()));
+        double cost = com.infinitystones.tensura.shard.ShardRules.magiculeCost(p, node.modeId()); // paid only when it really went off
+        if (cost > 0) try { com.infinitystones.tensura.compat.tensura.TensuraBridge.spendMagicule(p, cost); } catch (LinkageError ignored) { }
+        if (com.infinitystones.tensura.shard.ShardGrants.echoes(p, node.modeId())) // echo landed: a cyan chain between the two gems' colours
+            p.serverLevel().sendParticles(net.minecraft.core.particles.ParticleTypes.ELECTRIC_SPARK, p.getX(), p.getY() + 1.3, p.getZ(), 14, 0.5, 0.6, 0.5, 0.08);
+        com.infinitystones.tensura.shard.ShardGrants.noteUse(p, node.modeId());
     }
 
-    /** Token Tensura magicule cost per power use (never blocks a power, never runs out in practice). */
-    private static final double MAGICULE_COST = 1.0;
-
-    private static void spendMagicule(ServerPlayer p) { spendMagicule(p, MAGICULE_COST); }
-
-    private static void spendMagicule(ServerPlayer p, double cost) {
+    private static boolean hasMagicule(ServerPlayer p, double cost) {
         try {
-            var ep = io.github.manasmods.tensura.storage.TensuraStorages.getExistenceFrom(p);
-            if (ep != null) ep.setMagicule(Math.max(0, ep.getMagicule() - cost));
-        } catch (RuntimeException | LinkageError ignored) {
-            // Tensura storage unavailable: powers still work
-        }
+            double[] m = com.infinitystones.tensura.compat.tensura.TensuraBridge.magicule(p);
+            return m == null || m[0] >= cost;
+        } catch (LinkageError e) { return true; }
     }
 
     /** Alt + mouse wheel: change the power's integer setting (validated: power exists, declares a setting, is unlocked). */
@@ -147,6 +147,7 @@ public final class WheelService {
         int v = AbilitySettings.set(p, node, before + Integer.signum(delta) * Math.max(1, spec.step()));
         if (v != before) VariableAbility.fire(p, node, v); // level bar + HUD show it client-side
         sync(p, true);
+        com.infinitystones.tensura.shard.ShardNet.syncWheel(p, true); // a borrowed power's bar lives on the gem page
     }
 
     /** Middle-click destination use: same validation as a normal use, then moves the target (or the caster). */
@@ -180,6 +181,25 @@ public final class WheelService {
         p.displayClientMessage(Component.translatable(target == p ? "infinity.dest.done_self" : "infinity.dest.done_target",
                 dimName(dimId).withStyle(ChatFormatting.AQUA),
                 Mth.floor(landing.x) + " " + Mth.floor(landing.y) + " " + Mth.floor(landing.z)), true);
+        sync(p, true);
+    }
+
+    private static final java.util.Map<java.util.UUID, Long> LAST_RESET = new java.util.HashMap<>();
+
+    /** Tree Reset: forgets every bought power of the six stones (and the hidden tier), refunds 60% of what was paid. */
+    public static void handleReset(ServerPlayer p) {
+        if (com.infinitystones.tensura.skill.ability.extra.space.SpiritualGathering.isTrapped(p)) return;
+        long now = p.serverLevel().getGameTime();
+        Long last = LAST_RESET.get(p.getUUID());
+        if (last != null && now - last < 100) return; // a doubled packet, not a second reset
+        LAST_RESET.put(p.getUUID(), now);
+        int[] back = StoneProgress.resetAll(p);
+        p.displayClientMessage(Component.translatable("infinity.tree.reset.done", back[0], back[1]).withStyle(ChatFormatting.GRAY), false);
+        var l = p.serverLevel();
+        l.playSound(null, p.getX(), p.getY(), p.getZ(), net.minecraft.sounds.SoundEvents.BEACON_DEACTIVATE, net.minecraft.sounds.SoundSource.PLAYERS, 1F, 0.5F);
+        l.playSound(null, p.getX(), p.getY(), p.getZ(), net.minecraft.sounds.SoundEvents.AMETHYST_BLOCK_BREAK, net.minecraft.sounds.SoundSource.PLAYERS, 1F, 0.4F);
+        l.playSound(null, p.getX(), p.getY(), p.getZ(), net.minecraft.sounds.SoundEvents.SCULK_SHRIEKER_SHRIEK, net.minecraft.sounds.SoundSource.PLAYERS, 0.35F, 0.6F);
+        net.neoforged.neoforge.network.PacketDistributor.sendToPlayersTrackingEntityAndSelf(p, new WheelPayloads.ResetFxMsg(p.getId()));
         sync(p, true);
     }
 
@@ -308,7 +328,7 @@ public final class WheelService {
             boolean carried = held.contains(s);
             // with a gauntlet the wheel's gauntlet page lists every complete-gauntlet power, even of a stone that is not set yet
             if (!carried && gauntlet < 0) continue;
-            boolean learned = StoneProgress.instance(p, s).isPresent();
+            boolean learned = StoneProgress.learned(p, s);
             if (carried && !learned) continue;
             for (StoneTree.Node n : StoneTree.of(s).wheelNodes) { // powers + passive switches (immortality included)
                 if (!carried && !GauntletStones.isGauntletPower(n)) continue;

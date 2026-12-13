@@ -27,10 +27,17 @@ public final class ShardClientState {
 
     static void pages(ShardNet.WheelMsg m) { pages = m.pages(); }
 
+    private static long enterAt;
+
     static void list(ShardNet.ListMsg m) {
+        boolean sameGems = list.gems().stream().map(ShardNet.Info::id).toList().equals(m.gems().stream().map(ShardNet.Info::id).toList());
         list = m;
         listAt = System.currentTimeMillis();
+        if (!sameGems) enterAt = listAt; // a refresh of the same gems (live tracking) must not replay the rows sliding in
     }
+
+    /** Milliseconds since the set of gems last changed (row entry animation). */
+    public static long enterAge() { return System.currentTimeMillis() - enterAt; }
 
     /** Wheel pages of the gems the player carries. */
     public static List<ShardNet.Page> pages() { return pages; }

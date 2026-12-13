@@ -45,7 +45,8 @@ public final class GauntletRenderer extends BlockEntityWithoutLevelRenderer {
                 pose.translate(-0.5F, -0.4F, -0.5F);
             }
         }
-        render(pose, buf, light, overlay, dormant ? null : Minecraft.getInstance().player, ctx);
+        stackMask = com.infinitystones.tensura.skill.GauntletStones.mask(stack); // this very item's sockets (GUI, ground, frame, hand)
+        try { render(pose, buf, light, overlay, dormant ? null : Minecraft.getInstance().player, ctx); } finally { stackMask = -1; }
         pose.popPose();
     }
 
@@ -54,21 +55,36 @@ public final class GauntletRenderer extends BlockEntityWithoutLevelRenderer {
     /** Draws the gauntlet in model space (0..1 block, fingers +Y, back of the hand +Z). */
     public static void render(PoseStack pose, MultiBufferSource buf, int light, int overlay, @Nullable Player holder, ItemDisplayContext ctx) {
         if (holder != null && ctx != ItemDisplayContext.GUI && BodyPoseClient.veiled(holder.getId())) return;
+        if (!holo.isEmpty() && snapOpen(holder)) { // the Baby's mini gems sit INSIDE the socket bezel, like implanted chips:
+            // drawn and flushed before the hologram, so its see-through shell covers them instead of its depth hiding them
+            int gm = com.infinitystones.tensura.shard.MiniGauntletItem.mask(holo);
+            for (Stone s : Stone.values()) {
+                float[] c = VisualLayout.GAUNTLET_SOCKETS.get(s.key);
+                if (c != null && (gm & (1 << s.ordinal())) != 0) miniGem(pose, buf, s, c, SUNK, SET_DEPTH);
+            }
+            if (buf instanceof MultiBufferSource.BufferSource bs) bs.endBatch();
+        }
         VertexConsumer vc = buf.getBuffer(Sheets.translucentItemSheet());
         float curl = holder == null ? 0F : GauntletPose.curl(holder);
         float[] snap = holder == null ? null : GauntletPose.snapFingers(holder);
         if (snap != null) fist(pose, vc, light, overlay, snap[0], snap[1], snap[2], snap[3], snap[4]);
-        else if (curl < 0.01F) GlowFx.renderModel(GlowFx.baked("item/gauntlet/base"), pose, vc, light, overlay, 1F, 1F, 1F, 1F);
+        else if (curl < 0.01F) {
+            model(pose, vc, light, overlay, "item/gauntlet/base");
+            if (!holo.isEmpty()) wires(pose, buf); // the open hand only: the fist pieces move
+        }
         else fist(pose, vc, light, overlay, curl);
-        int mask = holder == null ? 0 : mask(holder);
+        int mask = stackMask >= 0 ? stackMask : !holo.isEmpty() ? com.infinitystones.tensura.shard.MiniGauntletItem.mask(holo) : holder == null ? 0 : mask(holder);
         boolean world = GlowFx.inWorld(ctx);
         float time = GlowFx.seconds();
         float gui = ctx == ItemDisplayContext.GUI ? 0.7F : 1F;
         for (Stone s : Stone.values()) {
             float boost = holder == null ? 0F : Math.max(GauntletFx.strength(holder, s.ordinal()), 0.75F * BodyPoseClient.glow(holder.getId(), s.ordinal()));
-            boolean lit = (mask & (1 << s.ordinal())) != 0 || boost > 0;
+            boolean set = (mask & (1 << s.ordinal())) != 0;
+            if (!set) boost = 0F; // an empty socket stays dark even while that stone's power fires
+            boolean lit = set;
             float[] c = VisualLayout.GAUNTLET_SOCKETS.get(s.key);
-            if (c != null) { // faceted stone set in its socket, crown facing out of the hand
+            if (c != null && set && !holo.isEmpty()) { if (!snapOpen(holder)) miniGem(pose, buf, s, c); } // the Baby holds mini gems (drawn above when the hand is open)
+            else if (c != null && holo.isEmpty() && set) { // faceted stone in its socket, crown out; no gem = empty socket, no model (user 13/12)
                 pose.pushPose();
                 pose.translate(c[0], c[1], c[2] - 0.012F);
                 pose.mulPose(com.mojang.math.Axis.XP.rotationDegrees(90F));
@@ -78,8 +94,8 @@ public final class GauntletRenderer extends BlockEntityWithoutLevelRenderer {
             }
             if (lit && c != null) {
                 float p = GlowFx.pulse(2.6F, s.ordinal() * 1.1F);
-                float size = s == Stone.MIND ? 0.13F : 0.085F;
-                GlowFx.billboard(pose, buf, GlowFx.HALO, world, c[0], c[1], c[2] + 0.03F, size * (1.6F + 0.4F * p + 3.2F * boost), s.color(), (0.55F + 0.35F * p + 0.9F * boost) * gui, 0);
+                float size = (s == Stone.MIND ? 0.13F : 0.085F) * (holo.isEmpty() ? 1F : 0.5F); // the Baby's glow hugs its gem
+                GlowFx.billboard(pose, buf, GlowFx.HALO, world, c[0], c[1], c[2] + (holo.isEmpty() ? 0.03F : 0.006F), size * (1.6F + 0.4F * p + 3.2F * boost), s.color(), (0.55F + 0.35F * p + 0.9F * boost) * gui * (holo.isEmpty() ? 1F : 0.6F), 0);
                 float flare = Math.max(p > 0.6F ? (p - 0.6F) * 1.2F : 0F, boost * 1.3F);
                 if (flare > 0) GlowFx.billboard(pose, buf, GlowFx.FLARE, world, c[0], c[1], c[2] + 0.04F, size * (1.8F + 4F * boost), s.color(), flare * gui, time * 0.5F + s.ordinal() + boost * 2F);
                 if (boost > 0.05F) // expanding shock ring
@@ -90,7 +106,7 @@ public final class GauntletRenderer extends BlockEntityWithoutLevelRenderer {
         if (holder != null && ctx != ItemDisplayContext.GUI) snapBurst(pose, buf, holder, world, time);
         if (mask == 0b111111) {
             float p = GlowFx.pulse(1.4F, 0);
-            GlowFx.billboard(pose, buf, GlowFx.HALO, world, 0.5F, 0.55F, 0.6F, 0.7F + 0.08F * p, GlowFx.GOLD, (0.16F + 0.14F * p) * gui, 0);
+            GlowFx.billboard(pose, buf, GlowFx.HALO, world, 0.5F, 0.55F, 0.6F, 0.7F + 0.08F * p, holo.isEmpty() ? GlowFx.GOLD : 0xFFFFFFFF, (0.16F + 0.14F * p) * gui, 0);
         }
     }
 
@@ -143,7 +159,7 @@ public final class GauntletRenderer extends BlockEntityWithoutLevelRenderer {
     /** Each finger on its own (little, ring, middle, index) plus the thumb, all 0 open .. 1 closed. */
     private static void fist(PoseStack pose, VertexConsumer vc, int light, int overlay, float little, float ring, float middle, float index, float thumb) {
         float[] fc = {little, ring, middle, index};
-        GlowFx.renderModel(GlowFx.baked("item/gauntlet/palm"), pose, vc, light, overlay, 1F, 1F, 1F, 1F);
+        model(pose, vc, light, overlay, "item/gauntlet/palm");
         for (int i = 0; i < FINGERS.length; i++) {
             float c = fc[i];
             float x = (5 + 2 * i) / 16F;
@@ -173,7 +189,112 @@ public final class GauntletRenderer extends BlockEntityWithoutLevelRenderer {
     }
 
     private static void segment(PoseStack pose, VertexConsumer vc, int light, int overlay, String name) {
-        GlowFx.renderModel(GlowFx.baked("item/gauntlet/seg_" + name), pose, vc, light, overlay, 1F, 1F, 1F, 1F);
+        model(pose, vc, light, overlay, "item/gauntlet/seg_" + name);
+    }
+
+    // --------------------------------------------------------------- Baby Gauntlet: same hand, drawn as a cyan hologram
+
+    /** Set while a Baby Gauntlet is drawn through this renderer (worn on the arm, first or third person). */
+    public static ItemStack holo = ItemStack.EMPTY;
+    private static MultiBufferSource holoBuf;
+    /** The Baby's gem in the open hand: a thicker chip centred on the socket bezel's top (11.5/16), its lower half set in the
+     *  glass and its crown ~0.3 px out (user 12/12: "a parte de cima pra fora, como se fosse encaixada"). */
+    private static final float SUNK = 0.010F, SET_DEPTH = 1.0F; // thicker chip, crown ~0.7 px out, base still in the bezel (user 13/12: relief showing, like the real gems)
+
+    /** Open hand (no fist, no snap): the socket points match the base model there. */
+    private static boolean snapOpen(@Nullable Player holder) {
+        return holder == null || (GauntletPose.snapFingers(holder) == null && GauntletPose.curl(holder) < 0.01F);
+    }
+    private static final net.minecraft.resources.ResourceLocation WHITE = net.minecraft.resources.ResourceLocation.withDefaultNamespace("textures/misc/white.png");
+
+    /**
+     * A mini gem set in a Baby Gauntlet socket: the mini gem's own animated sprite (its colour, its ring), lying flat on
+     * the back of the hand, full-bright through a vanilla emissive type that shader packs understand.
+     */
+    public static void miniGem(PoseStack pose, MultiBufferSource buf, Stone s, float[] c) { miniGem(pose, buf, s, c, -0.002F, 0.22F); }
+
+    /** dz: where the gem's centre sits against the socket point (negative = sunk into the socket's bezel). */
+    public static void miniGem(PoseStack pose, MultiBufferSource buf, Stone s, float[] c, float dz, float depth) {
+        // thick (the sprite's own pixel edges become its sides) and half sunk in the socket: a flat sheet read as a
+        // card sticking out of the hand from the side (user 12/12)
+        float k = s == Stone.MIND ? 0.1F : 0.075F; // the size of the real stone in that socket
+        pose.pushPose();
+        pose.translate(c[0], c[1], c[2] + dz); // sunk in the socket (user 12/12: "menos flutuando")
+        pose.scale(k, k, depth);
+        pose.translate(-0.5F, -0.5F, -0.5F);
+        GlowFx.renderModel(GlowFx.baked("item/mini_joia/" + s.key + "_0"), pose,
+                buf.getBuffer(net.minecraft.client.renderer.RenderType.entityTranslucentEmissive(net.minecraft.client.renderer.texture.TextureAtlas.LOCATION_BLOCKS)),
+                GlowFx.FULL, net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY, 1F, 1F, 1F, 1F);
+        pose.popPose();
+    }
+
+    /**
+     * The Baby's circuit wires, traced over the real surface of the hand (BabyWires, generated), each with a light
+     * pulse flowing into the centre socket. A flat ribbon laid on the surface; risers stand across each step.
+     */
+    private static void wires(PoseStack pose, MultiBufferSource buf) {
+        VertexConsumer vc = buf.getBuffer(net.minecraft.client.renderer.RenderType.entityTranslucentEmissive(WHITE));
+        PoseStack.Pose last = pose.last();
+        float t = GlowFx.seconds();
+        float hw = 0.011F;
+        for (int w = 0; w < BabyWires.PATHS.length; w++) {
+            float[] p = BabyWires.PATHS[w];
+            int n = p.length / 3;
+            float total = 0;
+            for (int i = 0; i + 1 < n; i++) total += len(p, i);
+            float spark = Mth.frac(t * 0.55F + w * 0.21F) * total, run = 0;
+            float wx = 1, wy = 0; // width direction, kept from the last flat run across a riser
+            for (int i = 0; i + 1 < n; i++) {
+                float ax = p[i * 3], ay = p[i * 3 + 1], az = p[i * 3 + 2], bx = p[i * 3 + 3], by = p[i * 3 + 4], bz = p[i * 3 + 5];
+                float dx = bx - ax, dy = by - ay, l = Mth.sqrt(dx * dx + dy * dy);
+                if (l > 1e-5F) { wx = -dy / l; wy = dx / l; }
+                ribbon(vc, last, ax, ay, az, bx, by, bz, wx * hw, wy * hw, 0.78F, 0.95F, 1F, 0.85F);
+                float seg = len(p, i);
+                if (spark >= run && spark <= run + seg && seg > 0) {
+                    float f = (spark - run) / seg, sx = ax + (bx - ax) * f, sy = ay + (by - ay) * f, sz = Math.max(az, bz) + 0.0015F, d = 0.011F;
+                    ribbon(vc, last, sx - d * wy, sy + d * wx, sz, sx + d * wy, sy - d * wx, sz, wx * d, wy * d, 1F, 1F, 1F, 1F);
+                }
+                run += seg;
+            }
+        }
+    }
+
+    private static float len(float[] p, int i) {
+        float dx = p[i * 3 + 3] - p[i * 3], dy = p[i * 3 + 4] - p[i * 3 + 1], dz = p[i * 3 + 5] - p[i * 3 + 2];
+        return Mth.sqrt(dx * dx + dy * dy + dz * dz);
+    }
+
+    private static void ribbon(VertexConsumer vc, PoseStack.Pose last, float ax, float ay, float az, float bx, float by, float bz,
+                               float ox, float oy, float r, float g, float b, float a) {
+        int light = GlowFx.FULL, ov = net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY;
+        vc.addVertex(last, ax - ox, ay - oy, az).setColor(r, g, b, a).setUv(0, 0).setOverlay(ov).setLight(light).setNormal(last, 0, 0, 1);
+        vc.addVertex(last, bx - ox, by - oy, bz).setColor(r, g, b, a).setUv(1, 0).setOverlay(ov).setLight(light).setNormal(last, 0, 0, 1);
+        vc.addVertex(last, bx + ox, by + oy, bz).setColor(r, g, b, a).setUv(1, 1).setOverlay(ov).setLight(light).setNormal(last, 0, 0, 1);
+        vc.addVertex(last, ax + ox, ay + oy, az).setColor(r, g, b, a).setUv(0, 1).setOverlay(ov).setLight(light).setNormal(last, 0, 0, 1);
+    }
+
+    /** Draws the Baby Gauntlet on an arm with every animation of the real one (fist, snap, kick, sockets). */
+    public static void renderHolo(ItemStack baby, PoseStack pose, MultiBufferSource buf, int light, int overlay, @Nullable Player holder, ItemDisplayContext ctx) {
+        holo = baby; holoBuf = buf;
+        try { render(pose, buf, light, overlay, holder, ctx); } finally { holo = ItemStack.EMPTY; holoBuf = null; }
+    }
+
+    /** One part of the hand: gold, or (Baby Gauntlet) a steady see-through cyan shell plus a faint pale detail pass. */
+    private static void model(PoseStack pose, VertexConsumer vc, int light, int overlay, String path) {
+        // the Baby: the real gauntlet's pieces with a hologram texture (notes/tools/baby_gauntlet.py), so it stays a gauntlet
+        boolean baby = holoBuf != null;
+        var m = GlowFx.baked(baby ? path.replace("item/gauntlet/", "item/gauntlet/baby_") : path);
+        if (holoBuf == null) { GlowFx.renderModel(m, pose, vc, light, overlay, 1F, 1F, 1F, 1F); return; }
+        // the see-through look stays fixed (the arm shows inside); a pulsing alpha read as two skins swapping (user 12/12).
+        // The life is a slow, smooth shimmer instead: the tint drifts cyan -> pale and the detail pass glows up and down.
+        // steady: no breathing tint or alpha (anything that pulses read as blinking, user 12/12)
+        int rgb = com.infinitystones.tensura.shard.ShardRules.HOLO_RGB;
+        float r = (rgb >> 16 & 255) / 255F, g = (rgb >> 8 & 255) / 255F, b = (rgb & 255) / 255F;
+        // depth first (no colour): only the outermost surface gets coloured, not the overlapping pieces' inner faces
+        GlowFx.renderModel(m, pose, holoBuf.getBuffer(HoloTypes.depth(WHITE)), GlowFx.FULL, overlay, 1F, 1F, 1F, 1F);
+        GlowFx.renderModel(m, pose, holoBuf.getBuffer(net.minecraft.client.renderer.RenderType.entityTranslucentEmissive(WHITE)), GlowFx.FULL, overlay, r, g, b, 0.14F);
+        // the hologram texture: its faintest texels (40/255) times 0.95 stay well above the shader's 0.1 alpha cutoff
+        GlowFx.renderModel(m, pose, holoBuf.getBuffer(Sheets.translucentItemSheet()), GlowFx.FULL, overlay, 0.85F, 0.97F, 1F, 0.95F);
     }
 
     // --------------------------------------------------------------- which stones the wearer carries (cached per tick)
@@ -181,12 +302,16 @@ public final class GauntletRenderer extends BlockEntityWithoutLevelRenderer {
     private static UUID cachedFor;
     private static long cachedTick = Long.MIN_VALUE;
     private static int cachedMask;
+    private static int stackMask = -1; // set while drawing a specific gauntlet stack
 
     public static int mask(Player p) {
         long tick = p.level().getGameTime();
         if (p.getUUID().equals(cachedFor) && tick == cachedTick) return cachedMask;
-        int m = 0;
-        for (Stone s : Stone.values()) if (s.isHeldBy(p)) m |= 1 << s.ordinal();
+        // the sockets show the gems set in the gauntlet being worn, not stones carried loose in the bag (user 11/12)
+        int m = com.infinitystones.tensura.skill.GauntletStones.mask(p.getMainHandItem()) | com.infinitystones.tensura.skill.GauntletStones.mask(p.getOffhandItem());
+        int[] worn = {m};
+        com.infinitystones.tensura.skill.CuriosCompat.forEach(p, st -> worn[0] |= com.infinitystones.tensura.skill.GauntletStones.mask(st));
+        m = worn[0];
         cachedFor = p.getUUID(); cachedTick = tick; cachedMask = m;
         return m;
     }

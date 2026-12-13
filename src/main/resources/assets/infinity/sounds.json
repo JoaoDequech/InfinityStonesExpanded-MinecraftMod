@@ -3361,7 +3361,13 @@
     ],
     "subtitle": "subtitles.infinity.fx.snap_click"
   },
-  "fx.snap_impact": {"sounds": ["infinity:fx/snap_impact1", "infinity:fx/snap_impact2"], "subtitle": "subtitles.infinity.fx.snap_impact"},
+  "fx.snap_impact": {
+    "sounds": [
+      "infinity:fx/snap_impact1",
+      "infinity:fx/snap_impact2"
+    ],
+    "subtitle": "subtitles.infinity.fx.snap_impact"
+  },
   "fx.snap_wave": {
     "sounds": [
       "infinity:fx/snap_wave1",
@@ -3425,5 +3431,162 @@
       "infinity:fx/hell_roar2"
     ],
     "subtitle": "subtitles.infinity.fx.hell_roar"
+  },
+  "fx.warp_charge": {
+    "sounds": [
+      "infinity:fx/warp_charge1",
+      "infinity:fx/warp_charge2"
+    ],
+    "subtitle": "subtitles.infinity.fx.warp_charge"
+  },
+  "fx.warp_collapse": {
+    "sounds": [
+      "infinity:fx/warp_collapse1",
+      "infinity:fx/warp_collapse2"
+    ],
+    "subtitle": "subtitles.infinity.fx.warp_collapse"
+  },
+  "fx.echo_rise": {
+    "sounds": [
+      "infinity:fx/echo_rise1",
+      "infinity:fx/echo_rise2"
+    ],
+    "subtitle": "subtitles.infinity.fx.echo_rise"
+  },
+  "fx.echo_strike": {
+    "sounds": [
+      "infinity:fx/echo_strike1",
+      "infinity:fx/echo_strike2",
+      "infinity:fx/echo_strike3"
+    ],
+    "subtitle": "subtitles.infinity.fx.echo_strike"
+  },
+  "fx.seam_open": {
+    "sounds": [
+      "infinity:fx/seam_open1",
+      "infinity:fx/seam_open2"
+    ],
+    "subtitle": "subtitles.infinity.fx.seam_open"
+  },
+  "fx.seam_close": {
+    "sounds": [
+      "infinity:fx/seam_close1",
+      "infinity:fx/seam_close2"
+    ],
+    "subtitle": "subtitles.infinity.fx.seam_close"
+  },
+  "fx.tilt_lift": {
+    "sounds": [
+      "infinity:fx/tilt_lift1",
+      "infinity:fx/tilt_lift2"
+    ],
+    "subtitle": "subtitles.infinity.fx.tilt_lift"
+  },
+  "fx.tilt_slam": {
+    "sounds": [
+      "infinity:fx/tilt_slam1",
+      "infinity:fx/tilt_slam2"
+    ],
+    "subtitle": "subtitles.infinity.fx.tilt_slam"
+  },
+  "fx.folio_flip": {
+    "sounds": [
+      "infinity:fx/folio_flip1",
+      "infinity:fx/folio_flip2"
+    ],
+    "subtitle": "subtitles.infinity.fx.folio_flip"
+  },
+  "fx.thread_pull": {
+    "sounds": [
+      "infinity:fx/thread_pull1",
+      "infinity:fx/thread_pull2"
+    ],
+    "subtitle": "subtitles.infinity.fx.thread_pull"
+  },
+  "fx.globe_grab": {
+    "sounds": [
+      "infinity:fx/globe_grab1",
+      "infinity:fx/globe_grab2"
+    ],
+    "subtitle": "subtitles.infinity.fx.globe_grab"
+  },
+  "fx.globe_shake": {
+    "sounds": [
+      "infinity:fx/globe_shake1",
+      "infinity:fx/globe_shake2"
+    ],
+    "subtitle": "subtitles.infinity.fx.globe_shake"
+  },
+  "fear_breath": {
+    "sounds": [
+      "infinity:fear/fear_breath"
+    ],
+    "subtitle": "subtitles.infinity.fear_breath"
+  },
+  "fear_chant": {
+    "sounds": [
+      "infinity:fear/fear_chant"
+    ],
+    "subtitle": "subtitles.infinity.fear_chant"
+  },
+  "fear_click": {
+    "sounds": [
+      "infinity:fear/fear_click"
+    ],
+    "subtitle": "subtitles.infinity.fear_click"
+  },
+  "fear_drone": {
+    "sounds": [
+      "infinity:fear/fear_drone"
+    ],
+    "subtitle": "subtitles.infinity.fear_drone"
+  },
+  "fear_rattle": {
+    "sounds": [
+      "infinity:fear/fear_rattle"
+    ],
+    "subtitle": "subtitles.infinity.fear_rattle"
+  },
+  "fear_scream_a": {
+    "sounds": [
+      "infinity:fear/fear_scream_a"
+    ],
+    "subtitle": "subtitles.infinity.fear_scream"
+  },
+  "fear_scream_b": {
+    "sounds": [
+      "infinity:fear/fear_scream_b"
+    ],
+    "subtitle": "subtitles.infinity.fear_scream"
+  },
+  "fear_scream_low": {
+    "sounds": [
+      "infinity:fear/fear_scream_low"
+    ],
+    "subtitle": "subtitles.infinity.fear_scream"
+  },
+  "fear_servo": {
+    "sounds": [
+      "infinity:fear/fear_servo"
+    ],
+    "subtitle": "subtitles.infinity.fear_servo"
+  },
+  "fear_squelch": {
+    "sounds": [
+      "infinity:fear/fear_squelch"
+    ],
+    "subtitle": "subtitles.infinity.fear_squelch"
+  },
+  "fear_stinger": {
+    "sounds": [
+      "infinity:fear/fear_stinger"
+    ],
+    "subtitle": "subtitles.infinity.fear_stinger"
+  },
+  "fear_whisper": {
+    "sounds": [
+      "infinity:fear/fear_whisper"
+    ],
+    "subtitle": "subtitles.infinity.fear_whisper"
   }
 }

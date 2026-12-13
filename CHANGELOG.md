@@ -1,5 +1,47 @@
 # Changelog
 
+## 1.3.0
+The standalone update! The mod no longer needs Tensura: every stone, power and boss runs on its own, and Tensura becomes an optional extra. Plus the Infinity Codex, a control panel, new gauntlet powers and six new Create machines. 💎📖⚙️
+
+### Highlights
+- **Standalone:** Tensura, ManasCore and Architectury are now optional. Stone progress is kept in the mod's own player data and is carried over from older worlds automatically.
+- **Infinity Codex:** the mod's own menu on its own key, with a stone orrery that opens each unlock tree, the gauntlet and the guardians.
+- **Control panel:** your saved constructs, active powers, captured souls and fallen companions in one place.
+- **Create: Space line, second wave:** Fold Elevator, Fold Belt Gate, Fold Bulwark, Gravity Well, Spatial Compressor and Stellar Cartographer.
+
+### Infinity Gauntlet
+- New complete-gauntlet powers, among them the **Reality Zipper**, the **Paper World** and the **Shadow Army**, each with its own animation, sound and text.
+- Empty sockets now really are empty: each gem appears on the gauntlet only when you set it.
+- **Baby Gauntlet:** worn on the arm in first person, a see-through holographic glove with mini gems set in glass sockets; the Mini Snap is cast from the wheel panel.
+- **The Snap:** survival players caught by it spend one minute in the Soulworld and then return to where they stood. Pets, tamed animals, named creatures and bosses are never touched.
+
+### Stones and powers
+- **Soul Stone – Astral Projection:** leave your body and fly as a golden soul tied to it by a cord of light; you pass through walls, and a blow to your empty body pulls you back.
+- Super-hero flight pose that leans with your speed.
+- Mini gems now resonate with nearby gems of the same stone.
+- Your power damage against other players never goes above 35% of their max health in one hit.
+
+### Skill tree and menus
+- Reset: hold to forget every power, with a partial refund and a fade-out.
+- The stone name no longer runs under the reset button.
+- Destination map works with Xaero's World Map, JourneyMap or FTB Chunks.
+
+### Create integration
+- Space line machines turned into real Create recipe chains (sequenced assembly with unfinished parts).
+- Ponder scenes and JEI info pages for the Space line.
+- Goggle tooltips for every machine.
+- Fixed a crash when opening some Ponder scenes.
+- The mod loads cleanly without Create; Create-only recipes and loot load only when Create is installed.
+
+### For mod developers
+- New public API (`com.infinitystones.tensura.api`): read a player's stones and unlocked powers, and cancel a power with `StonePowerEvent` (for example inside a protected area).
+
+### Fixes
+- Ground effects now appear on the client in every terrain (they were invisible on some worlds).
+- Fear creatures have their sounds again.
+- Soul lantern goes out by itself after 10 seconds with no soul.
+- Many Portuguese (pt-BR) translations completed.
+
 ## 1.2.0
 The guardians update! Each Infinity Stone now has a guardian boss and a temple of its own. The gauntlet gets its legendary Snap, powers look like a movie, and Create players get a whole Space machine line. 💎⚔️🎬
 

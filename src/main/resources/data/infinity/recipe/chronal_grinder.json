@@ -1,0 +1,77 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "create"
+    },
+    {
+      "type": "infinity:reality_line"
+    }
+  ],
+  "type": "create:sequenced_assembly",
+  "ingredient": {
+    "item": "create:brass_casing"
+  },
+  "transitionalItem": {
+    "id": "infinity:unfinished_chronal_grinder"
+  },
+  "loops": 1,
+  "sequence": [
+    {
+      "type": "create:deploying",
+      "ingredients": [
+        {
+          "item": "infinity:unfinished_chronal_grinder"
+        },
+        {
+          "item": "minecraft:clock"
+        }
+      ],
+      "results": [
+        {
+          "id": "infinity:unfinished_chronal_grinder"
+        }
+      ]
+    },
+    {
+      "type": "create:filling",
+      "ingredients": [
+        {
+          "item": "infinity:unfinished_chronal_grinder"
+        },
+        {
+          "fluid": "infinity:chronal_dust",
+          "amount": 250,
+          "type": "neoforge:single"
+        }
+      ],
+      "results": [
+        {
+          "id": "infinity:unfinished_chronal_grinder"
+        }
+      ]
+    },
+    {
+      "type": "create:pressing",
+      "ingredients": [
+        {
+          "item": "infinity:unfinished_chronal_grinder"
+        }
+      ],
+      "results": [
+        {
+          "id": "infinity:unfinished_chronal_grinder"
+        }
+      ]
+    }
+  ],
+  "results": [
+    {
+      "count": 1,
+      "id": "infinity:chronal_grinder"
+    }
+  ],
+  "transitional_item": {
+    "id": "infinity:unfinished_chronal_grinder"
+  }
+}

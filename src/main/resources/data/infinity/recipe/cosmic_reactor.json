@@ -1,23 +1,72 @@
 {
-  "type": "minecraft:crafting_shaped",
-  "pattern": [
-    "PGP",
-    "GCG",
-    "PGP"
-  ],
-  "key": {
-    "P": {
-      "item": "infinity:cosmic_panel"
-    },
-    "G": {
-      "item": "infinity:cosmic_gear"
-    },
-    "C": {
-      "item": "infinity:cosmic_crystal"
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "create"
     }
+  ],
+  "type": "create:sequenced_assembly",
+  "ingredient": {
+    "item": "infinity:cosmic_panel"
   },
-  "result": {
-    "count": 1,
-    "id": "infinity:cosmic_reactor"
+  "transitionalItem": {
+    "id": "infinity:cosmic_reactor_unfinished"
+  },
+  "loops": 1,
+  "sequence": [
+    {
+      "type": "create:deploying",
+      "ingredients": [
+        {
+          "item": "infinity:cosmic_reactor_unfinished"
+        },
+        {
+          "item": "infinity:cosmic_gear"
+        }
+      ],
+      "results": [
+        {
+          "id": "infinity:cosmic_reactor_unfinished"
+        }
+      ]
+    },
+    {
+      "type": "create:deploying",
+      "ingredients": [
+        {
+          "item": "infinity:cosmic_reactor_unfinished"
+        },
+        {
+          "item": "infinity:cosmic_crystal"
+        }
+      ],
+      "results": [
+        {
+          "id": "infinity:cosmic_reactor_unfinished"
+        }
+      ]
+    },
+    {
+      "type": "create:pressing",
+      "ingredients": [
+        {
+          "item": "infinity:cosmic_reactor_unfinished"
+        }
+      ],
+      "results": [
+        {
+          "id": "infinity:cosmic_reactor_unfinished"
+        }
+      ]
+    }
+  ],
+  "results": [
+    {
+      "count": 1,
+      "id": "infinity:cosmic_reactor"
+    }
+  ],
+  "transitional_item": {
+    "id": "infinity:cosmic_reactor_unfinished"
   }
 }

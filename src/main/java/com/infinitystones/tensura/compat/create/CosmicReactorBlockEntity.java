@@ -1,11 +1,16 @@
 package com.infinitystones.tensura.compat.create;
 
+import com.simibubi.create.api.equipment.goggles.IHaveGoggleInformation;
 import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
+
+import java.util.List;
 
 /**
  * Block entity for the Cosmic Reactor. Consumes Create rotation (stress) and
@@ -16,7 +21,7 @@ import net.minecraft.world.level.block.state.BlockState;
  * <p>Visual states mirror the Stellar Crucible pattern so the renderer can
  * drive distinct effects per state without polling multiple booleans.</p>
  */
-public class CosmicReactorBlockEntity extends KineticBlockEntity {
+public class CosmicReactorBlockEntity extends KineticBlockEntity implements IHaveGoggleInformation {
 
     public static final int MIN_RPM = 32;
     public static final int MAX_RPM = 256;
@@ -169,5 +174,23 @@ public class CosmicReactorBlockEntity extends KineticBlockEntity {
         if (tag.contains("CompletionThreshold")) {
             completionEnergyThreshold = tag.getLong("CompletionThreshold");
         }
+    }
+
+    @Override
+    public boolean addToGoggleTooltip(List<Component> tooltip, boolean sneaking) {
+        tooltip.add(Component.literal(" ").append(Component.translatable("block.infinity.cosmic_reactor")).withStyle(ChatFormatting.LIGHT_PURPLE));
+        float rpm = Math.abs(getSpeed());
+        tooltip.add(Component.literal(" ").append(Component.translatable("infinity.cosmic_reactor.tooltip.rpm", MIN_RPM, MAX_RPM)).withStyle(ChatFormatting.GRAY));
+        if (overloaded) {
+            tooltip.add(Component.literal(" ").append(Component.translatable("infinity.cosmic_reactor.status.overload")).withStyle(ChatFormatting.DARK_RED));
+        } else if (machineState == MachineState.IDLE || rpm < MIN_RPM) {
+            tooltip.add(Component.literal(" ").append(Component.translatable("infinity.cosmic_reactor.status.idle")).withStyle(ChatFormatting.DARK_GRAY));
+        } else {
+            tooltip.add(Component.literal(" ").append(Component.translatable("infinity.cosmic_reactor.status.active")).withStyle(ChatFormatting.GREEN));
+            int pct = (int)(getProgress() * 100);
+            tooltip.add(Component.literal(" ").append(Component.translatable("infinity.cosmic_reactor.goggles.energy", String.format("%,d", cosmicEnergyStored), String.format("%,d", completionEnergyThreshold), pct + "%")).withStyle(ChatFormatting.AQUA));
+        }
+        super.addToGoggleTooltip(tooltip, sneaking);
+        return true;
     }
 }

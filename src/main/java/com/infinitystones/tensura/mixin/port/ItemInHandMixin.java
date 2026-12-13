@@ -25,9 +25,8 @@ public abstract class ItemInHandMixin {
     @org.spongepowered.asm.mixin.Shadow @org.spongepowered.asm.mixin.Final private net.minecraft.client.renderer.entity.EntityRenderDispatcher entityRenderDispatcher;
 
     private static InteractionHand infinity$casting(AbstractClientPlayer p) {
-        var g = com.infinitystones.tensura.registry.ModItems.INFINITY_GAUNTLET.get();
-        boolean gauntletOff = !p.getMainHandItem().is(g) && (p.getOffhandItem().is(g) || com.infinitystones.tensura.skill.CuriosCompat.has(p, s -> s.is(g)));
-        return gauntletOff ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND;
+        // the hand of the worn gauntlet (real or Baby); without one, the main hand
+        return com.infinitystones.tensura.client.render.WornGauntlet.castArm(p) == p.getMainArm() ? InteractionHand.MAIN_HAND : InteractionHand.OFF_HAND;
     }
 
     /**
@@ -38,10 +37,16 @@ public abstract class ItemInHandMixin {
     @Inject(method = "renderArmWithItem", at = @At("HEAD"), cancellable = true)
     private void infinity$gauntletArm(AbstractClientPlayer p, float pt, float pitch, InteractionHand hand, float swing, ItemStack stack, float equip,
                                       PoseStack ps, MultiBufferSource buf, int light, CallbackInfo ci) {
-        var g = com.infinitystones.tensura.registry.ModItems.INFINITY_GAUNTLET.get();
         if (p.isScoping() || p.isInvisible()) return;
-        boolean worn = p.getMainHandItem().is(g) || p.getOffhandItem().is(g) || com.infinitystones.tensura.skill.CuriosCompat.has(p, s -> s.is(g));
-        if (!worn || BodyPoseClient.veiled(p.getId()) || hand != infinity$casting(p) || !(stack.isEmpty() || stack.is(g))) return;
+        ItemStack wornStack = com.infinitystones.tensura.client.render.WornGauntlet.worn(p);
+        // veiled: still our arm, bare (letting vanilla draw would show the held item's own model in the hand, user 12/12)
+        boolean veiled = BodyPoseClient.veiled(p.getId());
+        // a Baby Gauntlet held in this hand is always worn on it, whichever arm casts: else vanilla drew its small item
+        // model on some frames and our worn one on others, and the hand "grew" back and forth (user 12/12)
+        boolean babyHere = com.infinitystones.tensura.client.render.WornGauntlet.isBaby(stack);
+        if (babyHere) wornStack = stack;
+        else if (wornStack.isEmpty() || hand != infinity$casting(p)
+                || !(stack.isEmpty() || com.infinitystones.tensura.client.render.WornGauntlet.isAny(stack))) return;
         HumanoidArm arm = hand == InteractionHand.MAIN_HAND ? p.getMainArm() : p.getMainArm().getOpposite();
         boolean right = arm == HumanoidArm.RIGHT;
         float f = right ? 1F : -1F;
@@ -74,7 +79,11 @@ public abstract class ItemInHandMixin {
                 ps.mulPose(c);
             }
             if (right) r.renderRightHand(ps, buf, light, p); else r.renderLeftHand(ps, buf, light, p);
+            // Baby Gauntlet: draw the arm now, before the see-through shell. Otherwise the order changed from frame to frame,
+            // and when the shell went first its depth hid the arm, so the hand swapped between two looks (user 12/12)
+            if (com.infinitystones.tensura.client.render.WornGauntlet.isBaby(wornStack) && buf instanceof MultiBufferSource.BufferSource bs) bs.endBatch();
             // the gauntlet on that arm, fitted like GauntletLayer
+            if (!veiled) {
             ps.pushPose();
             r.getModel().translateToHand(arm, ps);
             // bigger than the third-person fit: on screen the cuff must swallow the forearm, not sit on the fingertips
@@ -84,10 +93,13 @@ public abstract class ItemInHandMixin {
             ps.translate(-0.5F, -17.3F / 16F, -8.125F / 16F);
             com.infinitystones.tensura.client.render.GauntletRenderer.onScreen = true;
             try {
-                com.infinitystones.tensura.client.render.GauntletRenderer.render(ps, buf, light, net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY, p,
-                        right ? net.minecraft.world.item.ItemDisplayContext.THIRD_PERSON_RIGHT_HAND : net.minecraft.world.item.ItemDisplayContext.THIRD_PERSON_LEFT_HAND);
+                var ctx = right ? net.minecraft.world.item.ItemDisplayContext.THIRD_PERSON_RIGHT_HAND : net.minecraft.world.item.ItemDisplayContext.THIRD_PERSON_LEFT_HAND;
+                if (com.infinitystones.tensura.client.render.WornGauntlet.isBaby(wornStack))
+                    com.infinitystones.tensura.client.render.GauntletRenderer.renderHolo(wornStack, ps, buf, light, net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY, p, ctx);
+                else com.infinitystones.tensura.client.render.GauntletRenderer.render(ps, buf, light, net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY, p, ctx);
             } finally { com.infinitystones.tensura.client.render.GauntletRenderer.onScreen = false; }
             ps.popPose();
+            }
         }
         ps.popPose();
         ci.cancel();

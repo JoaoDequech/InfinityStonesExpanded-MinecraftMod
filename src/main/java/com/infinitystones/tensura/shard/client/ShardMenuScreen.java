@@ -57,6 +57,7 @@ public final class ShardMenuScreen extends Screen {
     private List<StoneTree.Node> nodes = List.of();
     private float slider = 0.35F;
     private boolean infinite; private float infAnim;
+    private boolean deep; private float deepAnim; private float deepY = -1; // hidden powers too (only for who earned them)
     private boolean dragging;
     private long createdAt = -1;
     private float listScroll;
@@ -82,6 +83,14 @@ public final class ShardMenuScreen extends Screen {
         }
     }
 
+    /** Opens straight on "My mini gems" with one gem's card open (from the control panel). */
+    public static ShardMenuScreen mine(@org.jetbrains.annotations.Nullable UUID open) {
+        ShardMenuScreen s = new ShardMenuScreen();
+        s.tab = 1; s.tabFrom = 1;
+        s.expanded = open; s.expandedAt = System.currentTimeMillis() - 1000;
+        return s;
+    }
+
     @Override public boolean isPauseScreen() { return false; }
 
     @Override protected void init() {
@@ -100,6 +109,13 @@ public final class ShardMenuScreen extends Screen {
     }
 
     private static int rgb(Stone s) { return s.color() & 0xFFFFFF; }
+
+    /** selStone value of the Baby Gauntlet (made from the hub instead of a stone). */
+    private static final int GAUNT = ShardRules.GAUNTLET;
+    private static final int HOLO = 0x7FE8FF;
+    private boolean hoverHub;
+
+    private static int colOf(int ord) { return ord == GAUNT ? HOLO : rgb(Stone.values()[ord]); }
 
     private float stageP(long now) {
         float t = Mth.clamp((now - stageAt) / (float) STAGE_MS, 0, 1);
@@ -138,26 +154,53 @@ public final class ShardMenuScreen extends Screen {
         List<StoneTree.Node> out = new ArrayList<>();
         var p = minecraft == null ? null : minecraft.player;
         if (p == null) return out;
-        for (StoneTree.Node n : ShardRules.shardableNodes(st))
-            if (!StoneTier.hidden(p, n) && StoneProgress.isUnlocked(p, st, n.id())) out.add(n);
+        boolean d = deep && StoneTier.has(p, st);
+        for (StoneTree.Node n : ShardRules.shardableNodes(st, d))
+            if ((d || !StoneTier.hidden(p, n)) && StoneProgress.isUnlocked(p, st, n.id())) out.add(n);
         return out;
     }
 
     private boolean owns(Stone s) { return minecraft != null && minecraft.player != null && s.ownedBy(minecraft.player); }
 
+    /** The hidden switch exists only for a player who earned this stone's hidden tier (not for whoever holds the gauntlet). */
+    private boolean deepAllowed() {
+        return selStone >= 0 && selStone < GAUNT && minecraft != null && minecraft.player != null && StoneTier.has(minecraft.player, Stone.values()[selStone]);
+    }
+
+    /** Lab: click a stone orb / constellation node where it is right now (they orbit). */
+    public void labClickOrb(int i) { if (i >= 0 && i < 6) mouseClicked(orbX[i], orbY[i], 0); }
+    public void labClickNode(int i) { if (i >= 0 && i < nodeX.length) mouseClicked(nodeX[i], nodeY[i], 0); }
+
     private void selectStone(int ordinal, float fromX, float fromY) {
+        editing = null;
         selStone = ordinal;
-        nodes = powersFor(Stone.values()[ordinal]);
+        deep = false;
+        nodes = ordinal == GAUNT ? List.of() : powersFor(Stone.values()[ordinal]);
         selected.clear();
         stageForward = true;
         stageAt = System.currentTimeMillis();
         selFromX = fromX; selFromY = fromY;
-        hubFlash = stageAt; hubFlashColor = rgb(Stone.values()[ordinal]);
+        hubFlash = stageAt; hubFlashColor = colOf(ordinal);
         play(SoundEvents.AMETHYST_BLOCK_RESONATE, 1.1F, 0.4F);
         play(SoundEvents.AMETHYST_CLUSTER_BREAK, 1.6F, 0.15F);
     }
 
+    /** Gem whose powers are being rewritten in the create tab (null = creating a new gem). */
+    private UUID editing;
+
+    /** From a gem's card: open its stone in the create tab with its powers ticked; the button then applies instead of creating. */
+    private void startEdit(ShardNet.Info info) {
+        if (info.stone() < 0 || info.stone() >= GAUNT || !owns(Stone.values()[info.stone()])) { play(SoundEvents.NOTE_BLOCK_BASS.value(), 0.6F, 0.4F); return; }
+        switchTab(0);
+        selectStone(info.stone(), width / 2F, height / 2F);
+        deep = info.deep() && deepAllowed();
+        nodes = powersFor(Stone.values()[info.stone()]);
+        selected.addAll(info.powers());
+        editing = info.id();
+    }
+
     private void back() {
+        editing = null;
         if (selStone < 0) return;
         stageForward = false;
         stageAt = System.currentTimeMillis();
@@ -171,9 +214,9 @@ public final class ShardMenuScreen extends Screen {
         float open = ShardGfx.easeOutCubic((now - openedAt) / 350F);
         g.fillGradient(0, 0, width, height, ShardGfx.alpha(0x05060C, 0.93F * open), ShardGfx.alpha(0x120A22, 0.95F * open));
         float t = (now % 600_000) / 1000F;
-        Stone tint = selStone >= 0 ? Stone.values()[selStone] : hoverStone >= 0 ? Stone.values()[hoverStone] : null;
+        int tint = selStone >= 0 ? colOf(selStone) : hoverStone >= 0 ? colOf(hoverStone) : hoverHub ? HOLO : -1;
         ShardGfx.additive(true);
-        ShardGfx.glow(g, width * 0.5F, height * 0.5F, Math.max(width, height) * 0.55F, tint == null ? 0x6A5ACD : rgb(tint), 0.10F * open);
+        ShardGfx.glow(g, width * 0.5F, height * 0.5F, Math.max(width, height) * 0.55F, tint < 0 ? 0x6A5ACD : tint, 0.10F * open);
         for (int i = 0; i < starX.length; i++) {
             float tw = 0.5F + 0.5F * Mth.sin(t * starS[i] * 1.6F + starP[i]);
             float x = (starX[i] * width + t * 3F * starS[i]) % width, y = starY[i] * height;
@@ -194,7 +237,7 @@ public final class ShardMenuScreen extends Screen {
         float sp = stageP(now);
         if (selStone >= 0 && !stageForward && sp <= 0F) { selStone = -1; selected.clear(); }
         panelX = width - PANEL_W - 10 + (1 - ShardGfx.easeOutCubic(sp)) * (PANEL_W + 30);
-        panelY = 40; panelH = height - 70;
+        panelY = 40; panelH = height - 52;
         boolean panelOn = tab == 0 && selStone >= 0 && sp > 0.02F;
         cx = tab == 0 && selStone >= 0 ? (width - (PANEL_W + 20) * ShardGfx.easeInOut(sp)) / 2F : width / 2F;
         cy = height / 2F + 8;
@@ -233,7 +276,7 @@ public final class ShardMenuScreen extends Screen {
         boolean ha = my > 20 && my < 36 && Math.abs(mx - ax) < wa / 2 + 6, hb = my > 20 && my < 36 && Math.abs(mx - bx) < wb / 2 + 6;
         text(g, a, ax, 24, 1.1F, tab == 0 ? 0xFFFFFFFF : ha ? 0xFFDDDDDD : 0xFF8A8AA0, true);
         text(g, b, bx, 24, 1.1F, tab == 1 ? 0xFFFFFFFF : hb ? 0xFFDDDDDD : 0xFF8A8AA0, true);
-        int col = selStone >= 0 && tab == 0 ? rgb(Stone.values()[selStone]) : 0xFFE9A8;
+        int col = selStone >= 0 && tab == 0 ? colOf(selStone) : 0xFFE9A8;
         ShardGfx.additive(true);
         ShardGfx.gradientH(g, ux - uw / 2 - 8, 35, 8, 2, ShardGfx.alpha(col, 0), ShardGfx.alpha(col, 0.9F));
         g.fill((int) (ux - uw / 2), 35, (int) (ux + uw / 2), 37, ShardGfx.alpha(col, 0.9F));
@@ -267,7 +310,24 @@ public final class ShardMenuScreen extends Screen {
             ShardGfx.disc(g, cx + Mth.cos(a) * 34 * stageScale, cy + Mth.sin(a) * 34 * stageScale, 1.8F, ShardGfx.alpha(rgb(stones[i]), (owned ? 0.95F : 0.2F) * hubFade));
         }
         ShardGfx.additive(false);
-        item(g, new ItemStack(com.infinitystones.tensura.skill.GauntletStones.gauntletItem()), cx, cy, 2.4F * stageScale * (1 + 0.04F * flash), hubFade * open);
+        hoverHub = selStone < 0 && Math.hypot(mx - cx, my - cy) < 34 * stageScale;
+        if (hoverHub) {
+            ShardGfx.additive(true);
+            ShardGfx.circle(g, cx, cy, 38 * stageScale, 1.4F, ShardGfx.alpha(HOLO, 0.55F + 0.25F * hubPulse));
+            ShardGfx.glow(g, cx, cy, 60 * stageScale, HOLO, 0.25F);
+            ShardGfx.additive(false);
+            tip = List.of(Component.translatable("infinity.shard.baby.forge").withStyle(ChatFormatting.AQUA),
+                    Component.translatable("infinity.shard.baby.forge.desc").withStyle(ChatFormatting.GRAY));
+        }
+        item(g, new ItemStack(com.infinitystones.tensura.skill.GauntletStones.gauntletItem()), cx, cy, 2.4F * stageScale * (1 + 0.04F * flash) * (hoverHub ? 1.1F : 1F), hubFade * open);
+        if (selStone == GAUNT && sp > 0.05F) { // the Baby Gauntlet takes the hub's place, holographic
+            float e = ShardGfx.easeOutBack(sp);
+            ShardGfx.additive(true);
+            ShardGfx.glow(g, cx, cy, 90 * stageScale * e, HOLO, 0.35F * sp + 0.08F * hubPulse);
+            for (int k = 0; k < 3; k++) ShardGfx.circle(g, cx, cy, (70 + 14 * k + 4 * Mth.sin(t * 2 + k)) * stageScale * e, 0.9F, ShardGfx.alpha(HOLO, 0.25F * sp));
+            ShardGfx.additive(false);
+            item(g, new ItemStack(com.infinitystones.tensura.shard.ShardRegistries.MINI_GAUNTLET.get()), cx, cy, 4.2F * stageScale * e, sp);
+        }
 
         // orbit ring
         ShardGfx.additive(true);
@@ -315,10 +375,11 @@ public final class ShardMenuScreen extends Screen {
         }
         if (selStone < 0) {
             text(g, Component.translatable("infinity.shard.pick_stone"), cx, cy + R * 0.4F + 52 * stageScale, 0.95F, ShardGfx.alpha(0xCFCFE8, 0.7F * open), true);
+            text(g, Component.translatable("infinity.shard.baby.hint"), cx, cy + R * 0.4F + 64 * stageScale, 0.8F, ShardGfx.alpha(HOLO, 0.6F * open), true);
         }
 
         // constellation
-        if (selStone >= 0 && sp > 0.3F) tip = drawConstellation(g, mx, my, now, t, sp, tip);
+        if (selStone >= 0 && selStone < GAUNT && sp > 0.3F) tip = drawConstellation(g, mx, my, now, t, sp, tip);
         if (selStone >= 0 && sp > 0.3F) {
             backX = 14; backY = 42;
             boolean bh = mx > backX - 4 && mx < backX + 64 && my > backY - 4 && my < backY + 14;
@@ -401,7 +462,6 @@ public final class ShardMenuScreen extends Screen {
                     tip.add(node.displayDescription().withStyle(ChatFormatting.GRAY));
                 }
                 tip.add(Component.translatable("infinity.shard.cooldown_line", ShardRules.cooldownSeconds(node.modeId())).withStyle(ChatFormatting.DARK_AQUA));
-                tip.add(Component.translatable("infinity.shard.cost_line", String.format("%.1f", ShardRules.magiculeCost(node.modeId()))).withStyle(ChatFormatting.DARK_AQUA));
                 tip.add(Component.translatable(sel ? "infinity.shard.click_remove" : "infinity.shard.click_add").withStyle(ChatFormatting.YELLOW));
             }
             float rr = (13 + (hover ? 2 : 0) + (sel ? 1.5F : 0)) * stageScale;
@@ -449,7 +509,11 @@ public final class ShardMenuScreen extends Screen {
 
     private boolean canCreate() {
         denyReason = "";
-        if (selected.isEmpty()) { denyReason = "infinity.shard.err.none_selected"; return false; }
+        if (selected.isEmpty() && selStone != GAUNT) { denyReason = "infinity.shard.err.none_selected"; return false; }
+        if (editing != null) {
+            if (minecraft != null && minecraft.player != null && !com.infinitystones.tensura.skill.GauntletStones.wearsComplete(minecraft.player)) { denyReason = "infinity.shard.err.gauntlet"; return false; }
+            return true;
+        }
         if (ShardClientState.list().gems().size() >= ShardRules.MAX_PER_CREATOR) { denyReason = "infinity.shard.err.max"; return false; }
         if (minecraft != null && minecraft.player != null && minecraft.player.getInventory().getFreeSlot() < 0) { denyReason = "infinity.shard.err.full"; return false; }
         if (minecraft != null && minecraft.player != null && !com.infinitystones.tensura.skill.GauntletStones.wearsComplete(minecraft.player)) { denyReason = "infinity.shard.err.gauntlet"; return false; }
@@ -457,33 +521,59 @@ public final class ShardMenuScreen extends Screen {
     }
 
     private void drawPanel(GuiGraphics g, int mx, int my, long now, float t, float sp) {
-        Stone st = Stone.values()[selStone];
-        int col = rgb(st);
+        boolean baby = selStone == GAUNT;
+        int col = colOf(selStone);
         float a = Mth.clamp((sp - 0.2F) / 0.8F, 0, 1);
         float x = panelX, y = panelY, w = PANEL_W, h = panelH;
         g.fill((int) x, (int) y, (int) (x + w), (int) (y + h), ShardGfx.alpha(0x090A14, 0.82F * a));
         ShardGfx.gradient(g, x, y, w, 30, ShardGfx.alpha(col, 0.28F * a), ShardGfx.alpha(col, 0));
         g.fill((int) x, (int) y, (int) (x + 2), (int) (y + h), ShardGfx.alpha(col, 0.9F * a));
+        // layout from the bottom up, so short screens (720p, GUI scale 3) never overlap: button, switches, slider, then text
+        boolean okNow = canCreate();
+        createW = w - 24; createH = 28; createX = x + 12; createY = y + h - createH - 12;
+        float room = createY - 8 - (deepAllowed() ? 20 : 0) - y;
+        boolean compact = room < 200; // short screens: duration value on the label line, tighter switches
+        float sy = Math.min(y + 126, y + room - (compact ? 48 : 76));
+        float textEnd = sy - 4;
         float ty = y + 8;
-        text(g, Component.translatable("infinity.skill." + st.key + "_stone").withStyle(ChatFormatting.BOLD), x + 10, ty, 1.1F, ShardGfx.alpha(col, a), false);
+        text(g, (baby ? Component.translatable("item.infinity.mini_gauntlet") : Component.translatable("infinity.skill." + Stone.values()[selStone].key + "_stone")).withStyle(ChatFormatting.BOLD), x + 10, ty, 1.1F, ShardGfx.alpha(col, a), false);
         ty += 16;
-        text(g, Component.translatable("infinity.shard.selected", selected.size()), x + 10, ty, 0.85F, ShardGfx.alpha(0xB8B8D0, a), false);
+        if (baby) for (String k : new String[]{"infinity.shard.baby.l1", "infinity.shard.baby.l2", "infinity.shard.baby.l3", "infinity.shard.baby.l4"}) {
+            for (var line : font.split(Component.translatable(k), (int) ((w - 24) / 0.78F))) {
+                if (ty + 8 > textEnd) break;
+                g.pose().pushPose(); g.pose().translate(x + 12, ty, 0); g.pose().scale(0.78F, 0.78F, 1F);
+                g.drawString(font, line, 0, 0, ShardGfx.alpha(0xC8D8E8, a), false);
+                g.pose().popPose(); ty += 8;
+            }
+            ty += 2;
+        }
+        else text(g, Component.translatable("infinity.shard.selected", selected.size()), x + 10, ty, 0.85F, ShardGfx.alpha(0xB8B8D0, a), false);
         ty += 12;
         int shown = 0;
         for (StoneTree.Node n : nodes) {
             if (!selected.contains(n.id())) continue;
-            if (shown >= 7) { text(g, Component.literal("+" + (selected.size() - shown)), x + 14, ty, 0.8F, ShardGfx.alpha(0x9090A8, a), false); ty += 9; break; }
+            if (shown >= 7 || ty + 18 > textEnd) { text(g, Component.literal("+" + (selected.size() - shown)), x + 14, ty, 0.8F, ShardGfx.alpha(0x9090A8, a), false); ty += 9; break; }
             ShardGfx.disc(g, x + 14, ty + 3.5F, 1.8F, ShardGfx.alpha(col, a));
             String nm = font.plainSubstrByWidth(n.displayName().getString(), (int) ((w - 34) / 0.8F));
             text(g, Component.literal(nm), x + 20, ty, 0.8F, ShardGfx.alpha(0xFFFFFF, a * 0.9F), false);
             ty += 9; shown++;
         }
-        float sy = y + 126;
+        if (editing != null) { // the time is changed from the gem's card, not here
+            for (var line : font.split(Component.translatable("infinity.shard.edit.hint", "#" + com.infinitystones.tensura.shard.ShardData.codeOf(editing)), (int) ((w - 24) / 0.78F))) {
+                g.pose().pushPose(); g.pose().translate(x + 12, sy, 0); g.pose().scale(0.78F, 0.78F, 1F);
+                g.drawString(font, line, 0, 0, ShardGfx.alpha(0xA8C8E0, a), false);
+                g.pose().popPose(); sy += 9;
+            }
+            trackY = infY = -10_000; deepY = -1;
+        } else {
         text(g, Component.translatable("infinity.shard.duration"), x + 10, sy, 0.9F, ShardGfx.alpha(0xB8B8D0, a), false);
         infAnim += ((infinite ? 1F : 0F) - infAnim) * 0.25F;
         String readout = infinite ? "\u221E" : fmt(seconds());
-        text(g, Component.literal(readout).withStyle(ChatFormatting.BOLD), x + w / 2, sy + 14, 1.5F, ShardGfx.alpha(ShardGfx.mix(0xFFFFFF, col, 0.4F), a), true);
-        trackX = x + 14; trackY = sy + 36; trackW = w - 28;
+        if (compact) {
+            Component ro = Component.literal(readout).withStyle(ChatFormatting.BOLD);
+            text(g, ro, x + w - 12 - font.width(ro) * 1.1F, sy - 1, 1.1F, ShardGfx.alpha(ShardGfx.mix(0xFFFFFF, col, 0.4F), a), false);
+        } else text(g, Component.literal(readout).withStyle(ChatFormatting.BOLD), x + w / 2, sy + 14, 1.5F, ShardGfx.alpha(ShardGfx.mix(0xFFFFFF, col, 0.4F), a), true);
+        trackX = x + 14; trackY = sy + (compact ? 16 : 36); trackW = w - 28;
         float k = infinite ? 1F : Math.round(slider * (STEPS.length - 1)) / (float) (STEPS.length - 1);
         float dim = 1 - infAnim * 0.65F;
         g.fill((int) trackX, (int) trackY, (int) (trackX + trackW), (int) (trackY + 4), ShardGfx.alpha(0x2A2A3C, a));
@@ -502,7 +592,7 @@ public final class ShardMenuScreen extends Screen {
         text(g, Component.literal("1 min"), trackX, trackY + 9, 0.65F, ShardGfx.alpha(0x808098, a), false);
         text(g, Component.literal("2 h"), trackX + trackW, trackY + 9, 0.65F, ShardGfx.alpha(0x808098, a), false);
         // no-limit switch
-        infX = x + 12; infY = sy + 62;
+        infX = x + 12; infY = sy + (compact ? 34 : 62);
         boolean ih = mx > infX - 2 && mx < x + w - 8 && my > infY - 3 && my < infY + 22;
         ShardGfx.additive(infAnim > 0.05F);
         ShardGfx.glow(g, infX + 13, infY + 6, 18, 0xFFFFFF, 0.25F * infAnim * a);
@@ -510,9 +600,22 @@ public final class ShardMenuScreen extends Screen {
         g.fill((int) infX, (int) infY, (int) (infX + 26), (int) (infY + 12), ShardGfx.alpha(ShardGfx.mix(0x2A2A3C, col, infAnim), (ih ? 0.95F : 0.8F) * a));
         ShardGfx.disc(g, infX + 6 + 14 * infAnim, infY + 6, 4.2F, ShardGfx.alpha(0xFFFFFF, a));
         text(g, Component.translatable("infinity.shard.infinite"), infX + 32, infY + 2, 0.78F, ShardGfx.alpha(infinite ? 0xFFFFFF : 0xB0B0C8, a), false);
+        // deep switch: same look, a darker violet, under the no-limit one
+        deepY = -1;
+        if (deepAllowed()) {
+            deepY = infY + 20;
+            deepAnim += ((deep ? 1F : 0F) - deepAnim) * 0.25F;
+            boolean dh = mx > infX - 2 && mx < x + w - 8 && my > deepY - 3 && my < deepY + 15;
+            ShardGfx.additive(deepAnim > 0.05F);
+            ShardGfx.glow(g, infX + 13, deepY + 6, 18, 0x9A5CFF, 0.3F * deepAnim * a);
+            ShardGfx.additive(false);
+            g.fill((int) infX, (int) deepY, (int) (infX + 26), (int) (deepY + 12), ShardGfx.alpha(ShardGfx.mix(0x2A2A3C, 0x6A3CC8, deepAnim), (dh ? 0.95F : 0.8F) * a));
+            ShardGfx.disc(g, infX + 6 + 14 * deepAnim, deepY + 6, 4.2F, ShardGfx.alpha(0xFFFFFF, a));
+            text(g, Component.translatable("infinity.shard.deep"), infX + 32, deepY + 2, 0.78F, ShardGfx.alpha(deep ? 0xE6D8FF : 0xB0B0C8, a), false);
+        }
+        }
         // create button
-        createW = w - 24; createH = 28; createX = x + 12; createY = y + h - createH - 12;
-        boolean ok = canCreate();
+        boolean ok = okNow;
         boolean ch = ok && mx > createX && mx < createX + createW && my > createY && my < createY + createH;
         float pulse = 0.5F + 0.5F * Mth.sin(t * 3.2F);
         if (ok) {
@@ -523,13 +626,14 @@ public final class ShardMenuScreen extends Screen {
         int c0 = ok ? ShardGfx.mix(col, 0xFFFFFF, ch ? 0.35F : 0.1F) : 0x3A3A48, c1 = ok ? ShardGfx.darken(col, 0.45F) : 0x22222C;
         ShardGfx.gradient(g, createX, createY, createW, createH, ShardGfx.alpha(c0, 0.95F * a), ShardGfx.alpha(c1, 0.95F * a));
         g.renderOutline((int) createX, (int) createY, (int) createW, (int) createH, ShardGfx.alpha(ok ? ShardGfx.lighten(col, 0.5F) : 0x55556A, a));
-        text(g, Component.translatable("infinity.shard.create").withStyle(ChatFormatting.BOLD), createX + createW / 2, createY + 9, 1.15F, ShardGfx.alpha(ok ? 0xFFFFFF : 0x80808F, a), true);
-        if (!ok && !denyReason.isEmpty()) {
-            List<FormattedCharSequence> lines = font.split(Component.translatable(denyReason), (int) (w / 0.78F) - 20);
-            float ry = createY - 4 - lines.size() * 8;
-            for (FormattedCharSequence l : lines) {
-                g.pose().pushPose(); g.pose().translate(x + 12, ry, 0); g.pose().scale(0.78F, 0.78F, 1);
-                g.drawString(font, l, 0, 0, ShardGfx.alpha(0xFF8A8A, a), true);
+        if (ok || denyReason.isEmpty())
+            text(g, (editing != null ? Component.translatable("infinity.shard.edit.apply", "#" + com.infinitystones.tensura.shard.ShardData.codeOf(editing)) : Component.translatable("infinity.shard.create")).withStyle(ChatFormatting.BOLD), createX + createW / 2, createY + 9, 1.15F, ShardGfx.alpha(ok ? 0xFFFFFF : 0x80808F, a), true);
+        else { // why it is off, inside the button itself (never over the other controls)
+            List<FormattedCharSequence> deny = font.split(Component.translatable(denyReason), (int) ((createW - 8) / 0.75F));
+            float ry = createY + createH / 2F - deny.size() * 4;
+            for (FormattedCharSequence l : deny) {
+                g.pose().pushPose(); g.pose().translate(createX + createW / 2F - font.width(l) * 0.375F, ry, 0); g.pose().scale(0.75F, 0.75F, 1);
+                g.drawString(font, l, 0, 0, ShardGfx.alpha(0xFF9A9A, a), true);
                 g.pose().popPose();
                 ry += 8;
             }
@@ -546,7 +650,8 @@ public final class ShardMenuScreen extends Screen {
         rowTop = 62;
         float rh = 46, gap = 6;
         float top = rowTop, bottom = height - 14;
-        double total = list.gems().size() * (rh + gap);
+        double total = 0;
+        for (ShardNet.Info in : list.gems()) total += rowHeight(in) + gap;
         listScroll = (float) Mth.clamp(listScroll, 0, Math.max(0, total - (bottom - top)));
         if (list.gems().isEmpty()) {
             float pulse = 0.5F + 0.5F * Mth.sin(t * 2F);
@@ -559,26 +664,28 @@ public final class ShardMenuScreen extends Screen {
         g.enableScissor(0, (int) top, width, (int) bottom);
         for (int i = 0; i < list.gems().size(); i++) {
             ShardNet.Info info = list.gems().get(i);
+            boolean baby = info.stone() == GAUNT;
             Stone st = info.stone() >= 0 && info.stone() < 6 ? Stone.values()[info.stone()] : Stone.MIND;
-            int col = rgb(st);
-            float enter = ShardGfx.easeOutCubic((age - i * 70L) / 320F);
+            int col = baby ? HOLO : rgb(st);
+            float enter = ShardGfx.easeOutCubic((ShardClientState.enterAge() - i * 70L) / 320F);
             Long del = deleting.get(info.id());
             float dying = del == null ? 0F : Mth.clamp((now - del) / 450F, 0, 1);
             float a = enter * (1 - dying) * open;
             if (a <= 0.01F) continue;
-            float y = top + i * (rh + gap) - listScroll;
+            float y = top + rowOffset(list, i) - listScroll, rhI = rowHeight(info);
             float x = px + (1 - enter) * 36 + (dying > 0 ? dying * 40 : 0);
-            if (y + rh < top || y > bottom) continue;
-            boolean rowHover = mx > px && mx < px + pw && my > y && my < y + rh && my > top && my < bottom;
-            g.fill((int) x, (int) y, (int) (x + pw), (int) (y + rh), ShardGfx.alpha(0x0B0C18, (rowHover ? 0.92F : 0.8F) * a));
-            ShardGfx.gradientH(g, x, y, pw * 0.5F, rh, ShardGfx.alpha(col, 0.14F * a), ShardGfx.alpha(col, 0));
-            g.fill((int) x, (int) y, (int) (x + 3), (int) (y + rh), ShardGfx.alpha(col, a));
+            if (y + rhI < top || y > bottom) continue;
+            boolean rowHover = mx > px && mx < px + pw && my > y && my < y + rhI && my > top && my < bottom;
+            g.fill((int) x, (int) y, (int) (x + pw), (int) (y + rhI), ShardGfx.alpha(0x0B0C18, (rowHover ? 0.92F : 0.8F) * a));
+            ShardGfx.gradientH(g, x, y, pw * 0.5F, rhI, ShardGfx.alpha(col, 0.14F * a), ShardGfx.alpha(col, 0));
+            g.fill((int) x, (int) y, (int) (x + 3), (int) (y + rhI), ShardGfx.alpha(col, a));
+            if (rhI > rh + 4) renderTrack(g, info, list, x, y + rh, pw, rhI - rh, col, a, mx, my, top, bottom);
             ShardGfx.additive(true);
             ShardGfx.glow(g, x + 26, y + rh / 2, 24, col, 0.32F * a);
             ShardGfx.additive(false);
-            item(g, stoneItem(st), x + 26, y + rh / 2, 1.5F, a);
+            item(g, baby ? new ItemStack(com.infinitystones.tensura.shard.ShardRegistries.MINI_GAUNTLET.get()) : stoneItem(st), x + 26, y + rh / 2, 1.5F, a);
             Component head = Component.literal("#" + com.infinitystones.tensura.shard.ShardData.codeOf(info.id())).withStyle(ChatFormatting.BOLD)
-                    .append(Component.literal("  ")).append(Component.translatable("infinity.skill." + st.key + "_stone"));
+                    .append(Component.literal("  ")).append(baby ? Component.translatable("item.infinity.mini_gauntlet") : Component.translatable("infinity.skill." + st.key + "_stone"));
             text(g, head, x + 50, y + 6, 1F, ShardGfx.alpha(col, a), false);
             StringBuilder sb = new StringBuilder();
             for (String id : info.powers()) {
@@ -619,7 +726,15 @@ public final class ShardMenuScreen extends Screen {
             int bc = isArmed ? 0xFF4A4A : bhover ? 0xFF8A8A : 0xC05A5A;
             g.fill((int) bx, (int) by, (int) (bx + bw), (int) (by + bh), ShardGfx.alpha(isArmed ? 0x7A1010 : 0x2A0E14, (isArmed ? 0.95F : 0.8F) * a));
             g.renderOutline((int) bx, (int) by, (int) bw, (int) bh, ShardGfx.alpha(bc, a));
-            text(g, Component.translatable(isArmed ? "infinity.shard.list.confirm" : "infinity.shard.list.delete"), bx + bw / 2, by + 5, isArmed ? 0.66F : 0.8F, ShardGfx.alpha(0xFFFFFF, a), true);
+            boolean babyRow = info.stone() == GAUNT;
+            text(g, Component.translatable(!isArmed ? "infinity.shard.list.delete" : babyRow ? "infinity.shard.list.with_gems" : "infinity.shard.list.confirm"), bx + bw / 2, by + 5, isArmed ? 0.66F : 0.8F, ShardGfx.alpha(0xFFFFFF, a), true);
+            if (isArmed && babyRow) { // a Baby Gauntlet: break it alone, its mini gems go back to the inventory
+                float kx = bx - 50;
+                boolean khover = mx > kx && mx < kx + 46 && my > by && my < by + bh && my > top && my < bottom;
+                g.fill((int) kx, (int) by, (int) (kx + 46), (int) (by + bh), ShardGfx.alpha(0x0E2A2E, 0.95F * a));
+                g.renderOutline((int) kx, (int) by, 46, (int) bh, ShardGfx.alpha(khover ? 0x9AF0FF : 0x5AC0D0, a));
+                text(g, Component.translatable("infinity.shard.list.keep_gems"), kx + 23, by + 5, 0.66F, ShardGfx.alpha(0xFFFFFF, a), true);
+            }
             if (dying > 0) {
                 ShardGfx.additive(true);
                 for (int k = 0; k < 4; k++) ShardGfx.glint(g, x + 26 + (k - 1.5F) * 22 * dying, y + rh / 2 + Mth.sin(k * 2.1F) * 12 * dying, 8 * (1 - dying), k, col, (1 - dying));
@@ -628,6 +743,94 @@ public final class ShardMenuScreen extends Screen {
         }
         g.disableScissor();
         deleting.entrySet().removeIf(e -> now - e.getValue() > 450 && list.gems().stream().noneMatch(i -> i.id().equals(e.getKey())));
+    }
+
+    // ------------------------------------------------------------ the creator's card: who carries the gem, where, history, actions
+
+    private static final float CARD_H = 96;
+    private UUID expanded;
+    private long expandedAt;
+    private long lastTrackAsk;
+
+    private float rowHeight(ShardNet.Info info) {
+        if (!info.id().equals(expanded)) return 46;
+        return 46 + CARD_H * ShardGfx.easeOutCubic(Mth.clamp((System.currentTimeMillis() - expandedAt) / 260F, 0, 1));
+    }
+
+    private float rowOffset(ShardNet.ListMsg list, int i) {
+        float y = 0;
+        for (int k = 0; k < i; k++) y += rowHeight(list.gems().get(k)) + 6;
+        return y;
+    }
+
+    /** Action buttons of the open card, in card space: {x, y, w, h} for locate, alerts, -10 min, +10 min. */
+    private static float[][] cardButtons(float x, float y, float pw) {
+        float bx = x + 50, by = y + 18;
+        return new float[][]{{bx, by, 70, 16}, {bx + 76, by, 86, 16}, {bx + 168, by, 44, 16}, {bx + 218, by, 44, 16}, {bx + 268, by, Math.max(60, pw - 330), 16}};
+    }
+
+    private static String dimName(String dim) {
+        return switch (dim) { // other realms are never named (some are not meant to be known)
+            case "minecraft:overworld" -> "dim.overworld";
+            case "minecraft:the_nether" -> "dim.nether";
+            case "minecraft:the_end" -> "dim.end";
+            default -> "dim.other";
+        };
+    }
+
+    private Component ago(long ticks) {
+        long sec = Math.max(0, ticks / 20);
+        return sec < 60 ? Component.translatable("infinity.shard.track.ago_s", sec)
+                : sec < 3600 ? Component.translatable("infinity.shard.track.ago_m", sec / 60)
+                : Component.translatable("infinity.shard.track.ago_h", sec / 3600);
+    }
+
+    private void renderTrack(GuiGraphics g, ShardNet.Info info, ShardNet.ListMsg list, float x, float y, float pw, float h, int col, float a, int mx, int my, float top, float bottom) {
+        g.enableScissor((int) x, (int) Math.max(y, top), (int) (x + pw), (int) Math.min(y + h, bottom));
+        g.fill((int) x + 50, (int) y, (int) (x + pw - 12), (int) y + 1, ShardGfx.alpha(col, 0.35F * a));
+        ShardNet.Track t = info.track();
+        if (System.currentTimeMillis() - lastTrackAsk > 2000) { lastTrackAsk = System.currentTimeMillis(); PacketDistributor.sendToServer(new ShardNet.Request()); }
+        long nowTicks = list.now() + ShardClientState.listAge() / 50L;
+        Component where;
+        if (t.holder().isEmpty()) where = Component.translatable("infinity.shard.track.never");
+        else {
+            Component dim = Component.translatable("infinity.shard." + dimName(t.dim()));
+            where = t.online()
+                    ? (t.dist() >= 0 ? Component.translatable("infinity.shard.track.online_here", t.holder(), dim, t.dist())
+                                     : Component.translatable("infinity.shard.track.online_away", t.holder(), dim))
+                    : Component.translatable("infinity.shard.track.offline", t.holder(), dim, ago(nowTicks - t.seen()));
+        }
+        // a live dot: green online, grey offline
+        int dot = t.online() ? 0x5CFF8A : 0x707080;
+        ShardGfx.additive(true);
+        ShardGfx.glow(g, x + 55, y + 9, 6, dot, (t.online() ? 0.6F + 0.3F * Mth.sin(System.currentTimeMillis() / 300F) : 0.3F) * a);
+        ShardGfx.additive(false);
+        text(g, where, x + 62, y + 5, 0.75F, ShardGfx.alpha(0xD8E8F0, a), false);
+        String[] keys = {"infinity.shard.track.locate", t.muted() ? "infinity.shard.track.alerts_off" : "infinity.shard.track.alerts_on", "infinity.shard.track.minus", "infinity.shard.track.plus", "infinity.shard.track.edit"};
+        float[][] bs = cardButtons(x, y, pw);
+        for (int k = 0; k < 5; k++) {
+            if (k >= 2 && k < 4 && info.infinite()) continue; // endless gems have no clock to move
+            if (k == 4 && info.stone() == GAUNT) continue; // a Baby Gauntlet has no powers of its own
+            float[] b = bs[k];
+            boolean hov = mx > b[0] && mx < b[0] + b[2] && my > b[1] && my < b[1] + b[3] && my > top && my < bottom;
+            int c = k == 1 && t.muted() ? 0x8A8A9A : col;
+            g.fill((int) b[0], (int) b[1], (int) (b[0] + b[2]), (int) (b[1] + b[3]), ShardGfx.alpha(hov ? ShardGfx.darken(c, 0.45F) : 0x10111E, 0.9F * a));
+            g.renderOutline((int) b[0], (int) b[1], (int) b[2], (int) b[3], ShardGfx.alpha(hov ? 0xFFFFFF : c, a));
+            text(g, Component.translatable(keys[k]), b[0] + b[2] / 2, b[1] + 4.5F, 0.7F, ShardGfx.alpha(0xFFFFFF, a), true);
+        }
+        // history, newest first
+        text(g, Component.translatable("infinity.shard.track.history"), x + 50, y + 40, 0.68F, ShardGfx.alpha(0x8A90B0, a), false);
+        List<String> log = t.log();
+        if (log.isEmpty()) text(g, Component.translatable("infinity.shard.track.history_empty"), x + 50, y + 51, 0.7F, ShardGfx.alpha(0x707088, a), false);
+        for (int k = 0; k < Math.min(4, log.size()); k++) {
+            String[] parts = log.get(log.size() - 1 - k).split("\\|", 3);
+            if (parts.length < 3) continue;
+            long when;
+            try { when = Long.parseLong(parts[0]); } catch (NumberFormatException e) { continue; }
+            Component line = ago(nowTicks - when).copy().append(Component.literal("  ")).append(Component.translatable("infinity.shard.log." + parts[1], parts[2]));
+            text(g, line, x + 50, y + 51 + k * 10, 0.7F, ShardGfx.alpha(k == 0 ? 0xE0E8FF : 0xA0A8C0, a), false);
+        }
+        g.disableScissor(); // pops back to the list's clip (scissors stack)
     }
 
     // ------------------------------------------------------------ input
@@ -646,14 +849,18 @@ public final class ShardMenuScreen extends Screen {
         if (button != 0) return super.mouseClicked(mx, my, button);
         if (tab == 0) {
             if (selStone < 0) {
+                if (hoverStone < 0) for (int i = 0; i < orbX.length; i++) // click alone counts (no hover frame needed)
+                    if (Math.hypot(mx - orbX[i], my - orbY[i]) < orbR[i]) { hoverStone = i; break; }
                 if (hoverStone >= 0) {
                     if (!owns(Stone.values()[hoverStone])) { play(SoundEvents.NOTE_BLOCK_BASS.value(), 0.6F, 0.4F); return true; }
                     selectStone(hoverStone, orbX[hoverStone], orbY[hoverStone]);
-                }
+                } else if (hoverHub || Math.hypot(mx - cx, my - cy) < 34 * stageScale) selectStone(GAUNT, cx, cy); // click alone counts (no hover frame needed)
                 return true;
             }
             if (stageP(now) < 0.6F) return true;
             if (mx > backX - 4 && mx < backX + 64 && my > backY - 4 && my < backY + 14) { back(); return true; }
+            if (hoverNode < 0) for (int i = 0; i < nodeX.length && i < nodes.size(); i++) // click alone counts
+                if (Math.hypot(mx - nodeX[i], my - nodeY[i]) < 10 * stageScale) { hoverNode = i; break; }
             if (hoverNode >= 0 && hoverNode < nodes.size()) {
                 String id = nodes.get(hoverNode).id();
                 boolean added = selected.add(id);
@@ -663,28 +870,71 @@ public final class ShardMenuScreen extends Screen {
                 return true;
             }
             if (mx > trackX - 8 && mx < trackX + trackW + 8 && my > trackY - 8 && my < trackY + 14 && !infinite) { dragging = true; setSlider(mx); return true; }
-            if (mx > infX - 2 && mx < panelX + PANEL_W - 8 && my > infY - 3 && my < infY + 22) {
+            if (deepY >= 0 && mx > infX - 2 && mx < panelX + PANEL_W - 8 && my > deepY - 3 && my < deepY + 15) {
+                deep = !deep && deepAllowed();
+                nodes = powersFor(Stone.values()[selStone]);
+                selected.removeIf(id -> nodes.stream().noneMatch(n -> n.id().equals(id))); // switching off drops what it lent
+                play(SoundEvents.UI_BUTTON_CLICK.value(), deep ? 1.1F : 0.8F, 0.4F);
+                if (deep) play(SoundEvents.AMETHYST_BLOCK_RESONATE, 0.6F, 0.35F);
+                return true;
+            }
+            if (mx > infX - 2 && mx < panelX + PANEL_W - 8 && my > infY - 3 && my < infY + 17) {
                 infinite = !infinite;
                 play(SoundEvents.UI_BUTTON_CLICK.value(), infinite ? 1.3F : 0.9F, 0.4F);
                 return true;
             }
+            if (editing != null && canCreate() && mx > createX && mx < createX + createW && my > createY && my < createY + createH) {
+                PacketDistributor.sendToServer(new ShardNet.EditPowers(editing, new ArrayList<>(selected)));
+                hubFlash = now; hubFlashColor = colOf(selStone);
+                play(SoundEvents.AMETHYST_BLOCK_RESONATE, 1.3F, 0.6F);
+                expanded = editing; expandedAt = now;
+                back();
+                switchTab(1);
+                return true;
+            }
             if (canCreate() && mx > createX && mx < createX + createW && my > createY && my < createY + createH) {
-                PacketDistributor.sendToServer(new ShardNet.Create(selStone, new ArrayList<>(selected), seconds(), infinite));
+                PacketDistributor.sendToServer(new ShardNet.Create(selStone, new ArrayList<>(selected), seconds(), infinite, deep && deepAllowed()));
                 createdAt = now;
-                hubFlash = now; hubFlashColor = rgb(Stone.values()[selStone]);
+                hubFlash = now; hubFlashColor = colOf(selStone);
                 play(SoundEvents.AMETHYST_BLOCK_RESONATE, 1.6F, 0.6F);
                 return true;
             }
         } else {
             var list = ShardClientState.list();
-            float pw = Math.min(width - 40, 480), px = width / 2F - pw / 2F, rh = 46, gap2 = 6;
+            float pw = Math.min(width - 40, 480), px = width / 2F - pw / 2F, rh = 46;
             for (int i = 0; i < list.gems().size(); i++) {
-                float y = rowTop + i * (rh + gap2) - listScroll;
+                float y = rowTop + rowOffset(list, i) - listScroll;
+                ShardNet.Info info = list.gems().get(i);
+                if (my < rowTop || my > height - 14) break;
+                if (info.id().equals(expanded) && rowHeight(info) > rh + CARD_H - 2) { // the open card's buttons
+                    float[][] bs = cardButtons(px, y + rh, pw);
+                    for (int k = 0; k < 5; k++) {
+                        if (k >= 2 && k < 4 && info.infinite()) continue;
+                        if (k == 4 && info.stone() == GAUNT) continue;
+                        float[] cb = bs[k];
+                        if (mx > cb[0] && mx < cb[0] + cb[2] && my > cb[1] && my < cb[1] + cb[3]) {
+                            if (k == 4) { startEdit(info); return true; }
+                            int act = k == 0 ? ShardNet.ACT_LOCATE : k == 1 ? ShardNet.ACT_MUTE : ShardNet.ACT_TIME;
+                            PacketDistributor.sendToServer(new ShardNet.GemAction(info.id(), act, k == 2 ? -10 : k == 3 ? 10 : 0));
+                            play(k == 0 ? SoundEvents.AMETHYST_BLOCK_CHIME : SoundEvents.NOTE_BLOCK_PLING.value(), 0.8F, k == 2 ? 0.7F : k == 3 ? 1.4F : 1.1F);
+                            return true;
+                        }
+                    }
+                }
                 float bxx = px + pw - 50, by = y + rh / 2 - 9;
+                UUID rowId = list.gems().get(i).id();
+                boolean rowArmed = rowId.equals(armed) && now - armedAt < 2600;
+                if (rowArmed && info.stone() == GAUNT && mx > bxx - 50 && mx < bxx - 4 && my > by && my < by + 18 && my > rowTop) {
+                    PacketDistributor.sendToServer(new ShardNet.Delete(rowId, false)); // keep the gems
+                    deleting.put(rowId, now);
+                    armed = null;
+                    play(SoundEvents.GLASS_BREAK, 1.4F, 0.5F);
+                    return true;
+                }
                 if (mx > bxx && mx < bxx + 42 && my > by && my < by + 18 && my > rowTop) {
-                    UUID id = list.gems().get(i).id();
+                    UUID id = rowId;
                     if (id.equals(armed) && now - armedAt < 2600) {
-                        PacketDistributor.sendToServer(new ShardNet.Delete(id));
+                        PacketDistributor.sendToServer(new ShardNet.Delete(id, info.stone() == GAUNT));
                         deleting.put(id, now);
                         armed = null;
                         play(SoundEvents.GLASS_BREAK, 1.4F, 0.5F);
@@ -693,6 +943,12 @@ public final class ShardMenuScreen extends Screen {
                         armed = id; armedAt = now;
                         play(SoundEvents.NOTE_BLOCK_PLING.value(), 0.7F, 0.4F);
                     }
+                    return true;
+                }
+                if (mx > px && mx < px + pw && my > y && my < y + rowHeight(info)) { // the rest of the row opens / closes the card
+                    expanded = info.id().equals(expanded) ? null : info.id();
+                    expandedAt = now;
+                    play(SoundEvents.AMETHYST_BLOCK_STEP, 0.8F, expanded == null ? 0.8F : 1.3F);
                     return true;
                 }
             }

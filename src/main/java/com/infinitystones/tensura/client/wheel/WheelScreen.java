@@ -46,6 +46,7 @@ public final class WheelScreen extends Screen {
     private static final String GEMS = "@gems";
     /** Node id of the gauntlet page's "Borrowed Shard" action entry (opens the mini-gem menu). */
     private static final String SHARD_MENU = "@shard";
+    private static final String BABY = "@baby"; // Baby Gauntlet sockets panel
     private static int focusedStone = -1;
 
     private final long openedAt = System.currentTimeMillis();
@@ -107,6 +108,7 @@ public final class WheelScreen extends Screen {
             List<WheelPayloads.Entry> list = new ArrayList<>();
             list.add(new WheelPayloads.Entry(GAUNT, GEMS, true, false, 0, 1, 0));
             list.add(new WheelPayloads.Entry(GAUNT, SHARD_MENU, true, false, 0, 1, 0));
+            if (hasBaby()) list.add(new WheelPayloads.Entry(GAUNT, BABY, true, false, 0, 1, 0));
             for (Stone s : Stone.values())
                 for (WheelPayloads.Entry e : st.entries()) if (e.stone() == s.ordinal() && isGauntletPower(e)) list.add(e);
             out.add(new Slice(GAUNT, list, List.of(list, new ArrayList<>())));
@@ -127,8 +129,9 @@ public final class WheelScreen extends Screen {
         for (int i = 0; i < shards.size(); i++) {
             com.infinitystones.tensura.shard.ShardNet.Page pg = shards.get(i);
             List<WheelPayloads.Entry> list = new ArrayList<>();
+            if (i == 0 && !gauntlet && hasBaby()) list.add(new WheelPayloads.Entry(GAUNT, BABY, true, false, 0, 1, 0)); // no real gauntlet: first gem page
             for (com.infinitystones.tensura.shard.ShardNet.Power w : pg.powers())
-                list.add(new WheelPayloads.Entry(pg.stone(), w.node(), true, false, w.cdLeft(), Math.max(1, w.cdTotal()), 0));
+                list.add(new WheelPayloads.Entry(pg.stone(), w.node(), true, false, w.cdLeft(), Math.max(1, w.cdTotal()), w.setting()));
             if (!list.isEmpty()) out.add(new Slice(GAUNT + 1 + i, list, List.of(list, new ArrayList<>())));
         }
         return out;
@@ -332,6 +335,7 @@ public final class WheelScreen extends Screen {
             drawInfoPanel(g, cx, cy, focus, scale, open, mouseX, mouseY);
             drawLevelBar(g, cx, cy, focus, scale, open);
         }
+        renderPanelButton(g, mouseX, mouseY, openProgress());
     }
 
     /** One page of the outer ring (the focused stone's powers) in wheel-local space; hov = hovered index on this page or -1. */
@@ -413,6 +417,12 @@ public final class WheelScreen extends Screen {
         List<Integer> gaps = new ArrayList<>(); // line indexes that get a little space above
         int headerLines;
         if (n == null) {
+            if (isBaby(e)) {
+                lines.addAll(font.split(Component.translatable("item.infinity.mini_gauntlet").withStyle(ChatFormatting.AQUA, ChatFormatting.BOLD), W));
+                headerLines = lines.size();
+                gaps.add(lines.size());
+                lines.addAll(font.split(Component.translatable("infinity.shard.baby.wheel.desc").withStyle(ChatFormatting.GRAY), W));
+            } else {
             if (!isShardMenu(e)) return;
             lines.addAll(font.split(Component.translatable("infinity.shard.power").withStyle(ChatFormatting.AQUA, ChatFormatting.BOLD), W));
             headerLines = lines.size();
@@ -420,6 +430,7 @@ public final class WheelScreen extends Screen {
             lines.addAll(font.split(Component.translatable("infinity.shard.power.desc").withStyle(ChatFormatting.GRAY), W));
             gaps.add(lines.size());
             lines.addAll(font.split(Component.translatable("infinity.shard.power.hint").withStyle(ChatFormatting.YELLOW), W));
+            }
         } else {
             lines.addAll(font.split(n.displayName().copy().withStyle(s -> s.withColor(col & 0xFFFFFF).withBold(true)), W));
             headerLines = lines.size();
@@ -436,8 +447,7 @@ public final class WheelScreen extends Screen {
                 gaps.add(lines.size());
                 for (Component h : WheelActions.hints(n)) lines.addAll(font.split(h, W));
                 if (focus.stone() > GAUNT) {
-                    lines.addAll(font.split(Component.translatable("infinity.shard.wheel_cost", com.infinitystones.tensura.shard.ShardRules.cooldownSeconds(n.modeId()),
-                            String.format("%.1f", com.infinitystones.tensura.shard.ShardRules.magiculeCost(n.modeId()))).withStyle(ChatFormatting.DARK_AQUA), W));
+                    lines.addAll(font.split(Component.translatable("infinity.shard.wheel_cooldown", com.infinitystones.tensura.shard.ShardRules.cooldownSeconds(n.modeId())).withStyle(ChatFormatting.DARK_AQUA), W));
                     if (e.cooldownLeft() > 0) lines.addAll(font.split(Component.translatable("infinity.shard.cooldown", (e.cooldownLeft() + 19) / 20).withStyle(ChatFormatting.RED), W));
                 }
                 if (statsOf(n) != null && !hasShiftDown()) lines.addAll(font.split(Component.translatableWithFallback("infinity.wheel.hint.stats", "[Shift] stats")
@@ -522,7 +532,7 @@ public final class WheelScreen extends Screen {
             else line2 = kind(e); // full description + buttons are in the side panel
         } else {
             title = (focus.stone() == GAUNT ? Component.translatable("infinity.wheel.gauntlet")
-                    : focus.stone() > GAUNT ? Component.translatable("infinity.shard.wheel_page", shardCode(focus.stone()))
+                    : focus.stone() > GAUNT ? (comboPage(focus.stone()) ? Component.translatable("item.infinity.mini_gauntlet") : Component.translatable("infinity.shard.wheel_page", shardCode(focus.stone())))
                     : Component.translatable("infinity.skill." + Stone.values()[focus.stone()].key + "_stone")).withStyle(s -> s.withColor(color & 0xFFFFFF));
             line2 = hubHover && focus.hasPage2()
                     ? Component.translatableWithFallback("infinity.wheel.page.hint", "Scroll: switch page").withStyle(ChatFormatting.GRAY)
@@ -582,6 +592,7 @@ public final class WheelScreen extends Screen {
                 .withStyle(e.toggled() ? ChatFormatting.GOLD : ChatFormatting.GRAY);
         if (isGems(e)) return Component.translatable("infinity.wheel.gauntlet.gems.kind").withStyle(ChatFormatting.GOLD);
         if (isShardMenu(e)) return Component.translatable("infinity.shard.power.kind").withStyle(ChatFormatting.AQUA);
+        if (isBaby(e)) return Component.translatable("infinity.shard.baby.wheel.kind").withStyle(ChatFormatting.AQUA);
         StoneTree.Node n = node(e);
         if (n == null) return Component.empty();
         if (n.isPassiveToggle()) return Component.translatableWithFallback("infinity.wheel.kind.passive", "Passive")
@@ -601,9 +612,32 @@ public final class WheelScreen extends Screen {
 
     // ------------------------------------------------------------ input
 
+    // ---- the Control Panel button, top-left corner (labelled "Codex", as the user asked)
+    private static final int PB_X = 8, PB_Y = 8, PB_W = 58, PB_H = 18;
+
+    private void renderPanelButton(GuiGraphics g, int mx, int my, float open) {
+        if (open <= 0.05F) return;
+        boolean hov = mx >= PB_X && mx < PB_X + PB_W && my >= PB_Y && my < PB_Y + PB_H;
+        int a = (int) (255 * open);
+        g.pose().pushPose();
+        g.pose().translate(0, 0, 500);
+        g.fill(PB_X, PB_Y, PB_X + PB_W, PB_Y + PB_H, ((int) (a * (hov ? 0.95F : 0.8F)) << 24) | (hov ? 0x241C40 : 0x0E0C1A));
+        g.renderOutline(PB_X, PB_Y, PB_W, PB_H, (a << 24) | (hov ? 0xE0D0FF : 0x8070FF));
+        g.drawString(font, Component.literal("\u221E"), PB_X + 5, PB_Y + 5, (a << 24) | 0xC0B0FF, true);
+        g.drawString(font, Component.translatable("infinity.panel.button"), PB_X + 16, PB_Y + 5, (a << 24) | 0xFFFFFF, true);
+        g.pose().popPose();
+    }
+
+    private boolean panelButtonHit(double mx, double my) { return mx >= PB_X && mx < PB_X + PB_W && my >= PB_Y && my < PB_Y + PB_H; }
+
     @Override public boolean mouseClicked(double mouseX, double mouseY, int button) {
         if (closingAt >= 0) return true;
         if (button < 0 || button > 2) return super.mouseClicked(mouseX, mouseY, button);
+        if (button == 0 && panelButtonHit(mouseX, mouseY)) {
+            playUi(SoundEvents.AMETHYST_BLOCK_RESONATE, 1.3F, 0.35F);
+            if (minecraft != null) minecraft.setScreen(new com.infinitystones.tensura.client.panel.ControlPanelScreen());
+            return true;
+        }
         List<Slice> slices = slices();
         Slice focus = slices.stream().filter(s -> s.stone() == focusedStone).findFirst().orElse(null);
         double hdx = mouseX - width / 2D, hdy = mouseY - height / 2D;
@@ -618,6 +652,13 @@ public final class WheelScreen extends Screen {
         if (focus == null || hoveredEntry < 0 || hoveredEntry >= focus.entries().size()) return true;
         WheelPayloads.Entry e = focus.entries().get(hoveredEntry);
         long now = System.currentTimeMillis();
+        if (isBaby(e)) {
+            if (button != 0) return true;
+            usedSomething = true;
+            playUi(SoundEvents.AMETHYST_BLOCK_RESONATE, 1.7F, 0.3F);
+            if (minecraft != null) minecraft.setScreen(new com.infinitystones.tensura.shard.client.BabyGauntletScreen());
+            return true;
+        }
         if (isShardMenu(e)) {
             if (button != 0) return true;
             usedSomething = true;
@@ -648,6 +689,12 @@ public final class WheelScreen extends Screen {
             playUi(SoundEvents.AMETHYST_BLOCK_RESONATE, button == 1 ? 1.1F : 1.5F, 0.3F);
             if (minecraft != null) minecraft.setScreen(button == 1 ? new com.infinitystones.tensura.client.will.ConstructScreen()
                     : new com.infinitystones.tensura.client.will.QuickSlotsScreen());
+            return true;
+        }
+        if ("space.star_compass".equals(modeId)) {
+            usedSomething = true;
+            playUi(SoundEvents.AMETHYST_BLOCK_RESONATE, 1.1F, 0.3F);
+            if (minecraft != null) minecraft.setScreen(new CompassScreen(col));
             return true;
         }
         if (DualModes.hasDestination(modeId) && (button == 2 || DualModes.menuOnLeft(modeId))) {
@@ -1032,6 +1079,16 @@ public final class WheelScreen extends Screen {
     /** Has extra inputs (right click and/or middle click) — shows the two-dot marker and the input hint. */
     private static boolean isGems(WheelPayloads.Entry e) { return e.stone() == GAUNT && GEMS.equals(e.node()); }
     private static boolean isShardMenu(WheelPayloads.Entry e) { return e.stone() == GAUNT && SHARD_MENU.equals(e.node()); }
+    private static boolean comboPage(int stone) {
+        var pages = com.infinitystones.tensura.shard.ShardClientState.pages();
+        int i = stone - GAUNT - 1;
+        return i >= 0 && i < pages.size() && pages.get(i).combo();
+    }
+    private static boolean isBaby(WheelPayloads.Entry e) { return e.stone() == GAUNT && BABY.equals(e.node()); }
+    private static boolean hasBaby() {
+        var p = net.minecraft.client.Minecraft.getInstance().player;
+        return p != null && !com.infinitystones.tensura.shard.MiniGauntletItem.carried(p).isEmpty();
+    }
 
     /** Short code of the mini gem shown on wheel page {@code slice} (a slice id above the gauntlet page). */
     private static String shardCode(int slice) {
@@ -1054,11 +1111,17 @@ public final class WheelScreen extends Screen {
         if (e.stone() < 0) return Component.translatable("infinity.skill." + WheelService.IMMORTALITY);
         if (isGems(e)) return Component.translatable("infinity.wheel.gauntlet.gems");
         if (isShardMenu(e)) return Component.translatable("infinity.shard.power");
+        if (isBaby(e)) return Component.translatable("item.infinity.mini_gauntlet");
         StoneTree.Node n = node(e);
         return n == null ? Component.literal(e.node()) : n.displayName();
     }
 
     static void icon(GuiGraphics g, WheelPayloads.Entry e, float x, float y, boolean lit) {
+        if (isBaby(e)) {
+            var p = net.minecraft.client.Minecraft.getInstance().player;
+            item(g, p == null ? new ItemStack(com.infinitystones.tensura.shard.ShardRegistries.MINI_GAUNTLET.get()) : com.infinitystones.tensura.shard.MiniGauntletItem.carried(p), x, y);
+            return;
+        }
         if (isShardMenu(e)) {
             ItemStack gem = new ItemStack(com.infinitystones.tensura.shard.ShardRegistries.MINI_JOIA.get());
             gem.set(net.minecraft.core.component.DataComponents.CUSTOM_MODEL_DATA, new net.minecraft.world.item.component.CustomModelData(1 + (int) ((System.currentTimeMillis() / 700) % 6)));
@@ -1094,6 +1157,11 @@ public final class WheelScreen extends Screen {
         if (stone > GAUNT) {
             var pages = com.infinitystones.tensura.shard.ShardClientState.pages();
             int i = stone - GAUNT - 1;
+            if (i >= 0 && i < pages.size() && pages.get(i).combo()) { // the Baby Gauntlet's own page
+                var p = net.minecraft.client.Minecraft.getInstance().player;
+                ItemStack g = p == null ? ItemStack.EMPTY : com.infinitystones.tensura.shard.MiniGauntletItem.carried(p);
+                return g.isEmpty() ? new ItemStack(com.infinitystones.tensura.shard.ShardRegistries.MINI_GAUNTLET.get()) : g;
+            }
             ItemStack gem = new ItemStack(com.infinitystones.tensura.shard.ShardRegistries.MINI_JOIA.get());
             if (i >= 0 && i < pages.size()) gem.set(net.minecraft.core.component.DataComponents.CUSTOM_MODEL_DATA, new net.minecraft.world.item.component.CustomModelData(pages.get(i).stone() + 1));
             return gem;

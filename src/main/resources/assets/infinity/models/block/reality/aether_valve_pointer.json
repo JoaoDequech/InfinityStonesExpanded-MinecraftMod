@@ -1,0 +1,7 @@
+{
+	"parent": "create:block/fluid_valve/pointer",
+	"textures": {
+		"2": "infinity:block/reality/aether_valve_body",
+		"particle": "infinity:block/reality/aether_valve_body"
+	}
+}

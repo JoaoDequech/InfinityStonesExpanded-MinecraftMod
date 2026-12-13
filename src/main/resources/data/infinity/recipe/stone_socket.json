@@ -5,28 +5,71 @@
       "modid": "create"
     }
   ],
-  "type": "minecraft:crafting_shaped",
-  "pattern": [
-    "GRG",
-    "OBO",
-    "OOO"
-  ],
-  "key": {
-    "G": {
-      "item": "minecraft:gold_ingot"
-    },
-    "R": {
-      "item": "minecraft:end_crystal"
-    },
-    "O": {
-      "item": "minecraft:crying_obsidian"
-    },
-    "B": {
-      "item": "create:brass_casing"
-    }
+  "type": "create:sequenced_assembly",
+  "ingredient": {
+    "item": "create:brass_casing"
   },
-  "result": {
-    "id": "infinity:stone_socket",
-    "count": 1
+  "transitionalItem": {
+    "id": "infinity:stone_socket_unfinished"
+  },
+  "loops": 1,
+  "sequence": [
+    {
+      "type": "create:deploying",
+      "ingredients": [
+        {
+          "item": "infinity:stone_socket_unfinished"
+        },
+        {
+          "item": "minecraft:end_crystal"
+        }
+      ],
+      "results": [
+        {
+          "id": "infinity:stone_socket_unfinished"
+        }
+      ]
+    },
+    {
+      "type": "create:deploying",
+      "ingredients": [
+        {
+          "item": "infinity:stone_socket_unfinished"
+        },
+        {
+          "item": "minecraft:crying_obsidian"
+        }
+      ],
+      "results": [
+        {
+          "id": "infinity:stone_socket_unfinished"
+        }
+      ]
+    },
+    {
+      "type": "create:deploying",
+      "ingredients": [
+        {
+          "item": "infinity:stone_socket_unfinished"
+        },
+        {
+          "item": "minecraft:gold_ingot"
+        }
+      ],
+      "results": [
+        {
+          "id": "infinity:stone_socket_unfinished"
+        }
+      ]
+    }
+  ],
+  "results": [
+    {
+      "count": 1,
+      "id": "infinity:stone_socket"
+    }
+  ],
+  "transitional_item": {
+    "id": "infinity:stone_socket_unfinished"
   }
 }

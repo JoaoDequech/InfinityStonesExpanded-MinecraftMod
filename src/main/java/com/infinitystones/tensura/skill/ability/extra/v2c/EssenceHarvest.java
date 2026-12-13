@@ -12,9 +12,6 @@ import com.infinitystones.tensura.skill.ability.extra.Rules;
 import com.infinitystones.tensura.skill.ability.extra.Tasks;
 import com.infinitystones.tensura.skill.ability.extra.fx.FxNet;
 import com.infinitystones.tensura.skill.ability.extra.soul.SoulKit;
-import io.github.manasmods.tensura.registry.attribute.TensuraAttributes;
-import io.github.manasmods.tensura.storage.TensuraStorages;
-import io.github.manasmods.tensura.storage.ep.IExistence;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
@@ -125,13 +122,7 @@ public final class EssenceHarvest implements Ability {
             victim.getPersistentData().putBoolean(TAG, true);
         }
         double gotMag = 0;
-        try {
-            IExistence ex = TensuraStorages.getExistenceFrom(victim);
-            if (ex != null) {
-                gotMag = Math.max(0, ex.getMagicule()) * DRAIN;
-                ex.setMagicule(ex.getMagicule() - gotMag);
-            }
-        } catch (RuntimeException | LinkageError ignored) { gotMag = 0; }
+        if (com.infinitystones.tensura.compat.TensuraCompat.isLoaded()) try { gotMag = com.infinitystones.tensura.compat.tensura.TensuraBridge.drainMagicule(victim, DRAIN); } catch (RuntimeException ignored) { gotMag = 0; }
         store(p, levels(p) + gotLevels, magicule(p) + gotMag);
         Vec3 orb = anchor(p, 0);
         Fx.at(l, ParticleTypes.SOUL_FIRE_FLAME, orb, 14, 0.3, 0.05);
@@ -183,19 +174,7 @@ public final class EssenceHarvest implements Ability {
         int giveLv = 0;
         if (to instanceof Player tp && lv > 0) { tp.giveExperienceLevels(lv); giveLv = lv; }
         double giveMag = 0;
-        if (mag > 0) {
-            try {
-                IExistence ex = TensuraStorages.getExistenceFrom(to);
-                if (ex != null) {
-                    double cap = Double.MAX_VALUE;
-                    var inst = to.getAttribute(TensuraAttributes.MAX_MAGICULE);
-                    if (inst != null) cap = inst.getValue();
-                    double room = Math.max(0, cap - ex.getMagicule());
-                    giveMag = Math.min(mag, room);
-                    ex.setMagicule(ex.getMagicule() + giveMag);
-                }
-            } catch (RuntimeException | LinkageError ignored) { giveMag = 0; }
-        }
+        if (mag > 0 && com.infinitystones.tensura.compat.TensuraCompat.isLoaded()) try { giveMag = com.infinitystones.tensura.compat.tensura.TensuraBridge.giveMagicule(to, mag); } catch (RuntimeException ignored) { giveMag = 0; }
         store(p, lv - giveLv, mag - giveMag);
         Vec3 at = to.position().add(0, to.getBbHeight() * 0.5, 0);
         Fx.at(l, ParticleTypes.SOUL_FIRE_FLAME, at, 18, 0.4, 0.06);

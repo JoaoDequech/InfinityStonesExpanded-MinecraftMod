@@ -290,7 +290,7 @@ public final class CommandPorts {
             EnergyBeam.setDamageCycle(p, 0);
             var attr = p.getAttribute(Attributes.ATTACK_DAMAGE);
             if (attr != null) attr.setBaseValue(1);
-            PortFx.sound(p.serverLevel(), p.position(), SoundEvents.COMPARATOR_CLICK, 0.5F, 0.6F);
+            PortFx.sound(p.serverLevel(), p.position(), SoundEvents.AMETHYST_BLOCK_RESONATE, 0.3F, 0.5F);
             msg(p, "punch_off", ChatFormatting.GRAY);
         }
         @Override public Boolean press(ServerPlayer p, StoneTree.Node n, boolean alt) { // legacy press: step the level
@@ -310,9 +310,9 @@ public final class CommandPorts {
     static void applyPunch(ServerPlayer p, int level, boolean feedback) {
         EnergyBeam.setDamageCycle(p, level);
         if (!feedback) return;
-        PortFx.sound(p.serverLevel(), p.position(), SoundEvents.COMPARATOR_CLICK, 0.5F, 0.8F + level * 0.08F);
-        p.serverLevel().sendParticles(PortFx.dust(Stone.POWER, 1.2F), p.getX(), p.getY(0.6), p.getZ(), 12 + level * 4, 0.4, 0.5, 0.4, 0);
-        FxNet.circleOn(p, 0.05, 1.5F + level * 0.25F, Stone.POWER, 24, level >= 8 ? FxNet.TIERS_2 | FxNet.RAYS : FxNet.TIERS_1);
+        // user 10/12: no rune circle and no ticking click; a soft hum and a few motes (the top level shows the violet second skin instead)
+        PortFx.sound(p.serverLevel(), p.position(), SoundEvents.AMETHYST_BLOCK_RESONATE, 0.35F, 0.7F + level * 0.04F);
+        p.serverLevel().sendParticles(PortFx.dust(Stone.POWER, 0.8F), p.getX(), p.getY(0.6), p.getZ(), 6, 0.35, 0.5, 0.35, 0);
         if (level == PUNCH_INFINITE) msg(p, "damage_cycle_infinite", ChatFormatting.GOLD);
         else msg(p, "damage_cycle", ChatFormatting.LIGHT_PURPLE, (int) Math.pow(2, level));
     }
@@ -395,6 +395,10 @@ public final class CommandPorts {
 
     /** Highest DamageCycle bought (original unlock1..11_dummy nodes gate 2..2048 damage). */
     static int maxPunch(ServerPlayer p) {
+        // lent by a mini gem: the borrower bought no levels, so the gem lends every public one (and the hidden ones if deep)
+        if (com.infinitystones.tensura.shard.ShardGrants.grants(p, Stone.POWER, "size_toggle")
+                && !com.infinitystones.tensura.shard.ShardGrants.without(() -> com.infinitystones.tensura.skill.StoneProgress.isUnlocked(p, Stone.POWER, "size_toggle")))
+            return com.infinitystones.tensura.shard.ShardGrants.lendsHidden(p, Stone.POWER, "size_toggle") || com.infinitystones.tensura.skill.StoneTier.has(p, Stone.POWER) ? PUNCH_INFINITE : 6;
         int max = 0; // 12 = infinite, available once 2048 (unlock11) is bought
         for (int i = 1; i <= 11; i++) {
             if (com.infinitystones.tensura.skill.StoneProgress.isUnlocked(p, Stone.POWER, "unlock" + i + "_dummy")) max = i; else break;

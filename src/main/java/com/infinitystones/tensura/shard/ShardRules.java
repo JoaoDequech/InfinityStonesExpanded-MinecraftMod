@@ -8,9 +8,17 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-/** Which powers a mini gem can carry, and what using one costs (cooldown and magicule). */
+/** Which powers a mini gem can carry, and what using one costs (cooldown). */
 public final class ShardRules {
     public static final int MAX_PER_CREATOR = 6;
+    /** "Stone" index of a Baby Gauntlet in the registry, packets and menus (one past the six stones). */
+    public static final int GAUNTLET = com.infinitystones.tensura.skill.Stone.values().length;
+    /** Holographic cyan of the Baby Gauntlet. */
+    public static final int HOLO_RGB = 0x7FE8FF;
+
+    public static int rgb(int stone) {
+        return stone >= 0 && stone < GAUNTLET ? com.infinitystones.tensura.skill.Stone.values()[stone].color() & 0xFFFFFF : HOLO_RGB;
+    }
     public static final int MIN_SECONDS = 60, MAX_SECONDS = 2 * 60 * 60;
 
     /**
@@ -27,7 +35,7 @@ public final class ShardRules {
 
     private static final int DEFAULT_COOLDOWN = 20;
     private static final Map<String, Integer> COOLDOWN = Map.ofEntries(
-            Map.entry("mind.aim", 8), Map.entry("mind.power_blast_head", 10), Map.entry("mind.psionic_overload_aim", 30),
+            Map.entry("soul.gauntlet_veil", 2), Map.entry("mind.aim", 8), Map.entry("mind.power_blast_head", 10), Map.entry("mind.psionic_overload_aim", 30),
             Map.entry("mind.synaptic_cascade", 25), Map.entry("mind.psychic_dominion", 60), Map.entry("mind.terror_projection", 40),
             Map.entry("mind.mental_bastion", 45), Map.entry("mind.phantasm", 30), Map.entry("mind.suggestion", 90),
             Map.entry("mind.puppet_strings", 90), Map.entry("mind.telepathic_link", 15), Map.entry("mind.borrowed_eyes", 30),
@@ -64,9 +72,12 @@ public final class ShardRules {
             Map.entry("time.time_race", 60), Map.entry("time.temporal_lag", 60));
 
     /** A power of the stone's own tree that a mini gem may hold (a press or channel power that needs no other stone). */
-    public static boolean shardable(StoneTree.Node n) {
+    public static boolean shardable(StoneTree.Node n) { return shardable(n, false); }
+
+    /** deep: a gem made with the creator's hidden tier may carry upper powers too. */
+    public static boolean shardable(StoneTree.Node n, boolean deep) {
         if (n == null || EXCLUDED.contains(n.modeId()) || !n.inBar()) return false;
-        if (n.upper()) return false;   // upper tier is earned per player, never lent
+        if (n.upper() && !deep) return false;   // upper tier is earned per player, lent only by a deep gem
         if (n.activation() != StoneTree.Activation.PRESS && n.activation() != StoneTree.Activation.HOLD) return false;
         if (com.infinitystones.tensura.skill.GauntletStones.isGauntletPower(n)) return false;
         for (String r : n.requiresPowers()) {
@@ -76,17 +87,73 @@ public final class ShardRules {
         return true;
     }
 
-    /** Shardable powers of one stone, in wheel order (the order the menu lists them). */
-    public static List<StoneTree.Node> shardableNodes(Stone stone) {
+    /**
+     * Baby Gauntlet (user 11/12): a power that needs two or more stones (pair powers, full-gauntlet powers) is lent by the
+     * gauntlet itself while the matching mini gems sit in it. Returns the stone mask it needs, or 0 if it is not such a power.
+     * deep: upper tier only when every gem it needs was made deep (same hidden rule as a single gem).
+     */
+    public static int comboMask(StoneTree.Node n) {
+        if (n == null || EXCLUDED.contains(n.modeId()) || !n.inBar()) return 0;
+        if (n.activation() != StoneTree.Activation.PRESS && n.activation() != StoneTree.Activation.HOLD) return 0;
+        int mask = 1 << n.stone().ordinal();
+        for (String r : n.requiresPowers()) {
+            Stone other = Stone.byOriginalPower(r);
+            if (other != null) mask |= 1 << other.ordinal();
+        }
+        return Integer.bitCount(mask) >= 2 ? mask : 0;
+    }
+
+    /** Combo powers a Baby Gauntlet holding these gems lends: gemMask = stones set, deepMask = those set by deep gems. */
+    public static List<StoneTree.Node> comboNodes(int gemMask, int deepMask) {
         List<StoneTree.Node> out = new ArrayList<>();
-        for (StoneTree.Node n : StoneTree.of(stone).wheelNodes) if (shardable(n)) out.add(n);
+        for (Stone s : Stone.values())
+            for (StoneTree.Node n : StoneTree.of(s).wheelNodes) {
+                int need = comboMask(n);
+                if (need == 0 || (need & gemMask) != need) continue;
+                if (n.upper() && (need & deepMask) != need) continue;
+                out.add(n);
+            }
         return out;
     }
 
-    public static int cooldownSeconds(String modeId) { return COOLDOWN.getOrDefault(modeId, DEFAULT_COOLDOWN); }
+    /** Shardable powers of one stone, in wheel order (the order the menu lists them). */
+    public static List<StoneTree.Node> shardableNodes(Stone stone) { return shardableNodes(stone, false); }
 
-    /** Magicule per use: a bit above the normal 1.0 and growing with the cooldown (2 to 6). */
-    public static double magiculeCost(String modeId) { return Math.min(6.0, 2.0 + cooldownSeconds(modeId) / 30.0); }
+    public static List<StoneTree.Node> shardableNodes(Stone stone, boolean deep) {
+        List<StoneTree.Node> out = new ArrayList<>();
+        for (StoneTree.Node n : StoneTree.of(stone).wheelNodes) if (shardable(n, deep)) out.add(n);
+        return out;
+    }
+
+    public static int cooldownSeconds(String modeId) {
+        Integer set = COOLDOWN.get(modeId);
+        if (set != null) return set;
+        StoneTree.Node n = nodeOf(modeId);
+        int need = n == null ? 0 : Integer.bitCount(comboMask(n));
+        return need >= 5 ? 180 : need >= 2 ? 60 : DEFAULT_COOLDOWN; // full-gauntlet powers 3 min, pair powers 1 min
+    }
+
+    static StoneTree.Node nodeOf(String modeId) {
+        int dot = modeId.indexOf('.');
+        if (dot <= 0) return null;
+        for (Stone s : Stone.values()) if (s.key.equals(modeId.substring(0, dot))) return StoneTree.of(s).nodes.get(modeId.substring(dot + 1));
+        return null;
+    }
+
+    /**
+     * Magicules a borrowed power costs when Tensura is installed (user 11/12), or 0 without it. Balanced on the user's
+     * own pool so it matters to a fresh human and to a demon lord alike: 2% of max magicule plus 0.1% per second of the
+     * power's gem cooldown (10 s = 3%, 60 s = 8%, 120 s = 14%), never below 25.
+     */
+    public static double magiculeCost(net.minecraft.server.level.ServerPlayer p, String modeId) {
+        if (!com.infinitystones.tensura.compat.TensuraCompat.isLoaded()) return 0;
+        if (ShardGrants.echoes(p, modeId)) return 0; // Baby Gauntlet echo: the follow-up from another gem is free
+        try {
+            double[] m = com.infinitystones.tensura.compat.tensura.TensuraBridge.magicule(p);
+            if (m == null) return 0;
+            return Math.max(25, m[1] * (0.02 + 0.001 * cooldownSeconds(modeId)));
+        } catch (LinkageError e) { return 0; }
+    }
 
     private ShardRules() {}
 }

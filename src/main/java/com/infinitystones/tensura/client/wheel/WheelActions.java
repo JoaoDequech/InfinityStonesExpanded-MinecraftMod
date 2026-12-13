@@ -38,6 +38,7 @@ public final class WheelActions {
     /** Result for the wheel screen. */
     public enum Outcome { STAY_OPEN, CLOSE, NOTHING }
 
+    private static final java.util.Set<String> QUIET = java.util.Set.of("mind.flight-dummy", "power.size_toggle");
     private static int lastStone = Integer.MIN_VALUE;
     private static String lastNode = "";
     private static boolean lastAlt;
@@ -52,7 +53,7 @@ public final class WheelActions {
             WheelPayloads.Entry cur = entry(stone, nodeId);
             boolean turningOn = cur == null || !cur.toggled();
             if (turningOn) com.infinitystones.tensura.client.render.GauntletFx.pulse(stone);
-            MagicCircle.flashAtFeet(stone, turningOn);
+            if (!QUIET.contains(n.modeId())) MagicCircle.flashAtFeet(stone, turningOn); // user 10/12: no rune circle for flight and punch
             return Outcome.STAY_OPEN;
         }
         lastStone = stone; lastNode = nodeId; lastAlt = alt;
@@ -198,7 +199,7 @@ public final class WheelActions {
         for (WheelPayloads.Entry e : WheelClientState.get().entries()) if (e.stone() == stone && e.node().equals(node) && e.unlocked()) return e;
         for (com.infinitystones.tensura.shard.ShardNet.Page pg : com.infinitystones.tensura.shard.ShardClientState.pages())
             if (pg.stone() == stone) for (com.infinitystones.tensura.shard.ShardNet.Power w : pg.powers())
-                if (w.node().equals(node)) return new WheelPayloads.Entry(stone, node, true, false, w.cdLeft(), Math.max(1, w.cdTotal()), 0);
+                if (w.node().equals(node)) return new WheelPayloads.Entry(stone, node, true, false, w.cdLeft(), Math.max(1, w.cdTotal()), w.setting());
         return null;
     }
 

@@ -1,0 +1,8 @@
+{
+  "variants": {
+    "facing=north": { "model": "infinity:block/fold_bulwark" },
+    "facing=south": { "model": "infinity:block/fold_bulwark", "y": 180 },
+    "facing=west": { "model": "infinity:block/fold_bulwark", "y": 270 },
+    "facing=east": { "model": "infinity:block/fold_bulwark", "y": 90 }
+  }
+}

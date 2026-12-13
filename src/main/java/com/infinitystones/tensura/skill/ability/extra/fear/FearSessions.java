@@ -170,6 +170,13 @@ public final class FearSessions {
 
     // ------------------------------------------------------------------ sending / scenes / returning
 
+    /** Nightmare cast with Shift at a player: straight into the realm from anywhere, the automatic director runs it. */
+    public static boolean sendAimed(ServerPlayer c, ServerPlayer v) {
+        boolean was = LIVE.containsKey(v.getUUID());
+        send(c, v, null);
+        return !was && LIVE.containsKey(v.getUUID());
+    }
+
     static void send(ServerPlayer c, ServerPlayer v, String scene) {
         MinecraftServer s = c.server;
         ServerLevel realm = FearRealm.level(s);
@@ -184,6 +191,10 @@ public final class FearSessions {
         FearLive live = new FearLive(v.getUUID(), c.getUUID(), slot);
         LIVE.put(v.getUUID(), live);
         FearNet.send(v, FearNet.ENTER, 0, 0);
+        // sinking into the shadow: held where they stand while the pool takes them (enter() moves them at 96 ticks)
+        com.infinitystones.tensura.skill.ability.extra.fx.FxNet.sink(v.serverLevel(), v, 96);
+        v.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 100, 9, true, false, false));
+        v.addEffect(new MobEffectInstance(MobEffects.JUMP, 100, 128, true, false, false));
         c.displayClientMessage(Component.translatable("infinity.fear.sent", v.getDisplayName()), true);
         FearApi.Scenes sc = FearApi.scenes();
         String id = scene;

@@ -1,0 +1,64 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "create"
+    },
+    {
+      "type": "infinity:reality_line"
+    }
+  ],
+  "type": "create:sequenced_assembly",
+  "ingredient": {
+    "item": "create:fluid_tank"
+  },
+  "transitional_item": {
+    "id": "infinity:aether_tank_unfinished"
+  },
+  "sequence": [
+    {
+      "type": "create:filling",
+      "ingredients": [
+        {
+          "item": "infinity:aether_tank_unfinished"
+        },
+        {
+          "type": "neoforge:single",
+          "amount": 500,
+          "fluid": "infinity:aether_dust"
+        }
+      ],
+      "results": [
+        {
+          "id": "infinity:aether_tank_unfinished"
+        }
+      ]
+    },
+    {
+      "type": "create:deploying",
+      "ingredients": [
+        {
+          "item": "infinity:aether_tank_unfinished"
+        },
+        {
+          "item": "infinity:crimson_sheet"
+        }
+      ],
+      "results": [
+        {
+          "id": "infinity:aether_tank_unfinished"
+        }
+      ]
+    }
+  ],
+  "results": [
+    {
+      "id": "infinity:aether_tank",
+      "count": 1
+    }
+  ],
+  "loops": 2,
+  "transitionalItem": {
+    "id": "infinity:aether_tank_unfinished"
+  }
+}

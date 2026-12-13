@@ -42,6 +42,18 @@ public final class ModSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> NUKE_IMPLODE = reg("fx.nuke_implode");
     public static final DeferredHolder<SoundEvent, SoundEvent> NUKE_BLAST = reg("fx.nuke_blast");
     public static final DeferredHolder<SoundEvent, SoundEvent> HELL_ROAR = reg("fx.hell_roar");
+    public static final DeferredHolder<SoundEvent, SoundEvent> WARP_CHARGE = reg("fx.warp_charge");
+    public static final DeferredHolder<SoundEvent, SoundEvent> WARP_COLLAPSE = reg("fx.warp_collapse");
+    public static final DeferredHolder<SoundEvent, SoundEvent> ECHO_RISE = reg("fx.echo_rise");
+    public static final DeferredHolder<SoundEvent, SoundEvent> ECHO_STRIKE = reg("fx.echo_strike");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SEAM_OPEN = reg("fx.seam_open");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SEAM_CLOSE = reg("fx.seam_close");
+    public static final DeferredHolder<SoundEvent, SoundEvent> TILT_LIFT = reg("fx.tilt_lift");
+    public static final DeferredHolder<SoundEvent, SoundEvent> TILT_SLAM = reg("fx.tilt_slam");
+    public static final DeferredHolder<SoundEvent, SoundEvent> FOLIO_FLIP = reg("fx.folio_flip");
+    public static final DeferredHolder<SoundEvent, SoundEvent> THREAD_PULL = reg("fx.thread_pull");
+    public static final DeferredHolder<SoundEvent, SoundEvent> GLOBE_GRAB = reg("fx.globe_grab");
+    public static final DeferredHolder<SoundEvent, SoundEvent> GLOBE_SHAKE = reg("fx.globe_shake");
 
     private static DeferredHolder<SoundEvent, SoundEvent> reg(String name) {
         return SOUNDS.register(name, () -> SoundEvent.createVariableRangeEvent(InfinityStones.id(name)));

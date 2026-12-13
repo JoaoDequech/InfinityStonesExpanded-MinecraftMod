@@ -5,25 +5,68 @@
       "modid": "create"
     }
   ],
-  "type": "minecraft:crafting_shaped",
-  "pattern": [
-    "BRB",
-    "RTR",
-    "BRB"
-  ],
-  "key": {
-    "B": {
-      "item": "create:brass_sheet"
-    },
-    "R": {
-      "item": "infinity:space_residue"
-    },
-    "T": {
-      "item": "create:fluid_tank"
-    }
+  "type": "create:sequenced_assembly",
+  "ingredient": {
+    "item": "create:fluid_tank"
   },
-  "result": {
-    "id": "infinity:space_tank",
-    "count": 1
+  "transitionalItem": {
+    "id": "infinity:space_tank_unfinished"
+  },
+  "loops": 1,
+  "sequence": [
+    {
+      "type": "create:deploying",
+      "ingredients": [
+        {
+          "item": "infinity:space_tank_unfinished"
+        },
+        {
+          "item": "infinity:space_residue"
+        }
+      ],
+      "results": [
+        {
+          "id": "infinity:space_tank_unfinished"
+        }
+      ]
+    },
+    {
+      "type": "create:deploying",
+      "ingredients": [
+        {
+          "item": "infinity:space_tank_unfinished"
+        },
+        {
+          "item": "create:brass_sheet"
+        }
+      ],
+      "results": [
+        {
+          "id": "infinity:space_tank_unfinished"
+        }
+      ]
+    },
+    {
+      "type": "create:pressing",
+      "ingredients": [
+        {
+          "item": "infinity:space_tank_unfinished"
+        }
+      ],
+      "results": [
+        {
+          "id": "infinity:space_tank_unfinished"
+        }
+      ]
+    }
+  ],
+  "results": [
+    {
+      "count": 1,
+      "id": "infinity:space_tank"
+    }
+  ],
+  "transitional_item": {
+    "id": "infinity:space_tank_unfinished"
   }
 }

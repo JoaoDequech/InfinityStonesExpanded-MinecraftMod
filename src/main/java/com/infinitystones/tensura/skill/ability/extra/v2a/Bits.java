@@ -102,7 +102,9 @@ final class Bits {
 
     /** Puts any entity (players included) at a position without leaving it moving. */
     static void place(Entity e, Vec3 to) {
-        if (e instanceof ServerPlayer sp) sp.connection.teleport(to.x, to.y, to.z, sp.getYRot(), sp.getXRot());
+        // position only: a held player keeps turning the camera freely (user 11/12)
+        if (e instanceof ServerPlayer sp) sp.connection.teleport(to.x, to.y, to.z, 0F, 0F,
+                java.util.EnumSet.of(net.minecraft.world.entity.RelativeMovement.X_ROT, net.minecraft.world.entity.RelativeMovement.Y_ROT));
         else {
             e.moveTo(to.x, to.y, to.z, e.getYRot(), e.getXRot());
             if (e instanceof Mob m) m.getNavigation().stop();

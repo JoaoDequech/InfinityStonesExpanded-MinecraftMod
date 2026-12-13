@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "alt=false,axis=x": { "model": "infinity:block/reality/aether_pipe_window", "x": 90, "y": 90 },
+    "alt=false,axis=y": { "model": "infinity:block/reality/aether_pipe_window" },
+    "alt=false,axis=z": { "model": "infinity:block/reality/aether_pipe_window", "x": 90 },
+    "alt=true,axis=x": { "model": "infinity:block/reality/aether_pipe_window", "x": 90, "y": 90 },
+    "alt=true,axis=y": { "model": "infinity:block/reality/aether_pipe_window" },
+    "alt=true,axis=z": { "model": "infinity:block/reality/aether_pipe_window", "x": 90 }
+  }
+}

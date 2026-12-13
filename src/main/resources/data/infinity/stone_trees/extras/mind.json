@@ -344,6 +344,40 @@
       "last_tick_commands": [],
       "pose": "aim",
       "pose_ticks": 18
+    },
+    {
+      "id": "gauntlet_act_thread",
+      "tier": 2,
+      "original_type": "infinity:gauntlet_act_thread",
+      "title": "@ability.infinity.gauntlet.act_thread.title",
+      "description": "@ability.infinity.gauntlet.act_thread.description",
+      "icon": "minecraft:string",
+      "cost": {
+        "type": "item",
+        "item": "infinity:aspects_of_existance",
+        "amount": 40
+      },
+      "parents": [],
+      "requires_stones": [
+        "infinity:power_stone_passive",
+        "infinity:space_stone",
+        "infinity:reality_stone",
+        "infinity:soul_stone",
+        "infinity:time_stone"
+      ],
+      "activation": "press",
+      "cooldown_ticks": 1200,
+      "in_tree": true,
+      "in_bar": true,
+      "gui_position": [
+        -2,
+        0
+      ],
+      "commands": [],
+      "first_tick_commands": [],
+      "last_tick_commands": [],
+      "pose": "raise",
+      "pose_ticks": 20
     }
   ]
 }

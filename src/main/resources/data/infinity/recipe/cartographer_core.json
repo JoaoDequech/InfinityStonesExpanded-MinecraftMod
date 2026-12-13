@@ -1,0 +1,59 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "create"
+    }
+  ],
+  "type": "create:sequenced_assembly",
+  "ingredient": {
+    "item": "infinity:cartographer_lens_assembly"
+  },
+  "loops": 3,
+  "results": [
+    {
+      "id": "infinity:cartographer_core",
+      "count": 1
+    }
+  ],
+  "sequence": [
+    {
+      "type": "create:deploying",
+      "ingredients": [
+        {
+          "item": "infinity:stellar_cartographer_unfinished"
+        },
+        {
+          "item": "infinity:fold_casing"
+        }
+      ],
+      "results": [
+        {
+          "id": "infinity:stellar_cartographer_unfinished"
+        }
+      ]
+    },
+    {
+      "type": "create:deploying",
+      "ingredients": [
+        {
+          "item": "infinity:stellar_cartographer_unfinished"
+        },
+        {
+          "item": "create:cogwheel"
+        }
+      ],
+      "results": [
+        {
+          "id": "infinity:stellar_cartographer_unfinished"
+        }
+      ]
+    }
+  ],
+  "transitionalItem": {
+    "id": "infinity:stellar_cartographer_unfinished"
+  },
+  "transitional_item": {
+    "id": "infinity:stellar_cartographer_unfinished"
+  }
+}

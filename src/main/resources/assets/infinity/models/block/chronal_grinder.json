@@ -1,0 +1,122 @@
+{
+  "parent": "block/block",
+  "textures": {
+    "bb": "create:block/brass_block",
+    "ss": "create:block/shadow_steel_casing",
+    "cg": "infinity:block/time/chronal_gear",
+    "gl": "infinity:block/time/chronal_glass",
+    "particle": "create:block/brass_block"
+  },
+  "elements": [
+    {
+      "name": "base_plate",
+      "from": [0, 0, 0],
+      "to": [16, 4, 16],
+      "faces": {
+        "north": { "texture": "#bb", "uv": [0, 12, 16, 16] },
+        "south": { "texture": "#bb", "uv": [0, 12, 16, 16] },
+        "east": { "texture": "#bb", "uv": [0, 12, 16, 16] },
+        "west": { "texture": "#bb", "uv": [0, 12, 16, 16] },
+        "up": { "texture": "#bb", "uv": [0, 0, 16, 16] },
+        "down": { "texture": "#bb", "uv": [0, 0, 16, 16] }
+      }
+    },
+    {
+      "name": "glass_chamber",
+      "from": [2, 4, 2],
+      "to": [14, 12, 14],
+      "faces": {
+        "north": { "texture": "#gl", "uv": [2, 4, 14, 12] },
+        "south": { "texture": "#gl", "uv": [2, 4, 14, 12] },
+        "east": { "texture": "#gl", "uv": [2, 4, 14, 12] },
+        "west": { "texture": "#gl", "uv": [2, 4, 14, 12] }
+      }
+    },
+    {
+      "name": "gear_core",
+      "from": [3, 5, 3],
+      "to": [13, 11, 13],
+      "faces": {
+        "north": { "texture": "#cg", "uv": [3, 5, 13, 11], "neoforge_data": { "block_light": 8, "sky_light": 0 } },
+        "south": { "texture": "#cg", "uv": [3, 5, 13, 11], "neoforge_data": { "block_light": 8, "sky_light": 0 } },
+        "east": { "texture": "#cg", "uv": [3, 5, 13, 11], "neoforge_data": { "block_light": 8, "sky_light": 0 } },
+        "west": { "texture": "#cg", "uv": [3, 5, 13, 11], "neoforge_data": { "block_light": 8, "sky_light": 0 } }
+      }
+    },
+    {
+      "name": "top_plate",
+      "from": [0, 12, 0],
+      "to": [16, 16, 16],
+      "faces": {
+        "north": { "texture": "#ss", "uv": [0, 0, 16, 4] },
+        "south": { "texture": "#ss", "uv": [0, 0, 16, 4] },
+        "east": { "texture": "#ss", "uv": [0, 0, 16, 4] },
+        "west": { "texture": "#ss", "uv": [0, 0, 16, 4] },
+        "up": { "texture": "#ss", "uv": [0, 0, 16, 16] },
+        "down": { "texture": "#ss", "uv": [0, 0, 16, 16] }
+      }
+    },
+    {
+      "name": "brass_rim_bottom",
+      "from": [-0.01, 3.5, -0.01],
+      "to": [16.01, 4.5, 16.01],
+      "faces": {
+        "north": { "texture": "#bb", "uv": [0, 0, 16, 1] },
+        "south": { "texture": "#bb", "uv": [0, 0, 16, 1] },
+        "east": { "texture": "#bb", "uv": [0, 0, 16, 1] },
+        "west": { "texture": "#bb", "uv": [0, 0, 16, 1] },
+        "up": { "texture": "#bb", "uv": [0, 0, 16, 1] }
+      }
+    },
+    {
+      "name": "brass_rim_top",
+      "from": [-0.01, 11.5, -0.01],
+      "to": [16.01, 12.5, 16.01],
+      "faces": {
+        "north": { "texture": "#bb", "uv": [0, 0, 16, 1] },
+        "south": { "texture": "#bb", "uv": [0, 0, 16, 1] },
+        "east": { "texture": "#bb", "uv": [0, 0, 16, 1] },
+        "west": { "texture": "#bb", "uv": [0, 0, 16, 1] },
+        "down": { "texture": "#bb", "uv": [0, 0, 16, 1] }
+      }
+    },
+    {
+      "name": "hourglass_top",
+      "from": [5, 16, 5],
+      "to": [11, 18, 11],
+      "faces": {
+        "north": { "texture": "#cg", "uv": [5, 0, 11, 2] },
+        "south": { "texture": "#cg", "uv": [5, 0, 11, 2] },
+        "east": { "texture": "#cg", "uv": [5, 0, 11, 2] },
+        "west": { "texture": "#cg", "uv": [5, 0, 11, 2] },
+        "up": { "texture": "#cg", "uv": [5, 5, 11, 11] },
+        "down": { "texture": "#cg", "uv": [5, 5, 11, 11] }
+      }
+    },
+    {
+      "name": "hourglass_neck",
+      "from": [6.5, 18, 6.5],
+      "to": [9.5, 20, 9.5],
+      "faces": {
+        "north": { "texture": "#gl", "uv": [6, 2, 10, 4] },
+        "south": { "texture": "#gl", "uv": [6, 2, 10, 4] },
+        "east": { "texture": "#gl", "uv": [6, 2, 10, 4] },
+        "west": { "texture": "#gl", "uv": [6, 2, 10, 4] }
+      }
+    },
+    {
+      "name": "hourglass_bulb",
+      "from": [5.5, 20, 5.5],
+      "to": [10.5, 23, 10.5],
+      "faces": {
+        "north": { "texture": "#gl", "uv": [5, 0, 11, 3] },
+        "south": { "texture": "#gl", "uv": [5, 0, 11, 3] },
+        "east": { "texture": "#gl", "uv": [5, 0, 11, 3] },
+        "west": { "texture": "#gl", "uv": [5, 0, 11, 3] },
+        "up": { "texture": "#gl", "uv": [5, 5, 11, 11] },
+        "down": { "texture": "#gl", "uv": [5, 5, 11, 11] }
+      }
+    }
+  ],
+  "render_type": "minecraft:translucent"
+}

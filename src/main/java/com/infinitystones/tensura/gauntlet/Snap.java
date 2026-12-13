@@ -73,7 +73,7 @@ public final class Snap {
 
     static boolean snappable(ServerPlayer caster, Entity e) {
         if (e == caster || !e.isAlive() || e.isSpectator() || e instanceof ArmorStand || Rules.isBoss(e)) return false;
-        if (e instanceof Player pl) return !pl.isCreative() && Rules.canHarm(caster, pl);
+        if (e instanceof Player pl) return !pl.isCreative(); // every player, allies too: the trip is 1 min, not damage (user 13/12)
         if (Rules.isAlly(caster, e) || e.hasCustomName()) return false;
         if (e instanceof OwnableEntity o && o.getOwnerUUID() != null) return false;
         if (RealityPets.ownerOf(e) != null || e.getPersistentData().hasUUID("infinity_pact_owner")) return false;
@@ -203,6 +203,8 @@ public final class Snap {
         mark.putUUID("by", by);
         mark.putString("dim", victim.level().dimension().location().toString());
         mark.putDouble("x", victim.getX()); mark.putDouble("y", victim.getY()); mark.putDouble("z", victim.getZ());
+        // a punishment, not an exile: back to the same spot after a minute (user 13/12); Bring Back still works sooner
+        mark.putLong("until", victim.server.overworld().getGameTime() + SnapReturn.TICKS);
         Rules.data(victim).put(SNAPPED, mark);
         victim.addEffect(new MobEffectInstance(MobEffects.INVISIBILITY, 200, 0, false, false));
         victim.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 2400, 1, false, false));

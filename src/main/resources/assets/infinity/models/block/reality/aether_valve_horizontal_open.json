@@ -1,0 +1,8 @@
+{
+  "parent": "create:block/fluid_valve/block_horizontal_open",
+  "textures": {
+    "2": "infinity:block/reality/aether_valve_body",
+    "3": "infinity:block/reality/aether_valve_open",
+    "particle": "infinity:block/reality/aether_valve_body"
+  }
+}

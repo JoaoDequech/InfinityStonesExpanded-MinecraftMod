@@ -5,31 +5,73 @@
       "modid": "create"
     }
   ],
-  "type": "minecraft:crafting_shaped",
-  "pattern": [
-    "DED",
-    "FCF",
-    "DSD"
-  ],
-  "key": {
-    "D": {
-      "item": "infinity:void_dust"
-    },
-    "E": {
-      "item": "minecraft:ender_eye"
-    },
-    "F": {
-      "item": "infinity:fold_casing"
-    },
-    "C": {
-      "item": "create:precision_mechanism"
-    },
-    "S": {
-      "item": "create:shaft"
-    }
+  "type": "create:sequenced_assembly",
+  "ingredient": {
+    "item": "infinity:fold_casing"
   },
-  "result": {
-    "id": "infinity:fold_controller",
-    "count": 1
+  "transitionalItem": {
+    "id": "infinity:fold_controller_unfinished"
+  },
+  "loops": 1,
+  "sequence": [
+    {
+      "type": "create:deploying",
+      "ingredients": [
+        {
+          "item": "infinity:fold_controller_unfinished"
+        },
+        {
+          "item": "minecraft:ender_eye"
+        }
+      ],
+      "results": [
+        {
+          "id": "infinity:fold_controller_unfinished"
+        }
+      ]
+    },
+    {
+      "type": "create:filling",
+      "ingredients": [
+        {
+          "item": "infinity:fold_controller_unfinished"
+        },
+        {
+          "fluid": "infinity:void_dust",
+          "amount": 250,
+          "type": "neoforge:single"
+        }
+      ],
+      "results": [
+        {
+          "id": "infinity:fold_controller_unfinished"
+        }
+      ]
+    },
+    {
+      "type": "create:deploying",
+      "ingredients": [
+        {
+          "item": "infinity:fold_controller_unfinished"
+        },
+        {
+          "item": "create:precision_mechanism"
+        }
+      ],
+      "results": [
+        {
+          "id": "infinity:fold_controller_unfinished"
+        }
+      ]
+    }
+  ],
+  "results": [
+    {
+      "count": 1,
+      "id": "infinity:fold_controller"
+    }
+  ],
+  "transitional_item": {
+    "id": "infinity:fold_controller_unfinished"
   }
 }

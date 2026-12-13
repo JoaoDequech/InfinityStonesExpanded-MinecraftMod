@@ -32,10 +32,21 @@ public final class ShardRegistry extends SavedData {
         public final UUID id, creator;
         public final String creatorName;
         public final int stone;
-        public final List<String> powers;
-        public final long expiry, total;
+        public List<String> powers; // the creator can change them later (same rules as creating)
+        public long expiry, total; // the creator can stretch or shorten the time from the gem menu
+        // ---- tracking for the creator's panel: who carries it, where, when last seen, and what happened to it
+        public UUID lastHolder;
+        public String lastHolderName = "", lastDim = "";
+        public double lastX, lastY, lastZ;
+        public long lastSeen = -1;
+        /** The creator silenced the chat alerts of this gem. */
+        public boolean muted;
+        /** Newest last: "gameTime|event|argument", at most {@link #LOG_MAX}. */
+        public final java.util.ArrayDeque<String> log = new java.util.ArrayDeque<>();
         public final boolean infinite;
         public UUID boundTo;
+        /** Made with the creator's hidden powers and levels (only by someone who earned them, user 11/12). */
+        public boolean deep;
         public String boundName = "";
 
         Shard(UUID id, UUID creator, String creatorName, int stone, List<String> powers, long expiry, long total, boolean infinite) {
@@ -107,7 +118,29 @@ public final class ShardRegistry extends SavedData {
         return s;
     }
 
+    public static final int LOG_MAX = 20;
+
+    /** Adds a line to the gem's history (shown to its creator). */
+    public void log(Shard s, String event, String arg) {
+        s.log.addLast(now() + "|" + event + "|" + arg);
+        while (s.log.size() > LOG_MAX) s.log.removeFirst();
+        setDirty();
+    }
+
+    /** A player carries this gem right now (called from the inventory upkeep). */
+    public void seen(Shard s, net.minecraft.server.level.ServerPlayer p) {
+        boolean changed = !p.getUUID().equals(s.lastHolder);
+        if (changed && !p.getUUID().equals(s.creator)) log(s, "held", p.getGameProfile().getName());
+        s.lastHolder = p.getUUID();
+        s.lastHolderName = p.getGameProfile().getName();
+        s.lastDim = p.level().dimension().location().toString();
+        s.lastX = p.getX(); s.lastY = p.getY(); s.lastZ = p.getZ();
+        s.lastSeen = now();
+        if (changed || now() % 600 < 10) setDirty();
+    }
+
     public void bind(Shard s, UUID player, String name) {
+        log(s, "bound", name);
         s.boundTo = player;
         s.boundName = name;
         setDirty();
@@ -134,7 +167,15 @@ public final class ShardRegistry extends SavedData {
             for (Tag p : c.getList("powers", Tag.TAG_STRING)) powers.add(p.getAsString());
             Shard s = new Shard(NbtUtils.loadUUID(c.get("id")), NbtUtils.loadUUID(c.get("creator")), c.getString("creator_name"),
                     c.getInt("stone"), powers, c.getLong("expiry"), c.getLong("total"), c.getBoolean("infinite"));
+            s.deep = c.getBoolean("deep");
             if (c.contains("bound")) { s.boundTo = NbtUtils.loadUUID(c.get("bound")); s.boundName = c.getString("bound_name"); }
+            if (c.contains("holder")) {
+                s.lastHolder = NbtUtils.loadUUID(c.get("holder"));
+                s.lastHolderName = c.getString("holder_name"); s.lastDim = c.getString("holder_dim");
+                s.lastX = c.getDouble("hx"); s.lastY = c.getDouble("hy"); s.lastZ = c.getDouble("hz"); s.lastSeen = c.getLong("seen");
+            }
+            s.muted = c.getBoolean("muted");
+            for (Tag l : c.getList("log", Tag.TAG_STRING)) s.log.addLast(l.getAsString());
             r.shards.put(s.id, s);
         }
         return r;
@@ -156,7 +197,17 @@ public final class ShardRegistry extends SavedData {
             c.putLong("expiry", s.expiry);
             c.putLong("total", s.total);
             c.putBoolean("infinite", s.infinite);
+            if (s.deep) c.putBoolean("deep", true);
             if (s.boundTo != null) { c.put("bound", NbtUtils.createUUID(s.boundTo)); c.putString("bound_name", s.boundName); }
+            if (s.lastHolder != null) {
+                c.put("holder", NbtUtils.createUUID(s.lastHolder));
+                c.putString("holder_name", s.lastHolderName); c.putString("holder_dim", s.lastDim);
+                c.putDouble("hx", s.lastX); c.putDouble("hy", s.lastY); c.putDouble("hz", s.lastZ); c.putLong("seen", s.lastSeen);
+            }
+            if (s.muted) c.putBoolean("muted", true);
+            ListTag lg = new ListTag();
+            for (String l : s.log) lg.add(StringTag.valueOf(l));
+            if (!lg.isEmpty()) c.put("log", lg);
             list.add(c);
         }
         tag.put("shards", list);
@@ -187,6 +238,7 @@ public final class ShardRegistry extends SavedData {
         if (s != server || !everCreated || activeCount == 0) return;
         ShardRegistry r = get();
         if (r == null || r.shards.isEmpty()) return;
+        ShardNet.tickBeams(s);
         long now = now();
         List<UUID> dead = new ArrayList<>();
         for (Shard sh : r.shards.values()) if (!sh.infinite && now >= sh.expiry) dead.add(sh.id);

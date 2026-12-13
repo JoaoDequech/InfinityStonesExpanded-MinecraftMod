@@ -5,25 +5,68 @@
       "modid": "create"
     }
   ],
-  "type": "minecraft:crafting_shaped",
-  "pattern": [
-    "BRB",
-    "RTR",
-    "BRB"
-  ],
-  "key": {
-    "B": {
-      "item": "create:brass_sheet"
-    },
-    "R": {
-      "item": "infinity:space_residue"
-    },
-    "T": {
-      "item": "create:item_vault"
-    }
+  "type": "create:sequenced_assembly",
+  "ingredient": {
+    "item": "create:item_vault"
   },
-  "result": {
-    "id": "infinity:space_vault",
-    "count": 1
+  "transitionalItem": {
+    "id": "infinity:space_vault_unfinished"
+  },
+  "loops": 1,
+  "sequence": [
+    {
+      "type": "create:deploying",
+      "ingredients": [
+        {
+          "item": "infinity:space_vault_unfinished"
+        },
+        {
+          "item": "infinity:space_residue"
+        }
+      ],
+      "results": [
+        {
+          "id": "infinity:space_vault_unfinished"
+        }
+      ]
+    },
+    {
+      "type": "create:deploying",
+      "ingredients": [
+        {
+          "item": "infinity:space_vault_unfinished"
+        },
+        {
+          "item": "create:brass_sheet"
+        }
+      ],
+      "results": [
+        {
+          "id": "infinity:space_vault_unfinished"
+        }
+      ]
+    },
+    {
+      "type": "create:pressing",
+      "ingredients": [
+        {
+          "item": "infinity:space_vault_unfinished"
+        }
+      ],
+      "results": [
+        {
+          "id": "infinity:space_vault_unfinished"
+        }
+      ]
+    }
+  ],
+  "results": [
+    {
+      "count": 1,
+      "id": "infinity:space_vault"
+    }
+  ],
+  "transitional_item": {
+    "id": "infinity:space_vault_unfinished"
   }
 }

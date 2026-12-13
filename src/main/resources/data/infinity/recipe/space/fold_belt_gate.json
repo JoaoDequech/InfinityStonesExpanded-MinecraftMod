@@ -1,0 +1,77 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "create"
+    }
+  ],
+  "type": "create:sequenced_assembly",
+  "ingredient": {
+    "item": "create:belt_connector"
+  },
+  "transitional_item": {
+    "id": "infinity:fold_belt_gate_unfinished"
+  },
+  "sequence": [
+    {
+      "type": "create:deploying",
+      "ingredients": [
+        {
+          "item": "infinity:fold_belt_gate_unfinished"
+        },
+        {
+          "item": "infinity:void_dust"
+        }
+      ],
+      "results": [
+        {
+          "id": "infinity:fold_belt_gate_unfinished"
+        }
+      ]
+    },
+    {
+      "type": "create:filling",
+      "ingredients": [
+        {
+          "item": "infinity:fold_belt_gate_unfinished"
+        },
+        {
+          "type": "neoforge:single",
+          "amount": 100,
+          "fluid": "infinity:void_dust"
+        }
+      ],
+      "results": [
+        {
+          "id": "infinity:fold_belt_gate_unfinished"
+        }
+      ]
+    },
+    {
+      "type": "create:deploying",
+      "ingredients": [
+        {
+          "item": "infinity:fold_belt_gate_unfinished"
+        },
+        {
+          "item": "create:brass_casing"
+        }
+      ],
+      "results": [
+        {
+          "id": "infinity:fold_belt_gate_unfinished"
+        }
+      ]
+    }
+  ],
+  "results": [
+    {
+      "id": "infinity:fold_belt_gate",
+      "count": 1
+    }
+  ],
+  "loops": 2,
+  "transitionalItem": {
+    "id": "infinity:fold_belt_gate_unfinished"
+  }
+}

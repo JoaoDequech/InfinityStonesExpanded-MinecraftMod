@@ -29,7 +29,14 @@ import java.util.function.Supplier;
  */
 @EventBusSubscriber(modid = InfinityStones.MOD_ID)
 public final class ShardGrants {
-    public record Held(ShardRegistry.Shard shard, Stone stone, Set<String> powers) {}
+    /** via = the Baby Gauntlet it sits in, or null for a loose gem. */
+    /** combo: lent by the Baby Gauntlet itself (pair / full-gauntlet powers), not by one gem; deep: lends hidden levels. */
+    public record Held(ShardRegistry.Shard shard, Stone stone, Set<String> powers, @org.jetbrains.annotations.Nullable ShardRegistry.Shard via,
+                       boolean combo, boolean deep) {
+        Held(ShardRegistry.Shard shard, Stone stone, Set<String> powers, ShardRegistry.Shard via) { this(shard, stone, powers, via, false, shard.deep); }
+        /** Stable wheel page id (combo pages have no gem of their own). */
+        public UUID pageId() { return combo ? UUID.nameUUIDFromBytes((shard.id + "/" + stone.key + "/" + deep).getBytes()) : shard.id; }
+    }
 
     private record Cache(long tick, List<Held> held) {}
 
@@ -70,15 +77,45 @@ public final class ShardGrants {
         return res;
     }
 
-    private static void add(List<Held> out, ServerPlayer p, ItemStack s) {
+    private static void add(List<Held> out, ServerPlayer p, ItemStack s) { add(out, p, s, null); }
+
+    private static void add(List<Held> out, ServerPlayer p, ItemStack s, ShardRegistry.Shard via) {
         if (!ShardSweep.isShard(s)) return;
+        if (via == null && s.is(ShardRegistries.MINI_GAUNTLET.get())) {
+            ShardData gd = s.get(ShardRegistries.SHARD.get());
+            ShardRegistry.Shard g = gd == null ? null : ShardRegistry.live(gd.id());
+            if (g == null || !usable(g, p.getUUID())) return;
+            int first = out.size();
+            for (ItemStack gem : MiniGauntletItem.gems(s)) add(out, p, gem, g);
+            addCombos(out, out.subList(first, out.size()), g);
+            return;
+        }
         ShardData d = s.get(ShardRegistries.SHARD.get());
         if (d == null) return;
         ShardRegistry.Shard sh = ShardRegistry.live(d.id());
         if (sh == null || !usable(sh, p.getUUID())) return;
         for (Held h : out) if (h.shard == sh) return;
         if (sh.stone < 0 || sh.stone >= Stone.values().length) return;
-        out.add(new Held(sh, Stone.values()[sh.stone], Set.copyOf(sh.powers)));
+        out.add(new Held(sh, Stone.values()[sh.stone], Set.copyOf(sh.powers), via));
+    }
+
+    /** Pair and full-gauntlet powers the gauntlet lends from the gems just added from it, grouped per stone and depth. */
+    private static void addCombos(List<Held> out, List<Held> gems, ShardRegistry.Shard g) {
+        int mask = 0, deep = 0;
+        for (Held h : gems) { mask |= 1 << h.stone.ordinal(); if (h.shard.deep) deep |= 1 << h.stone.ordinal(); }
+        Map<String, Set<String>> groups = new java.util.LinkedHashMap<>();
+        // the Veil (show / hide the worn gauntlet) comes with every Baby Gauntlet, gems or not, like on the real one
+        groups.computeIfAbsent(String.valueOf(Stone.SOUL.ordinal()), k -> new java.util.LinkedHashSet<>()).add("gauntlet_veil");
+        if (Integer.bitCount(mask) >= 2) for (StoneTree.Node n : ShardRules.comboNodes(mask, deep)) {
+            boolean d = (ShardRules.comboMask(n) & deep) == ShardRules.comboMask(n);
+            groups.computeIfAbsent(n.stone().ordinal() + (d ? "d" : ""), k -> new java.util.LinkedHashSet<>()).add(n.id());
+        }
+        for (var e : groups.entrySet()) {
+            String k = e.getKey();
+            boolean d = k.endsWith("d");
+            Stone st = Stone.values()[Integer.parseInt(d ? k.substring(0, k.length() - 1) : k)];
+            out.add(new Held(g, st, Set.copyOf(e.getValue()), g, true, d));
+        }
     }
 
     /** Bound to this player, or unbound and his own (the creator may carry it unbound). */
@@ -91,8 +128,23 @@ public final class ShardGrants {
         return false;
     }
 
+    /**
+     * A gem made with its creator's hidden tier lends this power whole: its hidden version and its hidden levels.
+     * Both sides (the client reads its gem pages, so the wheel shows the same bar the server allows).
+     */
+    public static boolean lendsHidden(Player p, Stone stone, String nodeId) {
+        if (p.level().isClientSide()) {
+            if (!p.isLocalPlayer()) return false; // no client class in common code
+            for (ShardNet.Page pg : ShardClientState.pages())
+                if (pg.deep() && pg.stone() == stone.ordinal()) for (ShardNet.Power w : pg.powers()) if (w.node().equals(nodeId)) return true;
+            return false;
+        }
+        for (Held h : carried(p)) if (h.deep && h.stone == stone && h.powers.contains(nodeId)) return true;
+        return false;
+    }
+
     public static boolean holdsStone(Player p, Stone stone) {
-        for (Held h : carried(p)) if (h.stone == stone) return true;
+        for (Held h : carried(p)) if (h.stone == stone && !h.combo) return true;
         return false;
     }
 
@@ -118,8 +170,76 @@ public final class ShardGrants {
     }
 
     public static void startCooldown(ServerPlayer p, String modeId) {
-        COOLDOWNS.computeIfAbsent(p.getUUID(), k -> new HashMap<>())
-                .put(modeId, p.serverLevel().getGameTime() + ShardRules.cooldownSeconds(modeId) * 20L);
+        long ticks = ShardRules.cooldownSeconds(modeId) * 20L;
+        int linked = linked(p, modeId);
+        if (linked > 1) ticks = ticks * Math.max(5, 11 - linked) / 10; // internal resonance: -10% per other gem in the same Baby Gauntlet
+        if (resonates(p, modeId)) {
+            ticks = ticks * 3 / 4; // resonance (user 11/12): another gem of the same stone nearby
+            p.serverLevel().sendParticles(net.minecraft.core.particles.ParticleTypes.END_ROD, p.getX(), p.getY() + 1.2, p.getZ(), 8, 0.4, 0.5, 0.4, 0.02);
+        }
+        COOLDOWNS.computeIfAbsent(p.getUUID(), k -> new HashMap<>()).put(modeId, p.serverLevel().getGameTime() + ticks);
+        used(p, modeId);
+    }
+
+    /** History line + (unless muted) a chat alert to the gem's creator when someone else uses one of its powers. */
+    private static void used(ServerPlayer p, String modeId) {
+        Held from = lender(p, modeId);
+        ShardRegistry reg = ShardRegistry.get();
+        if (from == null || reg == null || p.getUUID().equals(from.shard.creator)) return;
+        StoneTree.Node n = ShardRules.nodeOf(modeId);
+        String power = n == null ? modeId : n.displayName().getString();
+        reg.log(from.shard, "used", p.getGameProfile().getName() + " \u00b7 " + power);
+        if (from.shard.muted) return;
+        ServerPlayer owner = p.server.getPlayerList().getPlayer(from.shard.creator);
+        if (owner != null) owner.sendSystemMessage(net.minecraft.network.chat.Component.translatable("infinity.shard.alert.used",
+                "#" + ShardData.codeOf(from.shard.id), p.getGameProfile().getName(), power).withStyle(net.minecraft.ChatFormatting.DARK_AQUA));
+    }
+
+    /** How many gems share the Baby Gauntlet holding the gem that lends this power (0 when it is loose). */
+    static int linked(ServerPlayer p, String modeId) {
+        Held from = lender(p, modeId);
+        if (from == null || from.via == null) return 0;
+        int n = 0;
+        for (Held h : carried(p)) if (h.via == from.via && !h.combo) n++;
+        return n;
+    }
+
+    static Held lender(ServerPlayer p, String modeId) {
+        int dot = modeId.indexOf('.');
+        if (dot <= 0) return null;
+        String key = modeId.substring(0, dot), node = modeId.substring(dot + 1); // modeId = stone key + "." + node id
+        for (Held h : carried(p)) if (h.stone.key.equals(key) && h.powers.contains(node)) return h;
+        return null;
+    }
+
+    // ---------------------------------------------------------------- echo (Baby Gauntlet)
+
+    private static final Map<UUID, long[]> LAST_USE = new HashMap<>(); // {game time, stone ordinal, gauntlet id hash}
+
+    /** Echo: right after a power from one gem of a Baby Gauntlet, a power from a different gem of it costs no magicules. */
+    public static boolean echoes(ServerPlayer p, String modeId) {
+        Held h = lender(p, modeId);
+        long[] last = LAST_USE.get(p.getUUID());
+        return h != null && h.via != null && last != null && p.serverLevel().getGameTime() - last[0] <= 80
+                && last[1] != h.stone.ordinal() && last[2] == h.via.id.hashCode();
+    }
+
+    public static void noteUse(ServerPlayer p, String modeId) {
+        Held h = lender(p, modeId);
+        if (h == null || h.via == null) { LAST_USE.remove(p.getUUID()); return; }
+        LAST_USE.put(p.getUUID(), new long[]{p.serverLevel().getGameTime(), h.stone.ordinal(), h.via.id.hashCode()});
+    }
+
+    /** Another player within 16 blocks carries a usable gem of the same stone as this power. */
+    static boolean resonates(ServerPlayer p, String modeId) {
+        int dot = modeId.indexOf('.');
+        if (dot <= 0) return false;
+        String key = modeId.substring(0, dot);
+        for (ServerPlayer o : p.serverLevel().players()) {
+            if (o == p || o.isSpectator() || o.distanceToSqr(p) > 16 * 16) continue;
+            for (Held h : carried(o)) if (h.stone.key.equals(key)) return true;
+        }
+        return false;
     }
 
     @SubscribeEvent
@@ -127,6 +247,8 @@ public final class ShardGrants {
         UUID id = event.getEntity().getUUID();
         CACHE.remove(id);
         COOLDOWNS.remove(id);
+        LAST_USE.remove(id);
+        MiniGauntletItem.forget(id);
     }
 
     @SubscribeEvent

@@ -37,6 +37,32 @@
       },
       "pose": "aim",
       "pose_ticks": 18
+    },
+    {
+      "id": "star_compass",
+      "original_type": "infinity:star_compass",
+      "title": "@ability.infinity.space_stone.star_compass.title",
+      "description": "@ability.infinity.space_stone.star_compass.description",
+      "icon": "minecraft:compass",
+      "cost": {
+        "type": "item",
+        "item": "infinity:aspects_of_existance",
+        "amount": 12
+      },
+      "parents": [
+        "teleport_gui"
+      ],
+      "requires_stones": [],
+      "activation": "press",
+      "cooldown_ticks": 0,
+      "in_tree": true,
+      "in_bar": true,
+      "gui_position": [
+        3.5,
+        0
+      ],
+      "page": 2,
+      "tier": 2
     }
   ]
 }

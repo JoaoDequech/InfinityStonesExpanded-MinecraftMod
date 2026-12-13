@@ -1,0 +1,63 @@
+{
+  "parent": "block/block",
+  "textures": {
+    "bb": "create:block/brass_block",
+    "side": "infinity:block/time/temporal_chime_side",
+    "top": "infinity:block/time/temporal_chime_top",
+    "bottom": "infinity:block/time/temporal_chime_bottom",
+    "particle": "create:block/brass_block"
+  },
+  "elements": [
+    {
+      "name": "base_plate",
+      "from": [0, 0, 0],
+      "to": [16, 3, 16],
+      "faces": {
+        "north": { "texture": "#bb", "uv": [0, 13, 16, 16] },
+        "south": { "texture": "#bb", "uv": [0, 13, 16, 16] },
+        "east": { "texture": "#bb", "uv": [0, 13, 16, 16] },
+        "west": { "texture": "#bb", "uv": [0, 13, 16, 16] },
+        "up": { "texture": "#bb", "uv": [0, 0, 16, 16] },
+        "down": { "texture": "#bb", "uv": [0, 0, 16, 16] }
+      }
+    },
+    {
+      "name": "bell_body",
+      "from": [3, 3, 3],
+      "to": [13, 12, 13],
+      "faces": {
+        "north": { "texture": "#side", "uv": [3, 4, 13, 13] },
+        "south": { "texture": "#side", "uv": [3, 4, 13, 13] },
+        "east": { "texture": "#side", "uv": [3, 4, 13, 13] },
+        "west": { "texture": "#side", "uv": [3, 4, 13, 13] },
+        "up": { "texture": "#top", "uv": [3, 3, 13, 13] }
+      }
+    },
+    {
+      "name": "crystal",
+      "from": [6, 12, 6],
+      "to": [10, 16, 10],
+      "faces": {
+        "north": { "texture": "#top", "uv": [6, 0, 10, 4], "neoforge_data": { "block_light": 10, "sky_light": 0 } },
+        "south": { "texture": "#top", "uv": [6, 0, 10, 4], "neoforge_data": { "block_light": 10, "sky_light": 0 } },
+        "east": { "texture": "#top", "uv": [6, 0, 10, 4], "neoforge_data": { "block_light": 10, "sky_light": 0 } },
+        "west": { "texture": "#top", "uv": [6, 0, 10, 4], "neoforge_data": { "block_light": 10, "sky_light": 0 } },
+        "up": { "texture": "#top", "uv": [6, 6, 10, 10], "neoforge_data": { "block_light": 10, "sky_light": 0 } }
+      }
+    },
+    {
+      "name": "brass_rim",
+      "from": [2, 11, 2],
+      "to": [14, 12.5, 14],
+      "faces": {
+        "north": { "texture": "#bb", "uv": [2, 0, 14, 1] },
+        "south": { "texture": "#bb", "uv": [2, 0, 14, 1] },
+        "east": { "texture": "#bb", "uv": [2, 0, 14, 1] },
+        "west": { "texture": "#bb", "uv": [2, 0, 14, 1] },
+        "up": { "texture": "#bb", "uv": [2, 2, 14, 14] },
+        "down": { "texture": "#bb", "uv": [2, 2, 14, 14] }
+      }
+    }
+  ],
+  "render_type": "minecraft:cutout"
+}

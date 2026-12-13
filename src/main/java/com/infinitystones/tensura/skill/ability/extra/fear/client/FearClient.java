@@ -116,7 +116,7 @@ public final class FearClient {
                 FearState.victim = true; FearState.self = e.a() == 1; FearState.flashOn = true; FearState.exit.clear();
                 FearState.enter.set(96);
                 if (mc.screen instanceof ControlRoomScreen || mc.screen instanceof MiniPanelScreen) mc.setScreen(null);
-                sound(SoundEvents.ENDERMAN_SCREAM, 0.45F, 1F); sound(SoundEvents.GHAST_SCREAM, 0.5F, 0.8F);
+                sound(SoundEvents.WARDEN_NEARBY_CLOSER, 0.7F, 0.6F); sound(SoundEvents.SCULK_CLICKING, 0.8F, 0.7F);
             }
             case FearNet.SWAP -> { FearState.enter.set(56); sound(SoundEvents.WARDEN_SONIC_CHARGE, 0.6F, 0.9F); sound(SoundEvents.ENDERMAN_SCREAM, 0.6F, 0.7F); }
             case FearNet.LAND -> { FearState.enter.clear(); FearState.wake.set(130); sound(SoundEvents.PLAYER_BREATH, 0.55F, 1F); }
@@ -217,11 +217,13 @@ public final class FearClient {
         FearState.Timer en = FearState.enter;
         if (en.on()) {
             int t = en.total - en.left;
-            if (en.total >= 90) {
-                if (t == 22) { sound(SoundEvents.WARDEN_EMERGE, 0.8F, 1F); sound(SoundEvents.SCULK_BLOCK_SPREAD, 0.7F, 1F); FearState.shake(3F, 30); }
-                if (t == 34) { sound(SoundEvents.GLASS_BREAK, 0.5F, 1F); sound(SoundEvents.GLASS_BREAK, 0.8F, 0.9F); FearState.shake(4F, 20); }
-                if (t == 46) sound(SoundEvents.PORTAL_TRAVEL, 0.45F, 0.35F);
-            }
+            float p = (float) t / en.total;
+            int beat = p < 0.4F ? 18 : p < 0.7F ? 12 : 8; // the heart races as the oil climbs
+            if (t % beat == 0) sound(SoundEvents.WARDEN_HEARTBEAT, 0.9F, 0.9F + p * 0.3F);
+            if (t == 6) { sound(SoundEvents.SCULK_BLOCK_SPREAD, 0.9F, 0.6F); FearState.shake(1.5F, 16); }
+            if (t % 11 == 3 && p > 0.15F && p < 0.85F) sound(SoundEvents.HONEY_BLOCK_SLIDE, 0.8F, 0.45F + p * 0.2F);
+            if (t == (int) (en.total * 0.3F)) { sound(SoundEvents.WARDEN_EMERGE, 0.6F, 0.7F); FearState.shake(2.5F, 24); }
+            if (t == (int) (en.total * 0.86F)) { sound(SoundEvents.AMBIENT_UNDERWATER_ENTER, 1F, 0.6F); sound(SoundEvents.PLAYER_BREATH, 0.7F, 0.7F); }
         }
         if (FearState.wake.on() && (FearState.wake.total - FearState.wake.left) % 42 == 4) {
             sound(SoundEvents.PLAYER_BREATH, 0.55F, 0.95F);
@@ -339,6 +341,11 @@ public final class FearClient {
             float k = 1F - FearGfx.easeOutCubic(Mth.clamp((p - 0.15F) / 0.75F, 0, 1));
             roll += 74F * k; pitch += 48F * k + Mth.sin(t * 0.17F) * 2F * k;
         }
+        if (FearState.enter.on()) { // sinking: the head is pulled down toward the oil, a slow helpless sway
+            float p = FearState.enter.p(pt);
+            float k = FearGfx.easeInOut(Mth.clamp((p - 0.15F) / 0.7F, 0, 1));
+            pitch += 38F * k; roll += Mth.sin(t * 0.11F) * 5F * k;
+        }
         if (FearState.voidFall.on()) roll += Mth.sin(t * 0.21F) * 9F;
         if (FearState.pulse.on()) pitch += Mth.sin(t * 0.3F) * 0.35F;
         float s = FearState.shakeNow(pt);
@@ -359,6 +366,7 @@ public final class FearClient {
         if (FearState.voidFall.on()) d += 28F * Math.min(1F, FearState.voidFall.p(pt) * 8F);
         if (FearState.jump.on() && FearState.jump.p(pt) < 0.2F) d -= 18F * (1F - FearState.jump.p(pt) / 0.2F);
         if (FearState.wake.on()) d -= 14F * FearState.wake.rem(pt);
+        if (FearState.enter.on()) d -= 16F * FearGfx.easeInOut(FearState.enter.p(pt)); // the view tunnels in
         if (d != 0) e.setFOV(e.getFOV() + d);
     }
 

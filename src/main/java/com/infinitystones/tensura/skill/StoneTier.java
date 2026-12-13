@@ -49,15 +49,19 @@ public final class StoneTier {
         return store(p).getInt(KEY);
     }
 
-    /** Dev command only (-Dinfinity.dev). */
+    /** Only the name-tag path below calls this. */
     public static void devSetAll(Player p) { store(p).putInt(KEY, (1 << Stone.values().length) - 1); }
+
+    /** The Reset: the attuned tier and the full grant are both dropped. */
+    public static void clear(Player p) { store(p).remove(KEY); store(p).remove(FULL); }
 
     public static boolean has(Player p, Stone stone) { return (mask(p) >> stone.ordinal() & 1) != 0; }
 
     /** Node of tier 2 that this player has not attuned for its stone. */
     public static boolean hidden(Player p, StoneTree.Node node) {
         if (ModGate.missing(node)) return true; // its mod isn't installed: the power doesn't exist
-        return node.upper() && !has(p, node.stone());   // earned by each player; a stone or gem passed on never carries it
+        // earned by each player; a stone passed on never carries it, only a gem its creator made with it (user 11/12)
+        return node.upper() && !has(p, node.stone()) && !com.infinitystones.tensura.shard.ShardGrants.lendsHidden(p, node.stone(), node.id());
     }
 
     private static CompoundTag store(Player p) {

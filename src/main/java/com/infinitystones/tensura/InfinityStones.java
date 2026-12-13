@@ -23,7 +23,11 @@ public final class InfinityStones {
         container.registerConfig(net.neoforged.fml.config.ModConfig.Type.SERVER, com.infinitystones.tensura.config.ServerRules.SPEC);
         com.infinitystones.tensura.registry.ModMaterials.init();
         // Tensura/ManasCore skills register through Architectury's registrar during mod construction.
-        com.infinitystones.tensura.skill.InfinitySkills.init();
+        if (com.infinitystones.tensura.compat.TensuraCompat.isLoaded()) {
+            com.infinitystones.tensura.compat.tensura.InfinitySkills.init();
+            if (net.neoforged.fml.loading.FMLEnvironment.dist.isClient())
+                net.neoforged.neoforge.common.NeoForge.EVENT_BUS.register(com.infinitystones.tensura.compat.tensura.TensuraTab.class);
+        }
         ModBlocks.BLOCKS.register(modBus);
         ModItems.ITEMS.register(modBus);
         com.infinitystones.tensura.registry.ModComponents.COMPONENTS.register(modBus);

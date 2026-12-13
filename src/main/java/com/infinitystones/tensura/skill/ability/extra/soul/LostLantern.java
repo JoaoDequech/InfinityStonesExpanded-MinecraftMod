@@ -37,7 +37,7 @@ import java.util.UUID;
  * creature that dies within 32 blocks of it (up to 24; it also takes the ones that died in the last 30 s around you). Left
  * (aim): releases the whole lantern as a homing swarm — every soul hits for 3.5 and seeks the next enemy if its prey dies.
  * Right: the souls rush into you and your allies as healing and a golden shield; with an empty lantern, right puts it out.
- * No blocks are touched; the lantern vanishes if you die, log out or the server stops.
+ * No blocks are touched; the lantern vanishes if you die, log out or the server stops, or after 10 s with no soul in it.
  */
 @EventBusSubscriber(modid = InfinityStones.MOD_ID)
 public final class LostLantern implements Ability {
@@ -47,7 +47,7 @@ public final class LostLantern implements Ability {
     private static final float HIT = 3.5F, HEAL = 4F;
 
     private static final class Lantern {
-        final UUID owner; ServerLevel level; @Nullable Display.BlockDisplay disp; int souls, pending, age, id = FxNet.newId();
+        final UUID owner; ServerLevel level; @Nullable Display.BlockDisplay disp; int souls, pending, age, empty, id = FxNet.newId();
         Vec3 pos = Vec3.ZERO; boolean dead;
         Lantern(UUID owner, ServerLevel level) { this.owner = owner; this.level = level; }
     }
@@ -99,6 +99,12 @@ public final class LostLantern implements Ability {
         if (lt.dead || LANTERNS.get(lt.owner) != lt || !p.isAlive() || p.hasDisconnected()) return false;
         ServerLevel l = p.serverLevel();
         lt.age++;
+        // an empty lantern goes out by itself after 10 s (user 12/12); any soul on its way keeps it lit
+        lt.empty = lt.souls + lt.pending == 0 ? lt.empty + 1 : 0;
+        if (lt.empty >= 200) {
+            Fx.sound(l, lt.pos, SoundEvents.SOUL_ESCAPE.value(), 0.4F, 1.2F);
+            return false;
+        }
         if (l != lt.level) {
             Displays.remove(lt.disp);
             lt.level = l;

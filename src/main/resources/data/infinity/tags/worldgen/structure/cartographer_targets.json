@@ -1,0 +1,14 @@
+{
+  "replace": false,
+  "values": [
+    "#minecraft:village",
+    "minecraft:desert_pyramid",
+    "minecraft:jungle_pyramid",
+    "minecraft:monument",
+    "minecraft:stronghold",
+    "minecraft:mansion",
+    "minecraft:ancient_city",
+    "minecraft:trial_chambers",
+    "minecraft:ruined_portal"
+  ]
+}

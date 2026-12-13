@@ -1,0 +1,14 @@
+{
+  "neoforge:conditions": [
+    { "type": "neoforge:mod_loaded", "modid": "create" },
+    { "type": "infinity:reality_line" }
+  ],
+  "type": "create:filling",
+  "ingredients": [
+    { "item": "create:fluid_pipe" },
+    { "type": "neoforge:single", "amount": 100, "fluid": "infinity:aether_dust" }
+  ],
+  "results": [
+    { "id": "infinity:aether_pipe", "count": 1 }
+  ]
+}
