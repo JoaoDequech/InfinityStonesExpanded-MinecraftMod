@@ -101,8 +101,9 @@ public final class ShardGrants {
 
     /** Pair and full-gauntlet powers the gauntlet lends from the gems just added from it, grouped per stone and depth. */
     private static void addCombos(List<Held> out, List<Held> gems, ShardRegistry.Shard g) {
-        int mask = 0, deep = 0;
-        for (Held h : gems) { mask |= 1 << h.stone.ordinal(); if (h.shard.deep) deep |= 1 << h.stone.ordinal(); }
+        int mask = 0;
+        for (Held h : gems) mask |= 1 << h.stone.ordinal();
+        int deep = g.deep ? mask : 0; // the Baby's own hidden switch (user 13/12): off = public powers only, even with six gems
         Map<String, Set<String>> groups = new java.util.LinkedHashMap<>();
         // the Veil (show / hide the worn gauntlet) comes with every Baby Gauntlet, gems or not, like on the real one
         groups.computeIfAbsent(String.valueOf(Stone.SOUL.ordinal()), k -> new java.util.LinkedHashSet<>()).add("gauntlet_veil");

@@ -10,7 +10,6 @@ import java.util.Set;
 
 /** Which powers a mini gem can carry, and what using one costs (cooldown). */
 public final class ShardRules {
-    public static final int MAX_PER_CREATOR = 6;
     /** "Stone" index of a Baby Gauntlet in the registry, packets and menus (one past the six stones). */
     public static final int GAUNTLET = com.infinitystones.tensura.skill.Stone.values().length;
     /** Holographic cyan of the Baby Gauntlet. */
@@ -151,8 +150,17 @@ public final class ShardRules {
         try {
             double[] m = com.infinitystones.tensura.compat.tensura.TensuraBridge.magicule(p);
             if (m == null) return 0;
+            StoneTree.Node n = nodeOf(modeId);
+            if (n != null && Integer.bitCount(comboMask(n)) >= 5) return Math.max(200, m[1] * 0.35); // full-gauntlet power from a Baby: a heavy toll (user 13/12)
             return Math.max(25, m[1] * (0.02 + 0.001 * cooldownSeconds(modeId)));
         } catch (LinkageError e) { return 0; }
+    }
+
+    /** A Baby Gauntlet's hidden switch: only for a player who earned some stone's hidden tier (user 13/12). */
+    public static boolean deepBaby(net.minecraft.world.entity.player.Player p) {
+        for (com.infinitystones.tensura.skill.Stone s : com.infinitystones.tensura.skill.Stone.values())
+            if (com.infinitystones.tensura.skill.StoneTier.has(p, s)) return true;
+        return false;
     }
 
     private ShardRules() {}

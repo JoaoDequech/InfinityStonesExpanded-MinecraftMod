@@ -77,11 +77,10 @@ public final class ShardCreate {
         // fixed rule (user 11/12): a mini gem never makes mini gems - whoever carries someone else's gem cannot create
         for (ShardGrants.Held h : ShardGrants.carried(p)) if (!h.shard().creator.equals(p.getUUID())) return "infinity.shard.err.borrowed";
         if (stoneOrdinal == ShardRules.GAUNTLET) { // Baby Gauntlet: no powers of its own, only its time
-            if (!powers.isEmpty() || deep) return "infinity.shard.err.state";
+            if (!powers.isEmpty() || deep && !ShardRules.deepBaby(p)) return "infinity.shard.err.state";
             if (!infinite && (seconds < ShardRules.MIN_SECONDS || seconds > ShardRules.MAX_SECONDS)) return "infinity.shard.err.time";
             ShardRegistry reg = ShardRegistry.get();
             if (reg == null) return "infinity.shard.err.state";
-            if (reg.byCreator(p.getUUID()).size() >= ShardRules.MAX_PER_CREATOR) return "infinity.shard.err.max";
             return p.getInventory().getFreeSlot() < 0 ? "infinity.shard.err.full" : null;
         }
         Stone stone = Stone.values()[stoneOrdinal];
@@ -90,7 +89,6 @@ public final class ShardCreate {
         if (!infinite && (seconds < ShardRules.MIN_SECONDS || seconds > ShardRules.MAX_SECONDS)) return "infinity.shard.err.time";
         ShardRegistry reg = ShardRegistry.get();
         if (reg == null) return "infinity.shard.err.state";
-        if (reg.byCreator(p.getUUID()).size() >= ShardRules.MAX_PER_CREATOR) return "infinity.shard.err.max";
         if (!powersOk(p, stone, powers, deep)) return "infinity.shard.err.powers";
         if (p.getInventory().getFreeSlot() < 0) return "infinity.shard.err.full";
         return null;

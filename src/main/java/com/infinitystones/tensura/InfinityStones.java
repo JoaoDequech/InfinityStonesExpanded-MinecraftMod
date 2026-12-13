@@ -31,6 +31,7 @@ public final class InfinityStones {
         ModBlocks.BLOCKS.register(modBus);
         ModItems.ITEMS.register(modBus);
         com.infinitystones.tensura.registry.ModComponents.COMPONENTS.register(modBus);
+        com.infinitystones.tensura.gauntlet.GauntletSkin.COMPONENTS.register(modBus);
         com.infinitystones.tensura.shard.ShardRegistries.init(modBus);
         com.infinitystones.tensura.residue.Residues.init(modBus);
         ModSounds.SOUNDS.register(modBus);

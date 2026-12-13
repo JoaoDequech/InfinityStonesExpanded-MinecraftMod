@@ -474,7 +474,7 @@ public class CodexScreen extends Screen {
         ty += 8;
         g.drawString(font, Component.translatable("infinity.codex.info.keys").withStyle(ChatFormatting.BOLD), x + 4, ty, GOLD, false);
         ty += 12;
-        for (KeyMapping k : new KeyMapping[]{CodexKeys.CODEX, WheelKeys.WHEEL}) {
+        for (KeyMapping k : new KeyMapping[]{CodexKeys.CODEX, WheelKeys.OWN}) {
             String name = Component.translatable(k.getName()).getString(); // long names are cut so they never run into the key
             if (font.width(name) > 148) name = font.plainSubstrByWidth(name, 148 - font.width("…")) + "…";
             g.drawString(font, name, x + 8, ty, TEXT, false);

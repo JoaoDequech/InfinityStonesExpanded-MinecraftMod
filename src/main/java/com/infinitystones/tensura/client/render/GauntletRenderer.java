@@ -46,14 +46,27 @@ public final class GauntletRenderer extends BlockEntityWithoutLevelRenderer {
             }
         }
         stackMask = com.infinitystones.tensura.skill.GauntletStones.mask(stack); // this very item's sockets (GUI, ground, frame, hand)
-        try { render(pose, buf, light, overlay, dormant ? null : Minecraft.getInstance().player, ctx); } finally { stackMask = -1; }
+        drawing = stack;
+        try { render(pose, buf, light, overlay, dormant ? null : Minecraft.getInstance().player, ctx); } finally { stackMask = -1; drawing = ItemStack.EMPTY; }
         pose.popPose();
     }
 
     private static float easeOutBack(float x) { float c1 = 1.70158F, c3 = c1 + 1; return 1 + c3 * (float) Math.pow(x - 1, 3) + c1 * (float) Math.pow(x - 1, 2); }
 
-    /** Draws the gauntlet in model space (0..1 block, fingers +Y, back of the hand +Z). */
+    private static ItemStack drawing = ItemStack.EMPTY; // the stack renderByItem is drawing (GUI, ground, frame, hand)
+    private static com.infinitystones.tensura.gauntlet.GauntletSkin skin = com.infinitystones.tensura.gauntlet.GauntletSkin.ORIGINAL;
+
+    /** Draws the gauntlet in model space (0..1 block, fingers +Y, back of the hand +Z), in its skin (the Baby has none). */
     public static void render(PoseStack pose, MultiBufferSource buf, int light, int overlay, @Nullable Player holder, ItemDisplayContext ctx) {
+        var prev = skin;
+        ItemStack worn = !drawing.isEmpty() ? drawing : holder == null ? ItemStack.EMPTY : WornGauntlet.find(holder, true);
+        skin = holo.isEmpty() ? com.infinitystones.tensura.gauntlet.GauntletSkin.of(worn) : com.infinitystones.tensura.gauntlet.GauntletSkin.ORIGINAL;
+        boolean tech = skin == com.infinitystones.tensura.gauntlet.GauntletSkin.TECH && holoBuf == null; // the Baby's hologram hand, real gems
+        if (tech) holoBuf = buf;
+        try { body(pose, buf, light, overlay, holder, ctx); } finally { if (tech) holoBuf = null; skin = prev; }
+    }
+
+    private static void body(PoseStack pose, MultiBufferSource buf, int light, int overlay, @Nullable Player holder, ItemDisplayContext ctx) {
         if (holder != null && ctx != ItemDisplayContext.GUI && BodyPoseClient.veiled(holder.getId())) return;
         if (!holo.isEmpty() && snapOpen(holder)) { // the Baby's mini gems sit INSIDE the socket bezel, like implanted chips:
             // drawn and flushed before the hologram, so its see-through shell covers them instead of its depth hiding them
@@ -217,14 +230,12 @@ public final class GauntletRenderer extends BlockEntityWithoutLevelRenderer {
     public static void miniGem(PoseStack pose, MultiBufferSource buf, Stone s, float[] c, float dz, float depth) {
         // thick (the sprite's own pixel edges become its sides) and half sunk in the socket: a flat sheet read as a
         // card sticking out of the hand from the side (user 12/12)
-        float k = s == Stone.MIND ? 0.1F : 0.075F; // the size of the real stone in that socket
+        // the real gauntlet's faceted mesh, smaller: the stretched item sprite showed its pixel edges as striped bars (user 13/12)
         pose.pushPose();
         pose.translate(c[0], c[1], c[2] + dz); // sunk in the socket (user 12/12: "menos flutuando")
-        pose.scale(k, k, depth);
-        pose.translate(-0.5F, -0.5F, -0.5F);
-        GlowFx.renderModel(GlowFx.baked("item/mini_joia/" + s.key + "_0"), pose,
-                buf.getBuffer(net.minecraft.client.renderer.RenderType.entityTranslucentEmissive(net.minecraft.client.renderer.texture.TextureAtlas.LOCATION_BLOCKS)),
-                GlowFx.FULL, net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY, 1F, 1F, 1F, 1F);
+        pose.mulPose(com.mojang.math.Axis.XP.rotationDegrees(90F));
+        pose.scale(1F, 0.75F * depth / 0.22F, 1F); // depth keeps its old meaning: deeper set = flatter crown
+        GemMesh.draw(pose, buf, s, s == Stone.MIND ? 0.05F : 0.036F, 1F, 0F);
         pose.popPose();
     }
 
@@ -283,7 +294,8 @@ public final class GauntletRenderer extends BlockEntityWithoutLevelRenderer {
     private static void model(PoseStack pose, VertexConsumer vc, int light, int overlay, String path) {
         // the Baby: the real gauntlet's pieces with a hologram texture (notes/tools/baby_gauntlet.py), so it stays a gauntlet
         boolean baby = holoBuf != null;
-        var m = GlowFx.baked(baby ? path.replace("item/gauntlet/", "item/gauntlet/baby_") : path);
+        var m = GlowFx.baked(baby ? path.replace("item/gauntlet/", "item/gauntlet/baby_")
+                : skin.ready && skin.ordinal() > com.infinitystones.tensura.gauntlet.GauntletSkin.TECH.ordinal() ? path.replace("item/gauntlet/", "item/gauntlet/" + skin.id + "_") : path);
         if (holoBuf == null) { GlowFx.renderModel(m, pose, vc, light, overlay, 1F, 1F, 1F, 1F); return; }
         // the see-through look stays fixed (the arm shows inside); a pulsing alpha read as two skins swapping (user 12/12).
         // The life is a slow, smooth shimmer instead: the tint drifts cyan -> pale and the detail pass glows up and down.

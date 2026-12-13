@@ -213,7 +213,7 @@ public final class AimMode {
             g.pose().popPose();
             centered(g, title, cx, y, 0.9F);
             centered(g, Component.translatableWithFallback("infinity.aim.channel_keys", "Channelling · [RMB] or tap %s: stop",
-                    WheelKeys.WHEEL.getTranslatedKeyMessage()).withStyle(ChatFormatting.YELLOW), cx, y + 10, 0.75F);
+                    WheelKeys.OWN.getTranslatedKeyMessage()).withStyle(ChatFormatting.YELLOW), cx, y + 10, 0.75F);
             settingLine(g, n, cx, y + 19);
         }
     }

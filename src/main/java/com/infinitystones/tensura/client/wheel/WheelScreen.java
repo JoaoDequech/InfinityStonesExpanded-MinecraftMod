@@ -46,6 +46,7 @@ public final class WheelScreen extends Screen {
     private static final String GEMS = "@gems";
     /** Node id of the gauntlet page's "Borrowed Shard" action entry (opens the mini-gem menu). */
     private static final String SHARD_MENU = "@shard";
+    private static final String BABY_SNAP = "@babysnap"; // the Mini Snap, a power of the Baby's slice like the real snap (user 13/12)
     private static final String BABY = "@baby"; // Baby Gauntlet sockets panel
     private static int focusedStone = -1;
 
@@ -124,15 +125,37 @@ public final class WheelScreen extends Screen {
             boolean second = s.ordinal() == focusedStone && page == 1 && !p2.isEmpty();
             out.add(new Slice(s.ordinal(), second ? p2 : p1, List.of(p1, p2)));
         }
-        // one page per carried mini gem (ids after the gauntlet page): exactly the powers it lends, each with its own cooldown
+        // Mini gems, grouped like our own wheel (user 13/12: one page per gem showed the same stone two or three times):
+        // the Baby Gauntlet's slice first (its gems + every pair / full-gauntlet power), then one slice per stone holding
+        // each power once; a second gem of that stone adds its other powers on page 2. A slice id stays "the index of its
+        // first page + GAUNT + 1", which is all the icon, colour and code helpers read.
         List<com.infinitystones.tensura.shard.ShardNet.Page> shards = com.infinitystones.tensura.shard.ShardClientState.pages();
+        java.util.Map<Integer, List<List<WheelPayloads.Entry>>> groups = new java.util.LinkedHashMap<>(); // key -1 = the Baby
+        java.util.Map<Integer, Integer> firstPage = new java.util.HashMap<>();
+        java.util.Set<String> seen = new java.util.HashSet<>();
         for (int i = 0; i < shards.size(); i++) {
             com.infinitystones.tensura.shard.ShardNet.Page pg = shards.get(i);
-            List<WheelPayloads.Entry> list = new ArrayList<>();
-            if (i == 0 && !gauntlet && hasBaby()) list.add(new WheelPayloads.Entry(GAUNT, BABY, true, false, 0, 1, 0)); // no real gauntlet: first gem page
+            int key = pg.combo() ? -1 : pg.stone();
+            List<List<WheelPayloads.Entry>> pages = groups.computeIfAbsent(key, k -> new ArrayList<>(List.of(new ArrayList<>(), new ArrayList<>())));
+            if (firstPage.putIfAbsent(key, i) == null && key == -1 && !gauntlet) pages.get(0).add(new WheelPayloads.Entry(GAUNT, BABY, true, false, 0, 1, 0));
+            List<WheelPayloads.Entry> into = key != -1 && !pages.get(0).isEmpty() ? pages.get(1) : pages.get(0);
             for (com.infinitystones.tensura.shard.ShardNet.Power w : pg.powers())
-                list.add(new WheelPayloads.Entry(pg.stone(), w.node(), true, false, w.cdLeft(), Math.max(1, w.cdTotal()), w.setting()));
-            if (!list.isEmpty()) out.add(new Slice(GAUNT + 1 + i, list, List.of(list, new ArrayList<>())));
+                if (seen.add(pg.stone() + "/" + w.node()))
+                    into.add(new WheelPayloads.Entry(pg.stone(), w.node(), true, false, w.cdLeft(), Math.max(1, w.cdTotal()), w.setting()));
+        }
+        if (!gauntlet && hasBaby() && !groups.containsKey(-1) && !shards.isEmpty()) { // a Baby with no usable page of its own
+            groups.computeIfAbsent(shards.get(0).combo() ? -1 : shards.get(0).stone(), k -> new ArrayList<>(List.of(new ArrayList<>(), new ArrayList<>())))
+                    .get(0).add(0, new WheelPayloads.Entry(GAUNT, BABY, true, false, 0, 1, 0));
+        }
+        var babyGroup = groups.get(-1);
+        if (babyGroup != null && hasBaby() && com.infinitystones.tensura.shard.MiniGauntletItem.mask(com.infinitystones.tensura.shard.MiniGauntletItem.carried(minecraft.player)) == 0b111111)
+            babyGroup.get(0).add(Math.min(1, babyGroup.get(0).size()), new WheelPayloads.Entry(GAUNT, BABY_SNAP, true, false, 0, 1, 0));
+        for (var g : groups.entrySet()) {
+            List<WheelPayloads.Entry> p1 = g.getValue().get(0), p2 = g.getValue().get(1);
+            if (p1.isEmpty()) continue;
+            int id = GAUNT + 1 + firstPage.get(g.getKey());
+            boolean second = id == focusedStone && page == 1 && !p2.isEmpty();
+            out.add(new Slice(id, second ? p2 : p1, List.of(p1, p2)));
         }
         return out;
     }
@@ -659,6 +682,14 @@ public final class WheelScreen extends Screen {
             if (minecraft != null) minecraft.setScreen(new com.infinitystones.tensura.shard.client.BabyGauntletScreen());
             return true;
         }
+        if (e.stone() == GAUNT && BABY_SNAP.equals(e.node())) { // the server checks it all again: worn, six live gems, cooldown, magicules
+            if (button != 0) return true;
+            usedSomething = true;
+            playUi(SoundEvents.AMETHYST_BLOCK_RESONATE, 0.8F, 0.4F);
+            net.neoforged.neoforge.network.PacketDistributor.sendToServer(new com.infinitystones.tensura.shard.ShardNet.BabySocket(com.infinitystones.tensura.shard.MiniGauntletItem.SNAP, 0));
+            onClose();
+            return true;
+        }
         if (isShardMenu(e)) {
             if (button != 0) return true;
             usedSomething = true;
@@ -742,7 +773,7 @@ public final class WheelScreen extends Screen {
     public static WheelScreen released() { WheelScreen w = new WheelScreen(); w.openKeyHeld = false; return w; }
 
     @Override public boolean keyReleased(int keyCode, int scanCode, int modifiers) {
-        if (WheelKeys.WHEEL.matches(keyCode, scanCode)) { releasedOpenKey(); return true; }
+        if (WheelKeys.matches(keyCode, scanCode)) { releasedOpenKey(); return true; }
         return super.keyReleased(keyCode, scanCode, modifiers);
     }
 
@@ -755,7 +786,7 @@ public final class WheelScreen extends Screen {
     }
 
     @Override public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-        if (WheelKeys.WHEEL.matches(keyCode, scanCode)) {
+        if (WheelKeys.matches(keyCode, scanCode)) {
             if (!openKeyHeld) beginClose(); // second press closes the wheel
             return true;
         }
@@ -782,7 +813,7 @@ public final class WheelScreen extends Screen {
 
     @Override public boolean mouseReleased(double mouseX, double mouseY, int button) {
         // the wheel key may be rebound to a mouse button
-        if (WheelKeys.WHEEL.matchesMouse(button)) { releasedOpenKey(); return true; }
+        if (WheelKeys.matchesMouse(button)) { releasedOpenKey(); return true; }
         return super.mouseReleased(mouseX, mouseY, button);
     }
 
@@ -926,7 +957,7 @@ public final class WheelScreen extends Screen {
         var o = minecraft.options;
         for (net.minecraft.client.KeyMapping k : new net.minecraft.client.KeyMapping[]{o.keyUp, o.keyDown, o.keyLeft, o.keyRight, o.keyJump, o.keySprint, o.keyShift}) {
             com.mojang.blaze3d.platform.InputConstants.Key key = k.getKey();
-            if (key.getType() == com.mojang.blaze3d.platform.InputConstants.Type.KEYSYM && !WheelKeys.WHEEL.getKey().equals(key))
+            if (key.getType() == com.mojang.blaze3d.platform.InputConstants.Type.KEYSYM && !WheelKeys.OWN.getKey().equals(key) && !WheelKeys.WHEEL.getKey().equals(key))
                 k.setDown(com.mojang.blaze3d.platform.InputConstants.isKeyDown(w, key.getValue()));
         }
         if (openKeyHeld && !WheelKeys.isPhysicallyDown(minecraft)) releasedOpenKey(); // release missed (focus change)
@@ -1112,6 +1143,7 @@ public final class WheelScreen extends Screen {
         if (isGems(e)) return Component.translatable("infinity.wheel.gauntlet.gems");
         if (isShardMenu(e)) return Component.translatable("infinity.shard.power");
         if (isBaby(e)) return Component.translatable("item.infinity.mini_gauntlet");
+        if (e.stone() == GAUNT && BABY_SNAP.equals(e.node())) return Component.translatable("infinity.shard.baby.panel.snap");
         StoneTree.Node n = node(e);
         return n == null ? Component.literal(e.node()) : n.displayName();
     }
@@ -1122,6 +1154,7 @@ public final class WheelScreen extends Screen {
             item(g, p == null ? new ItemStack(com.infinitystones.tensura.shard.ShardRegistries.MINI_GAUNTLET.get()) : com.infinitystones.tensura.shard.MiniGauntletItem.carried(p), x, y);
             return;
         }
+        if (e.stone() == GAUNT && BABY_SNAP.equals(e.node())) { item(g, new ItemStack(net.minecraft.world.item.Items.NETHER_STAR), x, y); return; }
         if (isShardMenu(e)) {
             ItemStack gem = new ItemStack(com.infinitystones.tensura.shard.ShardRegistries.MINI_JOIA.get());
             gem.set(net.minecraft.core.component.DataComponents.CUSTOM_MODEL_DATA, new net.minecraft.world.item.component.CustomModelData(1 + (int) ((System.currentTimeMillis() / 700) % 6)));

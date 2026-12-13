@@ -2,8 +2,8 @@
   "placement": {
     "type": "minecraft:concentric_rings",
     "count": 1,
-    "distance": 420,
-    "preferred_biomes": "#minecraft:is_overworld",
+    "distance": 150,
+    "preferred_biomes": "#infinity:norse_temple",
     "salt": 62211,
     "spread": 1
   },

@@ -164,7 +164,8 @@ public final class ShardMenuScreen extends Screen {
 
     /** The hidden switch exists only for a player who earned this stone's hidden tier (not for whoever holds the gauntlet). */
     private boolean deepAllowed() {
-        return selStone >= 0 && selStone < GAUNT && minecraft != null && minecraft.player != null && StoneTier.has(minecraft.player, Stone.values()[selStone]);
+        if (minecraft == null || minecraft.player == null || selStone < 0) return false;
+        return selStone == GAUNT ? ShardRules.deepBaby(minecraft.player) : selStone < GAUNT && StoneTier.has(minecraft.player, Stone.values()[selStone]);
     }
 
     /** Lab: click a stone orb / constellation node where it is right now (they orbit). */
@@ -514,7 +515,6 @@ public final class ShardMenuScreen extends Screen {
             if (minecraft != null && minecraft.player != null && !com.infinitystones.tensura.skill.GauntletStones.wearsComplete(minecraft.player)) { denyReason = "infinity.shard.err.gauntlet"; return false; }
             return true;
         }
-        if (ShardClientState.list().gems().size() >= ShardRules.MAX_PER_CREATOR) { denyReason = "infinity.shard.err.max"; return false; }
         if (minecraft != null && minecraft.player != null && minecraft.player.getInventory().getFreeSlot() < 0) { denyReason = "infinity.shard.err.full"; return false; }
         if (minecraft != null && minecraft.player != null && !com.infinitystones.tensura.skill.GauntletStones.wearsComplete(minecraft.player)) { denyReason = "infinity.shard.err.gauntlet"; return false; }
         return true;
@@ -646,7 +646,7 @@ public final class ShardMenuScreen extends Screen {
         var list = ShardClientState.list();
         long age = ShardClientState.listAge();
         float pw = Math.min(width - 40, 480), px = width / 2F - pw / 2F;
-        text(g, Component.translatable("infinity.shard.list.count", list.gems().size(), ShardRules.MAX_PER_CREATOR), width / 2F, 46, 0.95F, ShardGfx.alpha(0xB8B8D0, open), true);
+        text(g, Component.translatable("infinity.shard.list.count", list.gems().size()), width / 2F, 46, 0.95F, ShardGfx.alpha(0xB8B8D0, open), true);
         rowTop = 62;
         float rh = 46, gap = 6;
         float top = rowTop, bottom = height - 14;

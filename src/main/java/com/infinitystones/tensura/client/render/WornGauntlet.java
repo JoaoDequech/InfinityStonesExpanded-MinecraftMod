@@ -24,7 +24,7 @@ public final class WornGauntlet {
         return s.isEmpty() ? find(p, false) : s;
     }
 
-    private static ItemStack find(Player p, boolean real) {
+    public static ItemStack find(Player p, boolean real) {
         if (real ? isReal(p.getMainHandItem()) : isBaby(p.getMainHandItem())) return p.getMainHandItem();
         if (real ? isReal(p.getOffhandItem()) : isBaby(p.getOffhandItem())) return p.getOffhandItem();
         ItemStack[] out = {ItemStack.EMPTY};

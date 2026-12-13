@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.3.1
+Fixes for 1.3.0, plus a first new look for the gauntlet. 🛠️
+
+### Fixes
+- **Stellar Crucible and Cosmic Reactor:** their skins were scrambled and their items showed an empty slot; both are textured properly now and show the machine in the inventory.
+- **Gauntlet stones with shaders:** with a shader pack on, the stones set in the gauntlet vanished in first person unless a loose stone was in hand. They now always show.
+- **Mini gems:** drawn as small faceted gems instead of stretched bars, and there is no longer a limit on how many you can create.
+- **Wheel key:** the wheel has its own key again (default H), always listed in Controls so you can rebind it (even to a mouse button). Mods that link to the wheel keep working.
+- **Mini gem wheel:** no more repeated slices. One slice per stone (a second gem of the same stone goes on page 2, scroll over the centre), and the Baby Gauntlet gets its own slice with its combined powers.
+- **Mini Snap:** now a power in the Baby Gauntlet's wheel slice (needs all six mini gems), instead of a button in its panel.
+- **Temples:** the Vormir temple is placed reliably at the dimension's centre, and the Time and Space temples now generate within about 15,000 blocks and in their own biomes.
+
+### New
+- **Gauntlet looks:** a new tab in the control panel lets you change how your Infinity Gauntlet looks. The first new look is Tech, a hologram hand. More are on the way.
+
 ## 1.3.0
 The standalone update! The mod no longer needs Tensura: every stone, power and boss runs on its own, and Tensura becomes an optional extra. Plus the Infinity Codex, a control panel, new gauntlet powers and six new Create machines. 💎📖⚙️
 

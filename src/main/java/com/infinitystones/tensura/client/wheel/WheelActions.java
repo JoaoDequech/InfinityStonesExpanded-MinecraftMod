@@ -171,14 +171,14 @@ public final class WheelActions {
         if (!AbilityMeta.isSwitch(n) && AbilityMeta.needsAim(n)) out.add(Component.translatableWithFallback("infinity.wheel.hint.aim",
                 "Then aim freely (you can move): [LMB] confirm · [RMB]/Esc cancel").withStyle(ChatFormatting.GRAY));
         if (AbilityMeta.isChannel(n)) out.add(Component.translatableWithFallback("infinity.wheel.hint.channel_stop",
-                "Stop: [RMB], tap %s or choose it again", WheelKeys.WHEEL.getTranslatedKeyMessage()).withStyle(ChatFormatting.GRAY));
+                "Stop: [RMB], tap %s or choose it again", WheelKeys.OWN.getTranslatedKeyMessage()).withStyle(ChatFormatting.GRAY));
         if (DualModes.hasDestination(mid) && DualModes.movesTarget(mid)) out.add(Component.translatableWithFallback("infinity.wheel.hint.destination_aim",
                 "[MMB] pick destination, then aim at the target and [LMB]").withStyle(ChatFormatting.GRAY));
         Component s = settingText(n, false);
         if (s != null) { out.add(s); out.add(Component.translatableWithFallback("infinity.wheel.hint.scroll",
                 "[Scroll] over it here: change level / mode  (Alt + scroll while aiming)").withStyle(ChatFormatting.YELLOW)); }
         if (!AbilityMeta.isSwitch(n)) out.add(Component.translatableWithFallback("infinity.wheel.hint.favorite", "[1-4] pin as favourite (%s + 1..4)",
-                WheelKeys.WHEEL.getTranslatedKeyMessage()).withStyle(ChatFormatting.DARK_GRAY));
+                WheelKeys.OWN.getTranslatedKeyMessage()).withStyle(ChatFormatting.DARK_GRAY));
         return out;
     }
 

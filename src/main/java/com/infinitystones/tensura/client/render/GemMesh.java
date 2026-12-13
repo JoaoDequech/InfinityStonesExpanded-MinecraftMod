@@ -102,7 +102,10 @@ public final class GemMesh {
             float k = (0.55F + 0.25F * GlowFx.pulse(2.4F, phase) + 0.6F * boost) * lit;
             emit(core, pm, nm, m, 0.48F, light, cr, cg, cb, k, t, phase, true);
         }
-        VertexConsumer shell = buf.getBuffer(RenderType.entityTranslucentEmissive(FACET));
+        // Iris draws the first-person hand in a solid pass and skips translucent types unless the held item is translucent:
+        // the socket gems vanished unless a loose stone was in hand (user 13/12). Cutout survives that pass.
+        boolean irisHand = GauntletRenderer.onScreen && com.infinitystones.tensura.shard.client.ShardShaders.active();
+        VertexConsumer shell = buf.getBuffer(irisHand ? RenderType.entityCutoutNoCull(FACET) : RenderType.entityTranslucentEmissive(FACET));
         emit(shell, pm, nm, m, 1F, light, cr, cg, cb, lit, t, phase, false);
         pose.popPose();
     }

@@ -128,7 +128,7 @@ public final class MiniGauntletItem extends ShardItem {
 
     // ---------------------------------------------------------------- wheel panel
 
-    public static final int SOCKET = 0, UNSOCKET = 1, ALL_IN = 2, ALL_OUT = 3, SNAP = 4;
+    public static final int SOCKET = 0, UNSOCKET = 1, ALL_IN = 2, ALL_OUT = 3, SNAP = 4, DEEP_ON = 5, DEEP_OFF = 6;
 
     /** The Baby Gauntlet the player carries (hands, accessory slots, then inventory), or EMPTY. */
     public static ItemStack carried(Player p) {
@@ -158,6 +158,18 @@ public final class MiniGauntletItem extends ShardItem {
         if (g.isEmpty()) return;
         if (!mine(g, p)) { p.displayClientMessage(Component.translatable("infinity.shard.baby.not_yours"), true); return; }
         if (action == SNAP) { snap(p, g); return; }
+        if (action == DEEP_ON || action == DEEP_OFF) {
+            if (!ShardRules.deepBaby(p)) return;
+            ShardData gd = g.get(ShardRegistries.SHARD.get());
+            ShardRegistry reg = ShardRegistry.get();
+            ShardRegistry.Shard sh = gd == null ? null : ShardRegistry.live(gd.id());
+            if (sh == null || reg == null) return;
+            sh.deep = action == DEEP_ON;
+            reg.setDirty();
+            ShardNet.syncWheel(p, true);
+            ShardNet.sendList(p);
+            return;
+        }
         NonNullList<ItemStack> list = gems(g);
         var inv = p.getInventory();
         boolean changed = false;

@@ -63,9 +63,20 @@ public final class BabyGauntletScreen extends Screen {
         return -1;
     }
 
-    private boolean snapButton(double mx, double my) {
+    /** The hidden switch (where the Mini Snap button was; the snap now lives in the wheel, user 13/12). */
+    private boolean deepButton(double mx, double my) {
         int y = btnY + btnH + 4;
-        return my >= y && my <= y + btnH && mx > cx - btnW / 2 && mx < cx + btnW / 2;
+        return deepShown() && my >= y && my <= y + btnH && mx > cx - btnW / 2 && mx < cx + btnW / 2;
+    }
+
+    private boolean deepShown() { return minecraft != null && minecraft.player != null && com.infinitystones.tensura.shard.ShardRules.deepBaby(minecraft.player); }
+
+    /** This Baby's own hidden switch, as the server last listed it. */
+    private boolean deepOn() {
+        var d = gauntlet().get(com.infinitystones.tensura.shard.ShardRegistries.SHARD.get());
+        if (d == null) return false;
+        for (var i : com.infinitystones.tensura.shard.ShardClientState.list().gems()) if (i.id().equals(d.id())) return i.deep();
+        return false;
     }
 
     @Override public void renderBackground(GuiGraphics g, int mx, int my, float pt) {
@@ -133,9 +144,9 @@ public final class BabyGauntletScreen extends Screen {
         int hb = button(mx, my);
         glassButton(g, cx - btnW - 6, btnY, Component.translatable("infinity.shard.baby.panel.all_in"), hb == 0, a);
         glassButton(g, cx + 6, btnY, Component.translatable("infinity.shard.baby.panel.all_out"), hb == 1, a);
-        // Mini Snap: lit only with all six gems (the server checks again: worn, live gems, cooldown, magicules)
-        float sa = count == 6 ? a : a * 0.45F;
-        glassButton(g, cx - btnW / 2, btnY + btnH + 4, Component.translatable("infinity.shard.baby.panel.snap"), count == 6 && snapButton(mx, my), sa);
+        if (deepShown()) // hidden powers: off = public powers only, even with all six gems
+            glassButton(g, cx - btnW / 2, btnY + btnH + 4, Component.translatable("infinity.shard.deep").append(": ")
+                    .append(Component.translatable(deepOn() ? "options.on" : "options.off")), deepButton(mx, my), a);
         text(g, hint, cx, btnY + 2 * btnH + 12, 0.85F, 0xFFFFFFFF & ShardGfx.alpha(0xFFFFFF, a));
     }
 
@@ -182,11 +193,7 @@ public final class BabyGauntletScreen extends Screen {
         if (button != 0) return super.mouseClicked(mx, my, button);
         int b = button(mx, my);
         if (b >= 0) { send(b == 0 ? MiniGauntletItem.ALL_IN : MiniGauntletItem.ALL_OUT, 0); return true; }
-        if (snapButton(mx, my)) {
-            if (MiniGauntletItem.mask(gauntlet()) == 0b111111) { PacketDistributor.sendToServer(new ShardNet.BabySocket(MiniGauntletItem.SNAP, 0)); onClose(); }
-            else if (minecraft != null) minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.NOTE_BLOCK_BASS.value(), 0.7F, 0.5F));
-            return true;
-        }
+        if (deepButton(mx, my)) { send(deepOn() ? MiniGauntletItem.DEEP_OFF : MiniGauntletItem.DEEP_ON, 0); return true; }
         int i = hovered(mx, my);
         if (i < 0) return super.mouseClicked(mx, my, button);
         Stone s = ORDER[i];

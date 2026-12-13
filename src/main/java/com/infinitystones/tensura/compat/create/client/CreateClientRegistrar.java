@@ -76,6 +76,43 @@ public final class CreateClientRegistrar {
             @Override public net.minecraft.resources.ResourceLocation getStillTexture() { return still; }
             @Override public net.minecraft.resources.ResourceLocation getFlowingTexture() { return flow; }
         }, com.infinitystones.tensura.compat.create.space.DustFluid.AETHER_TYPE.get());
+        // These two machines are drawn only by their block-entity renderer: their items draw that same renderer
+        // (vanilla chest trick), or the inventory slot stays empty.
+        event.registerItem(machineItem(() -> new StellarCrucibleBlockEntity(CreateMachineBlockEntities.STELLAR_CRUCIBLE.get(), BlockPos.ZERO,
+                com.infinitystones.tensura.compat.create.CreateBlocks.STELLAR_CRUCIBLE_BLOCK.get().defaultBlockState())),
+                com.infinitystones.tensura.compat.create.CreateBlocks.STELLAR_CRUCIBLE_ITEM.get());
+        event.registerItem(machineItem(() -> new CosmicReactorBlockEntity(CreateMachineBlockEntities.COSMIC_REACTOR.get(), BlockPos.ZERO,
+                com.infinitystones.tensura.compat.create.CreateBlocks.COSMIC_REACTOR_BLOCK.get().defaultBlockState())),
+                com.infinitystones.tensura.compat.create.CreateBlocks.COSMIC_REACTOR_ITEM.get());
+    }
+
+    private static net.neoforged.neoforge.client.extensions.common.IClientItemExtensions machineItem(java.util.function.Supplier<BlockEntity> make) {
+        return new net.neoforged.neoforge.client.extensions.common.IClientItemExtensions() {
+            private net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer renderer; // built on first use: the dispatcher is not ready at registration
+            @Override public net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer getCustomRenderer() {
+                if (renderer == null) renderer = machineRenderer(make);
+                return renderer;
+            }
+        };
+    }
+
+    private static net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer machineRenderer(java.util.function.Supplier<BlockEntity> make) {
+        return new net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer(
+                Minecraft.getInstance().getBlockEntityRenderDispatcher(), Minecraft.getInstance().getEntityModels()) {
+            private BlockEntity be;
+            private boolean failed;
+            @Override public void renderByItem(net.minecraft.world.item.ItemStack stack, net.minecraft.world.item.ItemDisplayContext ctx,
+                                               com.mojang.blaze3d.vertex.PoseStack pose, net.minecraft.client.renderer.MultiBufferSource buffers, int light, int overlay) {
+                if (failed) return;
+                try {
+                    if (be == null) be = make.get();
+                    Minecraft.getInstance().getBlockEntityRenderDispatcher().renderItem(be, pose, buffers, light, overlay);
+                } catch (RuntimeException ex) { // never take the inventory down with a machine preview
+                    failed = true;
+                    InfinityStones.LOGGER.error("Machine item preview failed, showing nothing for it", ex);
+                }
+            }
+        };
     }
 
     @SubscribeEvent

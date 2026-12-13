@@ -42,7 +42,7 @@ public final class ControlPanelScreen extends Screen {
     private static final int[] STONE_RGB = new int[6];
     static { for (Stone s : Stone.values()) STONE_RGB[s.ordinal()] = s.color() & 0xFFFFFF; }
 
-    private enum Section { OVERVIEW, POWERS, CONSTRUCTS, GEMS, SOULS }
+    private enum Section { OVERVIEW, POWERS, CONSTRUCTS, GEMS, SOULS, SKINS }
 
     private final List<Section> sections = new ArrayList<>();
     private Section current = Section.OVERVIEW;
@@ -95,6 +95,7 @@ public final class ControlPanelScreen extends Screen {
         if (wearsAll || !ShardClientState.list().gems().isEmpty()) sections.add(Section.GEMS);
         if (!switches().isEmpty()) sections.add(1, Section.POWERS);
         if (soulCapture() || fallenPets()) sections.add(Section.SOULS);
+        if (!wornGauntlet().isEmpty()) sections.add(Section.SKINS);
         if (!sections.contains(current)) current = Section.OVERVIEW;
     }
 
@@ -107,6 +108,7 @@ public final class ControlPanelScreen extends Screen {
             case GEMS -> new ItemStack(ShardRegistries.MINI_GAUNTLET.get());
             case POWERS -> new ItemStack(Items.REDSTONE_TORCH);
             case SOULS -> new ItemStack(Items.SOUL_LANTERN);
+            case SKINS -> new ItemStack(com.infinitystones.tensura.skill.GauntletStones.gauntletItem());
         };
     }
 
@@ -149,6 +151,7 @@ public final class ControlPanelScreen extends Screen {
             case GEMS -> renderGems(g, mx, my, now, t, cx, cy - scroll, cw, enter * open);
             case POWERS -> renderPowers(g, mx, my, now, t, cx, cy - scroll, cw, enter * open);
             case SOULS -> renderSouls(g, mx, my, now, t, cx, cy - scroll, cw, enter * open);
+            case SKINS -> renderSkins(g, mx, my, now, t, cx, cy - scroll, cw, enter * open);
         };
         g.disableScissor();
         g.pose().popPose();
@@ -197,7 +200,7 @@ public final class ControlPanelScreen extends Screen {
         if (sections.contains(Section.CONSTRUCTS))
             cards.add(new Object[]{Section.CONSTRUCTS, String.valueOf(WheelPayloads.constructs.names().size()), "infinity.panel.ov.constructs", STONE_RGB[Stone.REALITY.ordinal()]});
         if (sections.contains(Section.GEMS))
-            cards.add(new Object[]{Section.GEMS, ShardClientState.list().gems().size() + "/" + ShardRules.MAX_PER_CREATOR, "infinity.panel.ov.gems", ShardRules.HOLO_RGB});
+            cards.add(new Object[]{Section.GEMS, String.valueOf(ShardClientState.list().gems().size()), "infinity.panel.ov.gems", ShardRules.HOLO_RGB});
         if (sections.contains(Section.SOULS))
             cards.add(new Object[]{Section.SOULS, String.valueOf(com.infinitystones.tensura.soul.SoulNet.jar.entries().size()), "infinity.panel.ov.souls", STONE_RGB[Stone.SOUL.ordinal()]});
         if (cards.isEmpty()) { text(g, Component.translatable("infinity.panel.empty"), x + w / 2, y + 60, 1F, ShardGfx.alpha(0x8088A8, a), true); return 120; }
@@ -449,6 +452,53 @@ public final class ControlPanelScreen extends Screen {
         return bh + 10 + ((jar.size() + cols - 1) / cols) * 16;
     }
 
+    // ------------------------------------------------------------ gauntlet skins (user 13/12)
+
+    private static final int SKIN_W = 104, SKIN_H = 118;
+
+    private ItemStack wornGauntlet() {
+        return minecraft == null || minecraft.player == null ? ItemStack.EMPTY : com.infinitystones.tensura.client.render.WornGauntlet.find(minecraft.player, true);
+    }
+
+    private static List<com.infinitystones.tensura.gauntlet.GauntletSkin> skins() {
+        return java.util.Arrays.stream(com.infinitystones.tensura.gauntlet.GauntletSkin.values()).filter(k -> k.ready).toList();
+    }
+
+    private float renderSkins(GuiGraphics g, int mx, int my, long now, float t, float x, float y, float w, float a) {
+        ItemStack worn = wornGauntlet();
+        var mine = com.infinitystones.tensura.gauntlet.GauntletSkin.of(worn);
+        text(g, Component.translatable("infinity.panel.skins.sub"), x, y, 0.75F, ShardGfx.alpha(0xA8ACC8, a), false);
+        y += 14;
+        List<com.infinitystones.tensura.gauntlet.GauntletSkin> list = skins();
+        int cols = Math.max(1, (int) ((w + 10) / (SKIN_W + 10)));
+        for (int i = 0; i < list.size(); i++) {
+            var k = list.get(i);
+            float px = x + (i % cols) * (SKIN_W + 10), py = y + (i / cols) * (SKIN_H + 10);
+            float in = ShardGfx.easeOutCubic((now - sectionAt - i * 50) / 300F);
+            boolean hov = mx > px && mx < px + SKIN_W && my > py && my < py + SKIN_H && my > 40, on = k == mine;
+            int col = on ? 0xE9C25A : 0x8FA8FF;
+            card(g, px, py + (1 - in) * 20, SKIN_W, SKIN_H, col, hov || on, a * in);
+            if (on) {
+                ShardGfx.additive(true);
+                ShardGfx.glow(g, px + SKIN_W / 2F, py + 52, 46, col, (0.22F + 0.08F * Mth.sin(t * 2.2F)) * a * in);
+                ShardGfx.additive(false);
+            }
+            if (a * in > 0.3F) { // the real gauntlet, in this skin, slowly turning (its gems too)
+                ItemStack shown = worn.copy();
+                shown.set(com.infinitystones.tensura.gauntlet.GauntletSkin.COMPONENT.get(), k.id);
+                g.pose().pushPose();
+                g.pose().translate(px + SKIN_W / 2F, py + 52 + (1 - in) * 20, 120);
+                g.pose().scale(4.4F, 4.4F, 4.4F);
+                g.pose().mulPose(com.mojang.math.Axis.YP.rotation(t * 0.6F + i * 0.8F));
+                g.renderItem(shown, -8, -8);
+                g.pose().popPose();
+            }
+            text(g, Component.translatable("infinity.skin." + k.id).withStyle(ChatFormatting.BOLD), px + SKIN_W / 2F, py + SKIN_H - 26, 0.85F, ShardGfx.alpha(on ? 0xFFE7A0 : 0xFFFFFF, a * in), true);
+            text(g, Component.translatable(on ? "infinity.panel.skins.on" : "infinity.panel.skins.pick"), px + SKIN_W / 2F, py + SKIN_H - 13, 0.7F, ShardGfx.alpha(on ? 0xE9C25A : 0x8088A8, a * in), true);
+        }
+        return 14 + ((list.size() + cols - 1) / cols) * (SKIN_H + 10);
+    }
+
     private static ItemStack stoneItem(int stone) {
         return new ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("infinity", Stone.values()[Mth.clamp(stone, 0, 5)].key + "_stone")));
     }
@@ -578,6 +628,20 @@ public final class ControlPanelScreen extends Screen {
                     PacketDistributor.sendToServer(new WheelPayloads.Use(Stone.SOUL.ordinal(), "soul_capture", 2));
                     play(SoundEvents.SOUL_ESCAPE.value(), 0.9F, 0.5F);
                     return true;
+                }
+            }
+            case SKINS -> {
+                y += 14;
+                List<com.infinitystones.tensura.gauntlet.GauntletSkin> list = skins();
+                int cols = Math.max(1, (int) ((w + 10) / (SKIN_W + 10)));
+                for (int i = 0; i < list.size(); i++) {
+                    float px = x + (i % cols) * (SKIN_W + 10), py = y + (i / cols) * (SKIN_H + 10);
+                    if (mx > px && mx < px + SKIN_W && my > py && my < py + SKIN_H) {
+                        PacketDistributor.sendToServer(new com.infinitystones.tensura.gauntlet.GauntletSkin.Pick(list.get(i).id));
+                        play(SoundEvents.AMETHYST_BLOCK_RESONATE, 1.1F, 0.5F);
+                        play(SoundEvents.BEACON_POWER_SELECT, 1.6F, 0.3F);
+                        return true;
+                    }
                 }
             }
             case GEMS -> {
