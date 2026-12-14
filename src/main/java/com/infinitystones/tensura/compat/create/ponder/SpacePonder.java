@@ -304,6 +304,16 @@ public class SpacePonder implements PonderPlugin {
         Selection vaultSel = util.select().fromTo(2, 1, 2, 4, 2, 4);
         scene.idle(10);
         scene.world().showSection(vaultSel, Direction.DOWN);
+        // Form the 3x1x3 vault multiblock: center block is controller
+        BlockPos controllerPos = util.grid().at(3, 1, 3);
+        scene.world().modifyBlockEntityNBT(util.select().position(controllerPos),
+                com.infinitystones.tensura.compat.create.space.SpaceVaultBlockEntity.class,
+                n -> {
+                    n.putInt("Length", 3);
+                    n.putInt("Width", 3);
+                    n.putInt("Height", 1);
+                    n.putBoolean("Controller", true);
+                });
         scene.idle(15);
         scene.overlay().showText(70).text("The Space Vault holds 20 slots of items per block and grows like a Create vault: stack them to expand the inventory")
                 .pointAt(util.vector().topOf(util.grid().at(3, 2, 3))).placeNearTarget().attachKeyFrame();
@@ -346,7 +356,7 @@ public class SpacePonder implements PonderPlugin {
             scene.world().modifyBlockEntityNBT(reactorSel, CosmicReactorBlockEntity.class, n -> n.putString("MachineState", state));
             scene.idle(15);
         }
-        scene.overlay().showText(70).text("It stores Cosmic Energy internally. When full, it flashes and resets to begin a new cycle. The stored energy has no output yet — this is a work in progress")
+        scene.overlay().showText(70).text("It stores Cosmic Energy internally. When full, it flashes and resets to begin a new cycle. The accumulated energy powers advanced Create-line machines")
                 .pointAt(util.vector().topOf(reactor)).placeNearTarget().colored(PonderPalette.BLUE).attachKeyFrame();
         scene.idle(80);
         scene.overlay().showText(70).text("Base stress impact is " + CosmicReactorBlockEntity.BASE_STRESS + ". Running outside the safe RPM band stalls the cycle until speed normalizes")

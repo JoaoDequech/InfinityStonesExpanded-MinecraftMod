@@ -119,6 +119,24 @@ public final class ShardGrants {
         }
     }
 
+    // ---------------------------------------------------------------- six-stone powers through a Baby: weaker (user 13/12)
+
+    private static final Map<UUID, Long> WEAK_UNTIL = new HashMap<>();
+    public static final float WEAK_DAMAGE = 0.5F;
+
+    /** A full-gauntlet power just went off through a Baby Gauntlet: its damage is halved for the next 8 s. */
+    public static void weakCast(ServerPlayer p) { WEAK_UNTIL.put(p.getUUID(), p.serverLevel().getGameTime() + 160); }
+
+    // shortcut: halves all damage the caster deals for 8 s (radius and duration stay), upgrade to a per-power strength hook if one lands
+    @net.neoforged.bus.api.SubscribeEvent
+    public static void weakDamage(net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent e) {
+        if (!(e.getSource().getEntity() instanceof ServerPlayer p)) return;
+        Long until = WEAK_UNTIL.get(p.getUUID());
+        if (until == null) return;
+        if (p.serverLevel().getGameTime() > until) { WEAK_UNTIL.remove(p.getUUID()); return; }
+        e.setAmount(e.getAmount() * WEAK_DAMAGE);
+    }
+
     /** Bound to this player, or unbound and his own (the creator may carry it unbound). */
     public static boolean usable(ShardRegistry.Shard s, UUID player) {
         return s.boundTo == null ? s.creator.equals(player) : s.boundTo.equals(player);

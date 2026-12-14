@@ -29,7 +29,10 @@ public final class VisualClient {
             event.register(GlowFx.model("item/gauntlet/gem_" + s.key));
         }
         // each gauntlet piece twice: gold, and the Baby Gauntlet hologram copy (baby_<piece>)
-        for (String pre : new String[]{"", "baby_"}) {
+        java.util.List<String> pres = new java.util.ArrayList<>(java.util.List.of("", "baby_"));
+        for (var k : com.infinitystones.tensura.gauntlet.GauntletSkin.values()) // each skin with its own hand: pieces + glow layer
+            if (k.ordinal() > com.infinitystones.tensura.gauntlet.GauntletSkin.TECH.ordinal()) { pres.add(k.id + "_"); pres.add(k.id + "_glow_"); }
+        for (String pre : pres) {
             event.register(GlowFx.model("item/gauntlet/" + pre + "base"));
             event.register(GlowFx.model("item/gauntlet/" + pre + "palm"));
             for (String f : new String[]{"soul", "reality", "space", "power"})

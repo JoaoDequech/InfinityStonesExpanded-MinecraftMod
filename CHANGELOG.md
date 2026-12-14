@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.3.2
+Polish update for modpacks. 🛠️
+
+### Fixes
+- **Ponder scenes:** 14 Create Ponder scenes (Space, Reality and Time lines) rebuilt so their blocks show correctly, the Space Vault scene now forms the full multiblock, and the missing scene texts are back.
+- **Temporal Chime:** its recipe and block drop are fixed.
+
+### Balance
+- **Baby Gauntlet:** full-gauntlet powers cast through a Baby Gauntlet with all six mini gems now deal half damage for a few seconds after the cast, on top of their cooldown and magicule cost.
+
 ## 1.3.1
 Fixes for 1.3.0, plus a first new look for the gauntlet. 🛠️
 

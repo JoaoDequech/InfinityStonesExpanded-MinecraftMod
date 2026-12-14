@@ -92,6 +92,8 @@ public final class WheelService {
                 p.displayClientMessage(Component.translatable("infinity.shard.no_magicule", (int) Math.ceil(cost)).withStyle(ChatFormatting.GRAY), true);
                 return;
             }
+            // mini gems: a full-gauntlet power hits softer; set before it fires so its own first hit counts too
+            if (Integer.bitCount(com.infinitystones.tensura.shard.ShardRules.comboMask(node)) >= 5) com.infinitystones.tensura.shard.ShardGrants.weakCast(p);
         }
         if (!AbilityMeta.isSwitch(node)) stopHold(p, null); // flipping a switch never interrupts a channel
         switch (node.activation()) {

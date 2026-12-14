@@ -63,7 +63,17 @@ public final class GauntletRenderer extends BlockEntityWithoutLevelRenderer {
         skin = holo.isEmpty() ? com.infinitystones.tensura.gauntlet.GauntletSkin.of(worn) : com.infinitystones.tensura.gauntlet.GauntletSkin.ORIGINAL;
         boolean tech = skin == com.infinitystones.tensura.gauntlet.GauntletSkin.TECH && holoBuf == null; // the Baby's hologram hand, real gems
         if (tech) holoBuf = buf;
-        try { body(pose, buf, light, overlay, holder, ctx); } finally { if (tech) holoBuf = null; skin = prev; }
+        var prevBuf = skinBuf;
+        if (fx()) { skinBuf = buf; skinAct = GauntletSkinFx.action(holder); skinMove = GauntletSkinFx.motion(holder); }
+        try { body(pose, buf, light, overlay, holder, ctx); } finally { if (tech) holoBuf = null; skin = prev; skinBuf = prevBuf; }
+    }
+
+    private static MultiBufferSource skinBuf; // set while drawing a skin with its own hand (GauntletSkinFx)
+    private static float skinAct, skinMove;
+
+    /** A skin past Tech draws its own hand, gems and life. */
+    private static boolean fx() {
+        return holo.isEmpty() && skin.ready && skin.ordinal() > com.infinitystones.tensura.gauntlet.GauntletSkin.TECH.ordinal();
     }
 
     private static void body(PoseStack pose, MultiBufferSource buf, int light, int overlay, @Nullable Player holder, ItemDisplayContext ctx) {
@@ -100,9 +110,13 @@ public final class GauntletRenderer extends BlockEntityWithoutLevelRenderer {
             else if (c != null && holo.isEmpty() && set) { // faceted stone in its socket, crown out; no gem = empty socket, no model (user 13/12)
                 pose.pushPose();
                 pose.translate(c[0], c[1], c[2] - 0.012F);
-                pose.mulPose(com.mojang.math.Axis.XP.rotationDegrees(90F));
-                if (s == Stone.MIND) pose.scale(1.25F, 0.8F, 1.25F); else pose.scale(1F, 0.75F, 1F);
-                GemMesh.draw(pose, buf, s, s == Stone.MIND ? 0.07F : 0.05F, lit ? 1F : 0F, boost);
+                float gs = s == Stone.MIND ? 0.07F : 0.05F;
+                if (!fx() || !GauntletSkinFx.gem(skin, pose, buf, s, world, time, boost, gs)) { // the skin's own stone, else the faceted one
+                    if (fx()) GauntletSkinFx.gemExtras(skin, pose, buf, s, world, time, gs);
+                    pose.mulPose(com.mojang.math.Axis.XP.rotationDegrees(90F));
+                    if (s == Stone.MIND) pose.scale(1.25F, 0.8F, 1.25F); else pose.scale(1F, 0.75F, 1F);
+                    GemMesh.draw(pose, buf, s, gs, lit ? 1F : 0F, boost);
+                }
                 pose.popPose();
             }
             if (lit && c != null) {
@@ -115,6 +129,7 @@ public final class GauntletRenderer extends BlockEntityWithoutLevelRenderer {
                     GlowFx.billboard(pose, buf, GlowFx.SHOCK_RING, world, c[0], c[1], c[2] + 0.05F, size * (2F + 7F * (1 - boost)), s.color(), boost * 0.8F * gui, time);
             }
         }
+        if (fx()) GauntletSkinFx.ambient(skin, pose, buf, world, time, skinAct, skinMove, gui);
         if (holder != null && ctx != ItemDisplayContext.GUI) GauntletAura.draw(pose, buf, holder, world);
         if (holder != null && ctx != ItemDisplayContext.GUI) snapBurst(pose, buf, holder, world, time);
         if (mask == 0b111111) {
@@ -294,8 +309,13 @@ public final class GauntletRenderer extends BlockEntityWithoutLevelRenderer {
     private static void model(PoseStack pose, VertexConsumer vc, int light, int overlay, String path) {
         // the Baby: the real gauntlet's pieces with a hologram texture (notes/tools/baby_gauntlet.py), so it stays a gauntlet
         boolean baby = holoBuf != null;
-        var m = GlowFx.baked(baby ? path.replace("item/gauntlet/", "item/gauntlet/baby_")
-                : skin.ready && skin.ordinal() > com.infinitystones.tensura.gauntlet.GauntletSkin.TECH.ordinal() ? path.replace("item/gauntlet/", "item/gauntlet/" + skin.id + "_") : path);
+        if (!baby && skinBuf != null) { // a skin's own hand (GauntletSkinFx): its pieces, a glow layer, its own see-through
+            String tail = path.substring("item/gauntlet/".length());
+            GauntletSkinFx.piece(skin, "item/gauntlet/" + skin.id + "_" + tail, "item/gauntlet/" + skin.id + "_glow_" + tail,
+                    pose, skinBuf, vc, light, overlay, GlowFx.seconds(), skinAct, skinMove);
+            return;
+        }
+        var m = GlowFx.baked(baby ? path.replace("item/gauntlet/", "item/gauntlet/baby_") : path);
         if (holoBuf == null) { GlowFx.renderModel(m, pose, vc, light, overlay, 1F, 1F, 1F, 1F); return; }
         // the see-through look stays fixed (the arm shows inside); a pulsing alpha read as two skins swapping (user 12/12).
         // The life is a slow, smooth shimmer instead: the tint drifts cyan -> pale and the detail pass glows up and down.

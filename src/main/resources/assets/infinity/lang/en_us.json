@@ -3263,5 +3263,19 @@
     "infinity.ponder.temporal_chime.header": "Redstone Pulses with the Temporal Chime",
     "infinity.ponder.temporal_chime.text_1": "The Temporal Chime needs rotational power from below (min 16 RPM) and Chronal Sand fuel.",
     "infinity.ponder.temporal_chime.text_2": "Right-click with Chronal Sand to fuel it. A Stone Socket removes the fuel cost entirely.",
-    "infinity.ponder.temporal_chime.text_3": "It emits a 2-tick redstone pulse at intervals based on RPM. Scroll to adjust the divider."
+    "infinity.ponder.temporal_chime.text_3": "It emits a 2-tick redstone pulse at intervals based on RPM. Scroll to adjust the divider.",
+    "infinity.ponder.space/fold_bulwark.text1": "The Fold Bulwark creates a protective dome powered by kinetic rotation.",
+    "infinity.ponder.space/fold_bulwark.text2": "Tier I blocks explosions and stops incoming projectiles.",
+    "infinity.ponder.space/fold_bulwark.text3": "Tier II also reduces damage taken by entities inside the dome.",
+    "infinity.ponder.space/fold_bulwark.text4": "Tier III prevents all block breaking inside the dome while active.",
+    "infinity.ponder.space/fold_bulwark.text5": "The shield respects Open Parties and Claims when enabled, and boss damage always passes through.",
+    "infinity.ponder.space/fold_bulwark.title": "Fold Bulwark",
+    "infinity.ponder.space/stellar_cartographer.text1": "The Stellar Cartographer scans for the nearest vanilla structure of a chosen type.",
+    "infinity.ponder.space/stellar_cartographer.text2": "Insert an empty Fold Card and Void Dust to begin scanning.",
+    "infinity.ponder.space/stellar_cartographer.text3": "Use the scroll to select which structure type to search for.",
+    "infinity.ponder.space/stellar_cartographer.text4": "When found, the Fold Card is engraved with the structure's location.",
+    "infinity.ponder.space/stellar_cartographer.text5": "Higher RPM increases scan radius: 16 chunks at 96 RPM, 32 chunks at 256 RPM.",
+    "infinity.ponder.space/stellar_cartographer.title": "Stellar Cartographer",
+    "infinity.ponder.space/fold_bulwark.header": "Fold Bulwark",
+    "infinity.ponder.space/stellar_cartographer.header": "Stellar Cartographer"
 }

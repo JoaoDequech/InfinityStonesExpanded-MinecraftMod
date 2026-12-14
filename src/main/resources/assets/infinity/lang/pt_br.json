@@ -3263,5 +3263,19 @@
     "infinity.ponder.temporal_chime.header": "Pulsos de Redstone com o Sino Temporal",
     "infinity.ponder.temporal_chime.text_1": "O Sino Temporal precisa de energia rotacional de baixo (min 16 RPM) e Areia Cronológica como combustível.",
     "infinity.ponder.temporal_chime.text_2": "Clique direito com Areia Cronológica para abastecê-lo. Um Soquete de Pedra remove o custo de combustível.",
-    "infinity.ponder.temporal_chime.text_3": "Ele emite um pulso de redstone de 2 ticks em intervalos baseados na RPM. Use o scroll para ajustar o divisor."
+    "infinity.ponder.temporal_chime.text_3": "Ele emite um pulso de redstone de 2 ticks em intervalos baseados na RPM. Use o scroll para ajustar o divisor.",
+    "infinity.ponder.space/fold_bulwark.text1": "O Baluarte de Dobra cria uma cúpula protetora alimentada por rotação cinética.",
+    "infinity.ponder.space/fold_bulwark.text2": "Categoria I bloqueia explosões e detém projéteis recebidos.",
+    "infinity.ponder.space/fold_bulwark.text3": "Categoria II também reduz dano recebido por entidades dentro da cúpula.",
+    "infinity.ponder.space/fold_bulwark.text4": "Categoria III impede toda quebra de blocos dentro da cúpula enquanto ativa.",
+    "infinity.ponder.space/fold_bulwark.text5": "O escudo respeita Open Parties and Claims quando ativado, e dano de chefe sempre passa.",
+    "infinity.ponder.space/fold_bulwark.title": "Baluarte de Dobra",
+    "infinity.ponder.space/stellar_cartographer.text1": "O Cartógrafo Estelar varre em busca da estrutura vanilla mais próxima do tipo escolhido.",
+    "infinity.ponder.space/stellar_cartographer.text2": "Insira um Cartão de Dobra vazio e Pó do Vazio para começar a varredura.",
+    "infinity.ponder.space/stellar_cartographer.text3": "Use o scroll para selecionar qual tipo de estrutura procurar.",
+    "infinity.ponder.space/stellar_cartographer.text4": "Quando encontrada, o Cartão de Dobra é gravado com a localização da estrutura.",
+    "infinity.ponder.space/stellar_cartographer.text5": "RPM maior aumenta o raio de varredura: 16 chunks a 96 RPM, 32 chunks a 256 RPM.",
+    "infinity.ponder.space/stellar_cartographer.title": "Cartógrafo Estelar",
+    "infinity.ponder.space/fold_bulwark.header": "Baluarte de Dobra",
+    "infinity.ponder.space/stellar_cartographer.header": "Cartógrafo Estelar"
 }

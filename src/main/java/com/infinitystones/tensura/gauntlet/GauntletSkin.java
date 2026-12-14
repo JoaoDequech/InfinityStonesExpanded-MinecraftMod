@@ -19,17 +19,17 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 /**
  * Looks of the Infinity Gauntlet (user 13/12). Visual only: the skin rides on the item (synced, so everyone sees it)
  * and changes the hand, its animations and the look of the stones set in it; a stone taken out is a plain stone again.
- * {@code ready}: its models exist; the others stay off the picker until they do.
+ * {@code ready}: on the picker. A look still being validated in the lab is ready only in a dev run (-Dinfinity.dev).
  */
 public enum GauntletSkin {
     ORIGINAL("original", true),
     TECH("tech", true),
-    CLOUD("cloud", false),
-    COSMIC("cosmic", false),
-    CRYSTAL("crystal", false),
-    FORGE("forge", false),
-    SPECTRAL("spectral", false),
-    LIVING("living", false);
+    CLOUD("cloud", Boolean.getBoolean("infinity.dev")),
+    COSMIC("cosmic", Boolean.getBoolean("infinity.dev")),
+    CRYSTAL("crystal", Boolean.getBoolean("infinity.dev")),
+    FORGE("forge", Boolean.getBoolean("infinity.dev")),
+    SPECTRAL("spectral", Boolean.getBoolean("infinity.dev")),
+    LIVING("living", Boolean.getBoolean("infinity.dev"));
 
     public final String id;
     public final boolean ready;
