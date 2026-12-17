@@ -10,9 +10,6 @@ Server performance and fixes. 🛠️
 - **Baby Gauntlet:** the mini gems set in it are drawn as mini gems again, not as full-size stones.
 - **Mini gems:** breaking a mini gem now ends what it lent right away. A channelled power stops, and a Return Pact signed through that gem is broken.
 
-### New
-- **Creation Chest + Create clipboard:** carry a Create clipboard with a schematic's material list and press **Clipboard** in the Creation Chest picker. Every listed item, in order, goes into a chest placed in front of you (two chests side by side for long lists). Whatever does not fit goes to your inventory. Needs Create; without it the button does not appear.
-
 ## 1.3.3
 Startup fix. 🛠️
 
