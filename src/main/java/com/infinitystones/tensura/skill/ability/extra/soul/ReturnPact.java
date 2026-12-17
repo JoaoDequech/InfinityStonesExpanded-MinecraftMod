@@ -74,6 +74,8 @@ public final class ReturnPact implements Ability {
         t.putFloat("yaw", p.getYRot());
         t.putFloat("pitch", p.getXRot());
         t.putLong("until", p.server.overworld().getGameTime() + DURATION);
+        UUID gem = com.infinitystones.tensura.shard.ShardGrants.castingGem();
+        if (gem != null) t.putUUID("gem", gem); // signed through a mini gem: breaking that gem breaks the pact
         Rules.data(p).put(DATA, t);
         beacon(p);
 
@@ -99,6 +101,7 @@ public final class ReturnPact implements Ability {
         CompoundTag t = Rules.data(p).getCompound(DATA);
         if (t.isEmpty()) return false;
         if (p.server.overworld().getGameTime() > t.getLong("until")) { clear(p); return false; }
+        if (t.hasUUID("gem") && !com.infinitystones.tensura.shard.ShardGrants.gemAlive(t.getUUID("gem"))) { clear(p); return false; }
         return true;
     }
 

@@ -23,7 +23,9 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
@@ -40,7 +42,7 @@ public final class CreationChest implements Ability {
     private static final String K = "infinity.extra.chest.";
     private static final int RED = 0xE22B3B, HOT = 0xFF6A78, WHITE = 0xFFE8EA;
     private static final int MAX_STACKS = 27, MENU_TIMEOUT = 20 * 90;
-    private static final int FALL = 30, ORBS = 5;
+    private static final int FALL = 30, ORBS = 5, CLIP_STACKS = 54; // a double chest
 
     private record Last(ItemStack stack, int count) {}
 
@@ -75,12 +77,33 @@ public final class CreationChest implements Ability {
     static void request(ServerPlayer p, ChestNet.Request msg) {
         Session s = SESSIONS.get(p.getUUID());
         if (s == null || s.phase != Session.MENU || s.req != null) return;
+        if (msg.count() == ChestNet.CLIPBOARD && allowed(p)) { fromClipboard(p, s); return; }
         if (msg.count() <= 0 || !allowed(p)) { s.cancel = true; return; }
         ItemStack want = ChestCatalog.resolve(p.server, msg.stack());
         if (want.isEmpty()) { Fx.bar(p, Stone.REALITY, K + "invalid"); s.cancel = true; return; }
         int count = Mth.clamp(msg.count(), 1, MAX_STACKS * Math.max(1, want.getMaxStackSize()));
         s.req = new Last(want, count);
         LAST.put(p.getUUID(), s.req);
+    }
+
+    /** A Create clipboard's material list: every item, in order, into a chest placed where the hologram stands. */
+    private static void fromClipboard(ServerPlayer p, Session s) {
+        ItemStack board = net.neoforged.fml.ModList.get().isLoaded("create")
+                ? com.infinitystones.tensura.compat.create.ClipboardList.find(p) : ItemStack.EMPTY;
+        List<ItemStack> listed = board.isEmpty() ? List.of() : com.infinitystones.tensura.compat.create.ClipboardList.read(board);
+        List<ItemStack> batch = new ArrayList<>();
+        int missing = 0;
+        for (ItemStack e : listed) {
+            ItemStack want = ChestCatalog.resolve(p.server, e.copyWithCount(1));
+            if (want.isEmpty()) { missing++; continue; }
+            int left = e.getCount(), max = Math.max(1, want.getMaxStackSize());
+            while (left > 0 && batch.size() < CLIP_STACKS) { int c = Math.min(left, max); batch.add(want.copyWithCount(c)); left -= c; }
+            if (left > 0) missing++;
+        }
+        if (batch.isEmpty()) { Fx.bar(p, Stone.REALITY, K + "clipboard_none"); s.cancel = true; return; }
+        s.batch = batch;
+        s.missing = missing;
+        s.req = new Last(board.copyWithCount(1), Math.min(batch.size(), ORBS)); // not kept as "last": the repeat stays a normal request
     }
 
     private static boolean allowed(ServerPlayer p) {
@@ -104,6 +127,8 @@ public final class CreationChest implements Ability {
         int phase = SPAWN, menuAt, deliverAt, foldAt;
         boolean cancel, folded;
         volatile Last req;
+        List<ItemStack> batch;
+        int missing;
 
         Session(ServerPlayer p, Last direct) {
             this.owner = p.getUUID();
@@ -261,6 +286,11 @@ public final class CreationChest implements Ability {
         }
 
         private void grant(ServerPlayer p, int age) {
+            if (batch != null) {
+                if (allowed(p)) fillChests(p);
+                fold(age);
+                return;
+            }
             if (allowed(p)) {
                 ItemStack base = req.stack;
                 int left = req.count, max = Math.max(1, base.getMaxStackSize());
@@ -289,6 +319,61 @@ public final class CreationChest implements Ability {
                 Fx.sound(level, at, SoundEvents.EXPERIENCE_ORB_PICKUP, 0.4F, 1.3F);
             }
             fold(age);
+        }
+
+        /** One chest (two side by side past 27 stacks) facing the player; what cannot be placed goes to the player. */
+        private void fillChests(ServerPlayer p) {
+            net.minecraft.core.Direction face = net.minecraft.core.Direction.fromYRot(yaw);
+            BlockPos a = BlockPos.containing(pos.x, pos.y - 0.5, pos.z);
+            BlockPos b = a.relative(face.getCounterClockWise());
+            boolean two = batch.size() > 27 && canPlace(p, a) && canPlace(p, b);
+            List<ItemStack> rest = new ArrayList<>(batch);
+            if (two) {
+                put(a, chest(face, net.minecraft.world.level.block.state.properties.ChestType.RIGHT), rest); // RIGHT holds the first 27 slots
+                put(b, chest(face, net.minecraft.world.level.block.state.properties.ChestType.LEFT), rest);
+            } else if (canPlace(p, a)) put(a, chest(face, net.minecraft.world.level.block.state.properties.ChestType.SINGLE), rest);
+            int stacks = batch.size() - rest.size();
+            boolean dropped = false;
+            for (ItemStack st : rest) {
+                p.getInventory().add(st);
+                if (!st.isEmpty()) {
+                    ItemEntity it = new ItemEntity(level, p.getX(), p.getY() + 0.3, p.getZ(), st);
+                    it.setTarget(owner);
+                    level.addFreshEntity(it);
+                    dropped = true;
+                }
+            }
+            p.containerMenu.broadcastChanges();
+            Fx.bar(p, Stone.REALITY, K + "clipboard_given", stacks, batch.size() - stacks);
+            if (missing > 0) Fx.barGray(p, K + "clipboard_missing", missing);
+            else if (dropped) Fx.barGray(p, K + "overflow");
+            FxNet.flare(level, pos.add(0, 0.5, 0), 1.6F, WHITE, 10);
+            Fx.sound(level, pos, SoundEvents.AMETHYST_BLOCK_CHIME, 0.6F, 1.2F);
+        }
+
+        private static net.minecraft.world.level.block.state.BlockState chest(net.minecraft.core.Direction face,
+                                                                              net.minecraft.world.level.block.state.properties.ChestType type) {
+            return net.minecraft.world.level.block.Blocks.CHEST.defaultBlockState()
+                    .setValue(net.minecraft.world.level.block.ChestBlock.FACING, face)
+                    .setValue(net.minecraft.world.level.block.ChestBlock.TYPE, type);
+        }
+
+        /** Free spot the player may build on (spawn protection, claim mods through the place event, Open Parties and Claims). */
+        private boolean canPlace(ServerPlayer p, BlockPos bp) {
+            if (!level.getBlockState(bp).canBeReplaced() || !level.getFluidState(bp).isEmpty() || !p.mayBuild() || !level.mayInteract(p, bp)) return false;
+            if (!com.infinitystones.tensura.compat.ClaimsCompat.canModify(p.getUUID(), level, bp)) return false;
+            var snap = net.neoforged.neoforge.common.util.BlockSnapshot.create(level.dimension(), level, bp);
+            level.setBlock(bp, net.minecraft.world.level.block.Blocks.CHEST.defaultBlockState(), 2);
+            boolean denied = net.neoforged.neoforge.event.EventHooks.onBlockPlace(p, snap, net.minecraft.core.Direction.UP);
+            snap.restore(2);
+            return !denied;
+        }
+
+        private void put(BlockPos bp, net.minecraft.world.level.block.state.BlockState state, List<ItemStack> rest) {
+            level.setBlock(bp, state, 3);
+            if (!(level.getBlockEntity(bp) instanceof net.minecraft.world.level.block.entity.ChestBlockEntity box)) return;
+            for (int i = 0; i < box.getContainerSize() && !rest.isEmpty(); i++) box.setItem(i, rest.remove(0));
+            box.setChanged();
         }
 
         @Override

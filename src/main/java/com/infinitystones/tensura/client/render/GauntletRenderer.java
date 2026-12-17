@@ -245,12 +245,16 @@ public final class GauntletRenderer extends BlockEntityWithoutLevelRenderer {
     public static void miniGem(PoseStack pose, MultiBufferSource buf, Stone s, float[] c, float dz, float depth) {
         // thick (the sprite's own pixel edges become its sides) and half sunk in the socket: a flat sheet read as a
         // card sticking out of the hand from the side (user 12/12)
-        // the real gauntlet's faceted mesh, smaller: the stretched item sprite showed its pixel edges as striped bars (user 13/12)
+        // the mini gem's own model (user 16/12: the faceted big-gem mesh made them look like normal stones). Its
+        // thickness follows its size: stretched deep, the sprite's pixel edges read as striped bars (user 13/12).
+        float k = s == Stone.MIND ? 0.1F : 0.075F; // the size of the real stone in that socket
         pose.pushPose();
         pose.translate(c[0], c[1], c[2] + dz); // sunk in the socket (user 12/12: "menos flutuando")
-        pose.mulPose(com.mojang.math.Axis.XP.rotationDegrees(90F));
-        pose.scale(1F, 0.75F * depth / 0.22F, 1F); // depth keeps its old meaning: deeper set = flatter crown
-        GemMesh.draw(pose, buf, s, s == Stone.MIND ? 0.05F : 0.036F, 1F, 0F);
+        pose.scale(k, k, Math.min(depth, k * 0.6F));
+        pose.translate(-0.5F, -0.5F, -0.5F);
+        // the item sheet's translucent pass: the one shader packs keep in the first-person hand
+        GlowFx.renderModel(GlowFx.baked("item/mini_joia/" + s.key + "_0"), pose, buf.getBuffer(Sheets.translucentItemSheet()),
+                GlowFx.FULL, net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY, 1F, 1F, 1F, 1F);
         pose.popPose();
     }
 

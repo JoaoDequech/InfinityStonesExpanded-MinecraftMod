@@ -142,6 +142,21 @@ public final class ShardGrants {
         return s.boundTo == null ? s.creator.equals(player) : s.boundTo.equals(player);
     }
 
+    private static UUID casting;
+
+    /** The gem lending the power being cast right now (null when the caster owns it): what it leaves behind dies with that gem. */
+    public static UUID castingGem() { return casting; }
+
+    public static void casting(UUID gem) { casting = gem; }
+
+    public static UUID lender(Player p, Stone stone, String nodeId) {
+        for (Held h : carried(p)) if (h.stone == stone && h.powers.contains(nodeId)) return h.shard.id;
+        return null;
+    }
+
+    /** False once the gem is destroyed or spent. */
+    public static boolean gemAlive(UUID gem) { return ShardRegistry.live(gem) != null; }
+
     public static boolean grants(Player p, Stone stone, String nodeId) {
         for (Held h : carried(p)) if (h.stone == stone && h.powers.contains(nodeId)) return true;
         return false;

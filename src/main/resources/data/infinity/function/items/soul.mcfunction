@@ -1,5 +1,5 @@
-# one NBT scan, distance-limited to players, tag the matches
-execute as @a at @s run tag @e[type=item,distance=..8,nbt={Item:{id:"infinity:soul_stone"}}] add soul_stone_found
+# one item test, distance-limited to players, tag the matches
+execute as @a at @s as @e[type=item,distance=..8] if items entity @s contents infinity:soul_stone run tag @s add soul_stone_found
 
 # act on the tag from here on -- no more NBT comparisons
 execute as @e[tag=soul_stone_found] at @s run summon armor_stand ~ ~ ~ {DisabledSlots:4144959,ShowArms:1b,Invisible:1b,NoBasePlate:1b,Small:1b,Invulnerable:1b,Tags:["soul_stone_ground"],Passengers:[{id:"minecraft:interaction",width:0.4f,height:-0.7f,Tags:["soul_stone_ground_interaction"]}]}

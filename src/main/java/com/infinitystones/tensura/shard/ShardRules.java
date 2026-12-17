@@ -75,9 +75,11 @@ public final class ShardRules {
 
     /** deep: a gem made with the creator's hidden tier may carry upper powers too. */
     public static boolean shardable(StoneTree.Node n, boolean deep) {
-        if (n == null || EXCLUDED.contains(n.modeId()) || !n.inBar()) return false;
+        if (n == null || !n.inBar()) return false;
         if (n.upper() && !deep) return false;   // upper tier is earned per player, lent only by a deep gem
-        if (n.activation() != StoneTree.Activation.PRESS && n.activation() != StoneTree.Activation.HOLD) return false;
+        // a deep gem lends EVERY power of its stone (user 16/12: flight, time skip...), switches and their on/off pairs included
+        if (!deep && EXCLUDED.contains(n.modeId())) return false;
+        if (!deep && n.activation() != StoneTree.Activation.PRESS && n.activation() != StoneTree.Activation.HOLD) return false;
         if (com.infinitystones.tensura.skill.GauntletStones.isGauntletPower(n)) return false;
         for (String r : n.requiresPowers()) {
             Stone other = Stone.byOriginalPower(r);

@@ -127,17 +127,20 @@ public final class NodeEffects {
         boolean[] learnedStone = new boolean[stones.length];
         boolean anyLearned = false;
         for (Stone stone : stones) anyLearned |= learnedStone[stone.ordinal()] = StoneProgress.learned(p, stone);
-        if (!anyLearned && running.isEmpty()) return;
+        boolean gems = !com.infinitystones.tensura.shard.ShardGrants.carried(p).isEmpty();
+        if (!anyLearned && !gems && running.isEmpty()) return;
         Set<Stone> held = StoneProgress.heldStones(p);
         for (Stone stone : stones) {
             boolean learned = learnedStone[stone.ordinal()];
             boolean carried = learned && held.contains(stone) && p.isAlive();
             for (StoneTree.Node node : StoneTree.of(stone).nodes.values()) {
                 if (node.upper() && StoneTier.hidden(p, node)) clearSwitch(p, node);
+                // a switch lent by a mini gem runs only while that gem lends it: the gem breaks, the switch stops
+                boolean lent = gems && p.isAlive() && com.infinitystones.tensura.shard.ShardGrants.grants(p, stone, node.id());
                 boolean wants = switch (node.activation()) {
-                    case PASSIVE -> carried && (!node.isPassiveToggle() || isToggled(p, node))
-                            && StoneProgress.isUnlocked(p, stone, node.id(), held);
-                    case TOGGLE -> carried && isToggled(p, node) && StoneProgress.isUnlocked(p, stone, node.id(), held);
+                    case PASSIVE -> (carried && StoneProgress.isUnlocked(p, stone, node.id(), held) || lent)
+                            && (!node.isPassiveToggle() || isToggled(p, node));
+                    case TOGGLE -> isToggled(p, node) && (carried && StoneProgress.isUnlocked(p, stone, node.id(), held) || lent);
                     default -> false;
                 };
                 String key = node.modeId();

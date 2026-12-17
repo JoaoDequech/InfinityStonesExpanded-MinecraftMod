@@ -32,6 +32,9 @@ public final class ChestNet {
     }
 
     /** The chosen item (components as the client knows them: the server re-checks them) and how many. count 0 = cancel. */
+    /** Request count meaning "everything on the Create clipboard I carry". */
+    public static final int CLIPBOARD = -1;
+
     public record Request(ItemStack stack, int count) implements CustomPacketPayload {
         public static final Type<Request> TYPE = new Type<>(InfinityStones.id("extra_chest_request"));
         public static final StreamCodec<RegistryFriendlyByteBuf, Request> CODEC = StreamCodec.composite(

@@ -100,6 +100,8 @@ public final class CreationChestScreen extends Screen {
         buttons.add(new Btn(px + 8 + 20 + 34 + 8, bottom + 50, 16, 16, Component.literal("+"), () -> setQty(qty() + step())));
         int cw = 78;
         buttons.add(new Btn(px + pw - 8 - cw, bottom + 50, cw, 18, Component.translatable(K + "create"), this::create));
+        if (carriesClipboard()) // Create: a schematic's material list fills a chest, all items in order
+            buttons.add(new Btn(px + pw - 8 - cw - 4 - 70, bottom + 50, 70, 18, Component.translatable(K + "clipboard"), this::fromClipboard));
 
         if (selected.isEmpty() && !lastStack.isEmpty()) {
             selected = lastStack.copyWithCount(1);
@@ -162,6 +164,23 @@ public final class CreationChestScreen extends Screen {
     }
 
     // ------------------------------------------------------------------ actions
+
+    private static boolean carriesClipboard() {
+        var pl = Minecraft.getInstance().player;
+        if (pl == null || !net.neoforged.fml.ModList.get().isLoaded("create")) return false;
+        net.minecraft.resources.ResourceLocation id = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("create", "clipboard");
+        for (int i = 0; i < pl.getInventory().getContainerSize(); i++)
+            if (net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(pl.getInventory().getItem(i).getItem()).equals(id)) return true;
+        return false;
+    }
+
+    private void fromClipboard() {
+        if (sent) return;
+        sent = true;
+        PacketDistributor.sendToServer(new ChestNet.Request(ItemStack.EMPTY, ChestNet.CLIPBOARD));
+        click(1.2F);
+        onClose();
+    }
 
     private void create() {
         if (selected.isEmpty() || sent) return;

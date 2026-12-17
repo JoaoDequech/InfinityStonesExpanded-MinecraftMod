@@ -96,6 +96,8 @@ public final class WheelService {
             if (Integer.bitCount(com.infinitystones.tensura.shard.ShardRules.comboMask(node)) >= 5) com.infinitystones.tensura.shard.ShardGrants.weakCast(p);
         }
         if (!AbilityMeta.isSwitch(node)) stopHold(p, null); // flipping a switch never interrupts a channel
+        com.infinitystones.tensura.shard.ShardGrants.casting(borrowed ? com.infinitystones.tensura.shard.ShardGrants.lender(p, stone, node.id()) : null);
+        try {
         switch (node.activation()) {
             case PASSIVE -> { NodeEffects.use(p, node, false); castFx(p, stone); pose(p, node); }
             case PRESS, TOGGLE -> {
@@ -116,6 +118,7 @@ public final class WheelService {
                 HOLD_TICKS.put(p.getUUID(), 0);
             }
         }
+        } finally { com.infinitystones.tensura.shard.ShardGrants.casting(null); }
         sync(p, true);
         com.infinitystones.tensura.shard.ShardNet.syncWheel(p, true);
     }
@@ -292,7 +295,8 @@ public final class WheelService {
         StoneTree.Node held = HOLDING.get(p.getUUID());
         if (held != null) {
             int t = HOLD_TICKS.merge(p.getUUID(), 1, Integer::sum);
-            if (!held.stone().isHeldBy(p) || !p.isAlive()) stopHold(p, held);
+            if (!held.stone().isHeldBy(p) || !p.isAlive()
+                    || !com.infinitystones.tensura.skill.StoneProgress.isUnlocked(p, held.stone(), held.id())) stopHold(p, held);
             else NodeEffects.holdTick(p, held, t);
         }
         if (p.tickCount % 10 == 0) sync(p, false);

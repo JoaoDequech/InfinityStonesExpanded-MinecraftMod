@@ -1,72 +1,72 @@
-execute in minecraft:overworld as @p[nbt={Inventory:[{Slot:0b,id:"minecraft:map",components:{"minecraft:custom_data":{norsemap:1b}}}]}] run item modify entity @s hotbar.0 infinity:norse_map
-execute in minecraft:overworld as @p[nbt={Inventory:[{Slot:0b,id:"minecraft:map",components:{"minecraft:custom_data":{norsemap:1b}}}]}] run item modify entity @s hotbar.0 infinity:rename_map_norse
-execute in minecraft:overworld as @p[nbt={Inventory:[{Slot:1b,id:"minecraft:map",components:{"minecraft:custom_data":{norsemap:1b}}}]}] run item modify entity @s hotbar.1 infinity:norse_map
-execute in minecraft:overworld as @p[nbt={Inventory:[{Slot:1b,id:"minecraft:map",components:{"minecraft:custom_data":{norsemap:1b}}}]}] run item modify entity @s hotbar.1 infinity:rename_map_norse
-execute in minecraft:overworld as @p[nbt={Inventory:[{Slot:2b,id:"minecraft:map",components:{"minecraft:custom_data":{norsemap:1b}}}]}] run item modify entity @s hotbar.2 infinity:norse_map
-execute in minecraft:overworld as @p[nbt={Inventory:[{Slot:2b,id:"minecraft:map",components:{"minecraft:custom_data":{norsemap:1b}}}]}] run item modify entity @s hotbar.2 infinity:rename_map_norse
-execute in minecraft:overworld as @p[nbt={Inventory:[{Slot:3b,id:"minecraft:map",components:{"minecraft:custom_data":{norsemap:1b}}}]}] run item modify entity @s hotbar.3 infinity:norse_map
-execute in minecraft:overworld as @p[nbt={Inventory:[{Slot:3b,id:"minecraft:map",components:{"minecraft:custom_data":{norsemap:1b}}}]}] run item modify entity @s hotbar.3 infinity:rename_map_norse
-execute in minecraft:overworld as @p[nbt={Inventory:[{Slot:4b,id:"minecraft:map",components:{"minecraft:custom_data":{norsemap:1b}}}]}] run item modify entity @s hotbar.4 infinity:norse_map
-execute in minecraft:overworld as @p[nbt={Inventory:[{Slot:4b,id:"minecraft:map",components:{"minecraft:custom_data":{norsemap:1b}}}]}] run item modify entity @s hotbar.4 infinity:rename_map_norse
-execute in minecraft:overworld as @p[nbt={Inventory:[{Slot:5b,id:"minecraft:map",components:{"minecraft:custom_data":{norsemap:1b}}}]}] run item modify entity @s hotbar.5 infinity:norse_map
-execute in minecraft:overworld as @p[nbt={Inventory:[{Slot:5b,id:"minecraft:map",components:{"minecraft:custom_data":{norsemap:1b}}}]}] run item modify entity @s hotbar.5 infinity:rename_map_norse
-execute in minecraft:overworld as @p[nbt={Inventory:[{Slot:6b,id:"minecraft:map",components:{"minecraft:custom_data":{norsemap:1b}}}]}] run item modify entity @s hotbar.6 infinity:norse_map
-execute in minecraft:overworld as @p[nbt={Inventory:[{Slot:6b,id:"minecraft:map",components:{"minecraft:custom_data":{norsemap:1b}}}]}] run item modify entity @s hotbar.6 infinity:rename_map_norse
-execute in minecraft:overworld as @p[nbt={Inventory:[{Slot:7b,id:"minecraft:map",components:{"minecraft:custom_data":{norsemap:1b}}}]}] run item modify entity @s hotbar.7 infinity:norse_map
-execute in minecraft:overworld as @p[nbt={Inventory:[{Slot:7b,id:"minecraft:map",components:{"minecraft:custom_data":{norsemap:1b}}}]}] run item modify entity @s hotbar.7 infinity:rename_map_norse
-execute in minecraft:overworld as @p[nbt={Inventory:[{Slot:8b,id:"minecraft:map",components:{"minecraft:custom_data":{norsemap:1b}}}]}] run item modify entity @s hotbar.8 infinity:norse_map
-execute in minecraft:overworld as @p[nbt={Inventory:[{Slot:8b,id:"minecraft:map",components:{"minecraft:custom_data":{norsemap:1b}}}]}] run item modify entity @s hotbar.8 infinity:rename_map_norse
-execute in minecraft:overworld as @p[nbt={Inventory:[{Slot:9b,id:"minecraft:map",components:{"minecraft:custom_data":{norsemap:1b}}}]}] run item modify entity @s inventory.0 infinity:norse_map
-execute in minecraft:overworld as @p[nbt={Inventory:[{Slot:9b,id:"minecraft:map",components:{"minecraft:custom_data":{norsemap:1b}}}]}] run item modify entity @s inventory.0 infinity:rename_map_norse
-execute in minecraft:overworld as @p[nbt={Inventory:[{Slot:10b,id:"minecraft:map",components:{"minecraft:custom_data":{norsemap:1b}}}]}] run item modify entity @s inventory.1 infinity:norse_map
-execute in minecraft:overworld as @p[nbt={Inventory:[{Slot:10b,id:"minecraft:map",components:{"minecraft:custom_data":{norsemap:1b}}}]}] run item modify entity @s inventory.1 infinity:rename_map_norse
-execute in minecraft:overworld as @p[nbt={Inventory:[{Slot:11b,id:"minecraft:map",components:{"minecraft:custom_data":{norsemap:1b}}}]}] run item modify entity @s inventory.2 infinity:norse_map
-execute in minecraft:overworld as @p[nbt={Inventory:[{Slot:11b,id:"minecraft:map",components:{"minecraft:custom_data":{norsemap:1b}}}]}] run item modify entity @s inventory.2 infinity:rename_map_norse
-execute in minecraft:overworld as @p[nbt={Inventory:[{Slot:12b,id:"minecraft:map",components:{"minecraft:custom_data":{norsemap:1b}}}]}] run item modify entity @s inventory.3 infinity:norse_map
-execute in minecraft:overworld as @p[nbt={Inventory:[{Slot:12b,id:"minecraft:map",components:{"minecraft:custom_data":{norsemap:1b}}}]}] run item modify entity @s inventory.3 infinity:rename_map_norse
-execute in minecraft:overworld as @p[nbt={Inventory:[{Slot:13b,id:"minecraft:map",components:{"minecraft:custom_data":{norsemap:1b}}}]}] run item modify entity @s inventory.4 infinity:norse_map
-execute in minecraft:overworld as @p[nbt={Inventory:[{Slot:13b,id:"minecraft:map",components:{"minecraft:custom_data":{norsemap:1b}}}]}] run item modify entity @s inventory.4 infinity:rename_map_norse
-execute in minecraft:overworld as @p[nbt={Inventory:[{Slot:14b,id:"minecraft:map",components:{"minecraft:custom_data":{norsemap:1b}}}]}] run item modify entity @s inventory.5 infinity:norse_map
-execute in minecraft:overworld as @p[nbt={Inventory:[{Slot:14b,id:"minecraft:map",components:{"minecraft:custom_data":{norsemap:1b}}}]}] run item modify entity @s inventory.5 infinity:rename_map_norse
-execute in minecraft:overworld as @p[nbt={Inventory:[{Slot:15b,id:"minecraft:map",components:{"minecraft:custom_data":{norsemap:1b}}}]}] run item modify entity @s inventory.6 infinity:norse_map
-execute in minecraft:overworld as @p[nbt={Inventory:[{Slot:15b,id:"minecraft:map",components:{"minecraft:custom_data":{norsemap:1b}}}]}] run item modify entity @s inventory.6 infinity:rename_map_norse
-execute in minecraft:overworld as @p[nbt={Inventory:[{Slot:16b,id:"minecraft:map",components:{"minecraft:custom_data":{norsemap:1b}}}]}] run item modify entity @s inventory.7 infinity:norse_map
-execute in minecraft:overworld as @p[nbt={Inventory:[{Slot:16b,id:"minecraft:map",components:{"minecraft:custom_data":{norsemap:1b}}}]}] run item modify entity @s inventory.7 infinity:rename_map_norse
-execute in minecraft:overworld as @p[nbt={Inventory:[{Slot:17b,id:"minecraft:map",components:{"minecraft:custom_data":{norsemap:1b}}}]}] run item modify entity @s inventory.8 infinity:norse_map
-execute in minecraft:overworld as @p[nbt={Inventory:[{Slot:17b,id:"minecraft:map",components:{"minecraft:custom_data":{norsemap:1b}}}]}] run item modify entity @s inventory.8 infinity:rename_map_norse
-execute in minecraft:overworld as @p[nbt={Inventory:[{Slot:18b,id:"minecraft:map",components:{"minecraft:custom_data":{norsemap:1b}}}]}] run item modify entity @s inventory.9 infinity:norse_map
-execute in minecraft:overworld as @p[nbt={Inventory:[{Slot:18b,id:"minecraft:map",components:{"minecraft:custom_data":{norsemap:1b}}}]}] run item modify entity @s inventory.9 infinity:rename_map_norse
-execute in minecraft:overworld as @p[nbt={Inventory:[{Slot:19b,id:"minecraft:map",components:{"minecraft:custom_data":{norsemap:1b}}}]}] run item modify entity @s inventory.10 infinity:norse_map
-execute in minecraft:overworld as @p[nbt={Inventory:[{Slot:19b,id:"minecraft:map",components:{"minecraft:custom_data":{norsemap:1b}}}]}] run item modify entity @s inventory.10 infinity:rename_map_norse
-execute in minecraft:overworld as @p[nbt={Inventory:[{Slot:20b,id:"minecraft:map",components:{"minecraft:custom_data":{norsemap:1b}}}]}] run item modify entity @s inventory.11 infinity:norse_map
-execute in minecraft:overworld as @p[nbt={Inventory:[{Slot:20b,id:"minecraft:map",components:{"minecraft:custom_data":{norsemap:1b}}}]}] run item modify entity @s inventory.11 infinity:rename_map_norse
-execute in minecraft:overworld as @p[nbt={Inventory:[{Slot:21b,id:"minecraft:map",components:{"minecraft:custom_data":{norsemap:1b}}}]}] run item modify entity @s inventory.12 infinity:norse_map
-execute in minecraft:overworld as @p[nbt={Inventory:[{Slot:21b,id:"minecraft:map",components:{"minecraft:custom_data":{norsemap:1b}}}]}] run item modify entity @s inventory.12 infinity:rename_map_norse
-execute in minecraft:overworld as @p[nbt={Inventory:[{Slot:22b,id:"minecraft:map",components:{"minecraft:custom_data":{norsemap:1b}}}]}] run item modify entity @s inventory.13 infinity:norse_map
-execute in minecraft:overworld as @p[nbt={Inventory:[{Slot:22b,id:"minecraft:map",components:{"minecraft:custom_data":{norsemap:1b}}}]}] run item modify entity @s inventory.13 infinity:rename_map_norse
-execute in minecraft:overworld as @p[nbt={Inventory:[{Slot:23b,id:"minecraft:map",components:{"minecraft:custom_data":{norsemap:1b}}}]}] run item modify entity @s inventory.14 infinity:norse_map
-execute in minecraft:overworld as @p[nbt={Inventory:[{Slot:23b,id:"minecraft:map",components:{"minecraft:custom_data":{norsemap:1b}}}]}] run item modify entity @s inventory.14 infinity:rename_map_norse
-execute in minecraft:overworld as @p[nbt={Inventory:[{Slot:24b,id:"minecraft:map",components:{"minecraft:custom_data":{norsemap:1b}}}]}] run item modify entity @s inventory.15 infinity:norse_map
-execute in minecraft:overworld as @p[nbt={Inventory:[{Slot:24b,id:"minecraft:map",components:{"minecraft:custom_data":{norsemap:1b}}}]}] run item modify entity @s inventory.15 infinity:rename_map_norse
-execute in minecraft:overworld as @p[nbt={Inventory:[{Slot:25b,id:"minecraft:map",components:{"minecraft:custom_data":{norsemap:1b}}}]}] run item modify entity @s inventory.16 infinity:norse_map
-execute in minecraft:overworld as @p[nbt={Inventory:[{Slot:25b,id:"minecraft:map",components:{"minecraft:custom_data":{norsemap:1b}}}]}] run item modify entity @s inventory.16 infinity:rename_map_norse
-execute in minecraft:overworld as @p[nbt={Inventory:[{Slot:26b,id:"minecraft:map",components:{"minecraft:custom_data":{norsemap:1b}}}]}] run item modify entity @s inventory.17 infinity:norse_map
-execute in minecraft:overworld as @p[nbt={Inventory:[{Slot:26b,id:"minecraft:map",components:{"minecraft:custom_data":{norsemap:1b}}}]}] run item modify entity @s inventory.17 infinity:rename_map_norse
-execute in minecraft:overworld as @p[nbt={Inventory:[{Slot:27b,id:"minecraft:map",components:{"minecraft:custom_data":{norsemap:1b}}}]}] run item modify entity @s inventory.18 infinity:norse_map
-execute in minecraft:overworld as @p[nbt={Inventory:[{Slot:27b,id:"minecraft:map",components:{"minecraft:custom_data":{norsemap:1b}}}]}] run item modify entity @s inventory.18 infinity:rename_map_norse
-execute in minecraft:overworld as @p[nbt={Inventory:[{Slot:28b,id:"minecraft:map",components:{"minecraft:custom_data":{norsemap:1b}}}]}] run item modify entity @s inventory.19 infinity:norse_map
-execute in minecraft:overworld as @p[nbt={Inventory:[{Slot:28b,id:"minecraft:map",components:{"minecraft:custom_data":{norsemap:1b}}}]}] run item modify entity @s inventory.19 infinity:rename_map_norse
-execute in minecraft:overworld as @p[nbt={Inventory:[{Slot:29b,id:"minecraft:map",components:{"minecraft:custom_data":{norsemap:1b}}}]}] run item modify entity @s inventory.20 infinity:norse_map
-execute in minecraft:overworld as @p[nbt={Inventory:[{Slot:29b,id:"minecraft:map",components:{"minecraft:custom_data":{norsemap:1b}}}]}] run item modify entity @s inventory.20 infinity:rename_map_norse
-execute in minecraft:overworld as @p[nbt={Inventory:[{Slot:30b,id:"minecraft:map",components:{"minecraft:custom_data":{norsemap:1b}}}]}] run item modify entity @s inventory.21 infinity:norse_map
-execute in minecraft:overworld as @p[nbt={Inventory:[{Slot:30b,id:"minecraft:map",components:{"minecraft:custom_data":{norsemap:1b}}}]}] run item modify entity @s inventory.21 infinity:rename_map_norse
-execute in minecraft:overworld as @p[nbt={Inventory:[{Slot:31b,id:"minecraft:map",components:{"minecraft:custom_data":{norsemap:1b}}}]}] run item modify entity @s inventory.22 infinity:norse_map
-execute in minecraft:overworld as @p[nbt={Inventory:[{Slot:31b,id:"minecraft:map",components:{"minecraft:custom_data":{norsemap:1b}}}]}] run item modify entity @s inventory.22 infinity:rename_map_norse
-execute in minecraft:overworld as @p[nbt={Inventory:[{Slot:32b,id:"minecraft:map",components:{"minecraft:custom_data":{norsemap:1b}}}]}] run item modify entity @s inventory.23 infinity:norse_map
-execute in minecraft:overworld as @p[nbt={Inventory:[{Slot:32b,id:"minecraft:map",components:{"minecraft:custom_data":{norsemap:1b}}}]}] run item modify entity @s inventory.23 infinity:rename_map_norse
-execute in minecraft:overworld as @p[nbt={Inventory:[{Slot:33b,id:"minecraft:map",components:{"minecraft:custom_data":{norsemap:1b}}}]}] run item modify entity @s inventory.24 infinity:norse_map
-execute in minecraft:overworld as @p[nbt={Inventory:[{Slot:33b,id:"minecraft:map",components:{"minecraft:custom_data":{norsemap:1b}}}]}] run item modify entity @s inventory.24 infinity:rename_map_norse
-execute in minecraft:overworld as @p[nbt={Inventory:[{Slot:34b,id:"minecraft:map",components:{"minecraft:custom_data":{norsemap:1b}}}]}] run item modify entity @s inventory.25 infinity:norse_map
-execute in minecraft:overworld as @p[nbt={Inventory:[{Slot:34b,id:"minecraft:map",components:{"minecraft:custom_data":{norsemap:1b}}}]}] run item modify entity @s inventory.25 infinity:rename_map_norse
-execute in minecraft:overworld as @p[nbt={Inventory:[{Slot:35b,id:"minecraft:map",components:{"minecraft:custom_data":{norsemap:1b}}}]}] run item modify entity @s inventory.26 infinity:norse_map
-execute in minecraft:overworld as @p[nbt={Inventory:[{Slot:35b,id:"minecraft:map",components:{"minecraft:custom_data":{norsemap:1b}}}]}] run item modify entity @s inventory.26 infinity:rename_map_norse
+execute in minecraft:overworld as @a if items entity @s hotbar.0 minecraft:map[minecraft:custom_data~{norsemap:1b}] run item modify entity @s hotbar.0 infinity:norse_map
+execute in minecraft:overworld as @a if items entity @s hotbar.0 minecraft:map[minecraft:custom_data~{norsemap:1b}] run item modify entity @s hotbar.0 infinity:rename_map_norse
+execute in minecraft:overworld as @a if items entity @s hotbar.1 minecraft:map[minecraft:custom_data~{norsemap:1b}] run item modify entity @s hotbar.1 infinity:norse_map
+execute in minecraft:overworld as @a if items entity @s hotbar.1 minecraft:map[minecraft:custom_data~{norsemap:1b}] run item modify entity @s hotbar.1 infinity:rename_map_norse
+execute in minecraft:overworld as @a if items entity @s hotbar.2 minecraft:map[minecraft:custom_data~{norsemap:1b}] run item modify entity @s hotbar.2 infinity:norse_map
+execute in minecraft:overworld as @a if items entity @s hotbar.2 minecraft:map[minecraft:custom_data~{norsemap:1b}] run item modify entity @s hotbar.2 infinity:rename_map_norse
+execute in minecraft:overworld as @a if items entity @s hotbar.3 minecraft:map[minecraft:custom_data~{norsemap:1b}] run item modify entity @s hotbar.3 infinity:norse_map
+execute in minecraft:overworld as @a if items entity @s hotbar.3 minecraft:map[minecraft:custom_data~{norsemap:1b}] run item modify entity @s hotbar.3 infinity:rename_map_norse
+execute in minecraft:overworld as @a if items entity @s hotbar.4 minecraft:map[minecraft:custom_data~{norsemap:1b}] run item modify entity @s hotbar.4 infinity:norse_map
+execute in minecraft:overworld as @a if items entity @s hotbar.4 minecraft:map[minecraft:custom_data~{norsemap:1b}] run item modify entity @s hotbar.4 infinity:rename_map_norse
+execute in minecraft:overworld as @a if items entity @s hotbar.5 minecraft:map[minecraft:custom_data~{norsemap:1b}] run item modify entity @s hotbar.5 infinity:norse_map
+execute in minecraft:overworld as @a if items entity @s hotbar.5 minecraft:map[minecraft:custom_data~{norsemap:1b}] run item modify entity @s hotbar.5 infinity:rename_map_norse
+execute in minecraft:overworld as @a if items entity @s hotbar.6 minecraft:map[minecraft:custom_data~{norsemap:1b}] run item modify entity @s hotbar.6 infinity:norse_map
+execute in minecraft:overworld as @a if items entity @s hotbar.6 minecraft:map[minecraft:custom_data~{norsemap:1b}] run item modify entity @s hotbar.6 infinity:rename_map_norse
+execute in minecraft:overworld as @a if items entity @s hotbar.7 minecraft:map[minecraft:custom_data~{norsemap:1b}] run item modify entity @s hotbar.7 infinity:norse_map
+execute in minecraft:overworld as @a if items entity @s hotbar.7 minecraft:map[minecraft:custom_data~{norsemap:1b}] run item modify entity @s hotbar.7 infinity:rename_map_norse
+execute in minecraft:overworld as @a if items entity @s hotbar.8 minecraft:map[minecraft:custom_data~{norsemap:1b}] run item modify entity @s hotbar.8 infinity:norse_map
+execute in minecraft:overworld as @a if items entity @s hotbar.8 minecraft:map[minecraft:custom_data~{norsemap:1b}] run item modify entity @s hotbar.8 infinity:rename_map_norse
+execute in minecraft:overworld as @a if items entity @s inventory.0 minecraft:map[minecraft:custom_data~{norsemap:1b}] run item modify entity @s inventory.0 infinity:norse_map
+execute in minecraft:overworld as @a if items entity @s inventory.0 minecraft:map[minecraft:custom_data~{norsemap:1b}] run item modify entity @s inventory.0 infinity:rename_map_norse
+execute in minecraft:overworld as @a if items entity @s inventory.1 minecraft:map[minecraft:custom_data~{norsemap:1b}] run item modify entity @s inventory.1 infinity:norse_map
+execute in minecraft:overworld as @a if items entity @s inventory.1 minecraft:map[minecraft:custom_data~{norsemap:1b}] run item modify entity @s inventory.1 infinity:rename_map_norse
+execute in minecraft:overworld as @a if items entity @s inventory.2 minecraft:map[minecraft:custom_data~{norsemap:1b}] run item modify entity @s inventory.2 infinity:norse_map
+execute in minecraft:overworld as @a if items entity @s inventory.2 minecraft:map[minecraft:custom_data~{norsemap:1b}] run item modify entity @s inventory.2 infinity:rename_map_norse
+execute in minecraft:overworld as @a if items entity @s inventory.3 minecraft:map[minecraft:custom_data~{norsemap:1b}] run item modify entity @s inventory.3 infinity:norse_map
+execute in minecraft:overworld as @a if items entity @s inventory.3 minecraft:map[minecraft:custom_data~{norsemap:1b}] run item modify entity @s inventory.3 infinity:rename_map_norse
+execute in minecraft:overworld as @a if items entity @s inventory.4 minecraft:map[minecraft:custom_data~{norsemap:1b}] run item modify entity @s inventory.4 infinity:norse_map
+execute in minecraft:overworld as @a if items entity @s inventory.4 minecraft:map[minecraft:custom_data~{norsemap:1b}] run item modify entity @s inventory.4 infinity:rename_map_norse
+execute in minecraft:overworld as @a if items entity @s inventory.5 minecraft:map[minecraft:custom_data~{norsemap:1b}] run item modify entity @s inventory.5 infinity:norse_map
+execute in minecraft:overworld as @a if items entity @s inventory.5 minecraft:map[minecraft:custom_data~{norsemap:1b}] run item modify entity @s inventory.5 infinity:rename_map_norse
+execute in minecraft:overworld as @a if items entity @s inventory.6 minecraft:map[minecraft:custom_data~{norsemap:1b}] run item modify entity @s inventory.6 infinity:norse_map
+execute in minecraft:overworld as @a if items entity @s inventory.6 minecraft:map[minecraft:custom_data~{norsemap:1b}] run item modify entity @s inventory.6 infinity:rename_map_norse
+execute in minecraft:overworld as @a if items entity @s inventory.7 minecraft:map[minecraft:custom_data~{norsemap:1b}] run item modify entity @s inventory.7 infinity:norse_map
+execute in minecraft:overworld as @a if items entity @s inventory.7 minecraft:map[minecraft:custom_data~{norsemap:1b}] run item modify entity @s inventory.7 infinity:rename_map_norse
+execute in minecraft:overworld as @a if items entity @s inventory.8 minecraft:map[minecraft:custom_data~{norsemap:1b}] run item modify entity @s inventory.8 infinity:norse_map
+execute in minecraft:overworld as @a if items entity @s inventory.8 minecraft:map[minecraft:custom_data~{norsemap:1b}] run item modify entity @s inventory.8 infinity:rename_map_norse
+execute in minecraft:overworld as @a if items entity @s inventory.9 minecraft:map[minecraft:custom_data~{norsemap:1b}] run item modify entity @s inventory.9 infinity:norse_map
+execute in minecraft:overworld as @a if items entity @s inventory.9 minecraft:map[minecraft:custom_data~{norsemap:1b}] run item modify entity @s inventory.9 infinity:rename_map_norse
+execute in minecraft:overworld as @a if items entity @s inventory.10 minecraft:map[minecraft:custom_data~{norsemap:1b}] run item modify entity @s inventory.10 infinity:norse_map
+execute in minecraft:overworld as @a if items entity @s inventory.10 minecraft:map[minecraft:custom_data~{norsemap:1b}] run item modify entity @s inventory.10 infinity:rename_map_norse
+execute in minecraft:overworld as @a if items entity @s inventory.11 minecraft:map[minecraft:custom_data~{norsemap:1b}] run item modify entity @s inventory.11 infinity:norse_map
+execute in minecraft:overworld as @a if items entity @s inventory.11 minecraft:map[minecraft:custom_data~{norsemap:1b}] run item modify entity @s inventory.11 infinity:rename_map_norse
+execute in minecraft:overworld as @a if items entity @s inventory.12 minecraft:map[minecraft:custom_data~{norsemap:1b}] run item modify entity @s inventory.12 infinity:norse_map
+execute in minecraft:overworld as @a if items entity @s inventory.12 minecraft:map[minecraft:custom_data~{norsemap:1b}] run item modify entity @s inventory.12 infinity:rename_map_norse
+execute in minecraft:overworld as @a if items entity @s inventory.13 minecraft:map[minecraft:custom_data~{norsemap:1b}] run item modify entity @s inventory.13 infinity:norse_map
+execute in minecraft:overworld as @a if items entity @s inventory.13 minecraft:map[minecraft:custom_data~{norsemap:1b}] run item modify entity @s inventory.13 infinity:rename_map_norse
+execute in minecraft:overworld as @a if items entity @s inventory.14 minecraft:map[minecraft:custom_data~{norsemap:1b}] run item modify entity @s inventory.14 infinity:norse_map
+execute in minecraft:overworld as @a if items entity @s inventory.14 minecraft:map[minecraft:custom_data~{norsemap:1b}] run item modify entity @s inventory.14 infinity:rename_map_norse
+execute in minecraft:overworld as @a if items entity @s inventory.15 minecraft:map[minecraft:custom_data~{norsemap:1b}] run item modify entity @s inventory.15 infinity:norse_map
+execute in minecraft:overworld as @a if items entity @s inventory.15 minecraft:map[minecraft:custom_data~{norsemap:1b}] run item modify entity @s inventory.15 infinity:rename_map_norse
+execute in minecraft:overworld as @a if items entity @s inventory.16 minecraft:map[minecraft:custom_data~{norsemap:1b}] run item modify entity @s inventory.16 infinity:norse_map
+execute in minecraft:overworld as @a if items entity @s inventory.16 minecraft:map[minecraft:custom_data~{norsemap:1b}] run item modify entity @s inventory.16 infinity:rename_map_norse
+execute in minecraft:overworld as @a if items entity @s inventory.17 minecraft:map[minecraft:custom_data~{norsemap:1b}] run item modify entity @s inventory.17 infinity:norse_map
+execute in minecraft:overworld as @a if items entity @s inventory.17 minecraft:map[minecraft:custom_data~{norsemap:1b}] run item modify entity @s inventory.17 infinity:rename_map_norse
+execute in minecraft:overworld as @a if items entity @s inventory.18 minecraft:map[minecraft:custom_data~{norsemap:1b}] run item modify entity @s inventory.18 infinity:norse_map
+execute in minecraft:overworld as @a if items entity @s inventory.18 minecraft:map[minecraft:custom_data~{norsemap:1b}] run item modify entity @s inventory.18 infinity:rename_map_norse
+execute in minecraft:overworld as @a if items entity @s inventory.19 minecraft:map[minecraft:custom_data~{norsemap:1b}] run item modify entity @s inventory.19 infinity:norse_map
+execute in minecraft:overworld as @a if items entity @s inventory.19 minecraft:map[minecraft:custom_data~{norsemap:1b}] run item modify entity @s inventory.19 infinity:rename_map_norse
+execute in minecraft:overworld as @a if items entity @s inventory.20 minecraft:map[minecraft:custom_data~{norsemap:1b}] run item modify entity @s inventory.20 infinity:norse_map
+execute in minecraft:overworld as @a if items entity @s inventory.20 minecraft:map[minecraft:custom_data~{norsemap:1b}] run item modify entity @s inventory.20 infinity:rename_map_norse
+execute in minecraft:overworld as @a if items entity @s inventory.21 minecraft:map[minecraft:custom_data~{norsemap:1b}] run item modify entity @s inventory.21 infinity:norse_map
+execute in minecraft:overworld as @a if items entity @s inventory.21 minecraft:map[minecraft:custom_data~{norsemap:1b}] run item modify entity @s inventory.21 infinity:rename_map_norse
+execute in minecraft:overworld as @a if items entity @s inventory.22 minecraft:map[minecraft:custom_data~{norsemap:1b}] run item modify entity @s inventory.22 infinity:norse_map
+execute in minecraft:overworld as @a if items entity @s inventory.22 minecraft:map[minecraft:custom_data~{norsemap:1b}] run item modify entity @s inventory.22 infinity:rename_map_norse
+execute in minecraft:overworld as @a if items entity @s inventory.23 minecraft:map[minecraft:custom_data~{norsemap:1b}] run item modify entity @s inventory.23 infinity:norse_map
+execute in minecraft:overworld as @a if items entity @s inventory.23 minecraft:map[minecraft:custom_data~{norsemap:1b}] run item modify entity @s inventory.23 infinity:rename_map_norse
+execute in minecraft:overworld as @a if items entity @s inventory.24 minecraft:map[minecraft:custom_data~{norsemap:1b}] run item modify entity @s inventory.24 infinity:norse_map
+execute in minecraft:overworld as @a if items entity @s inventory.24 minecraft:map[minecraft:custom_data~{norsemap:1b}] run item modify entity @s inventory.24 infinity:rename_map_norse
+execute in minecraft:overworld as @a if items entity @s inventory.25 minecraft:map[minecraft:custom_data~{norsemap:1b}] run item modify entity @s inventory.25 infinity:norse_map
+execute in minecraft:overworld as @a if items entity @s inventory.25 minecraft:map[minecraft:custom_data~{norsemap:1b}] run item modify entity @s inventory.25 infinity:rename_map_norse
+execute in minecraft:overworld as @a if items entity @s inventory.26 minecraft:map[minecraft:custom_data~{norsemap:1b}] run item modify entity @s inventory.26 infinity:norse_map
+execute in minecraft:overworld as @a if items entity @s inventory.26 minecraft:map[minecraft:custom_data~{norsemap:1b}] run item modify entity @s inventory.26 infinity:rename_map_norse
