@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.3.3
+Startup fix. 🛠️
+
+### Fixes
+- **Startup crash:** the game no longer fails to load with "Infinity Stones (Tensura Edition) (infinity) has failed to load correctly" on NeoForge 1.21.1 modpacks. The mod tried to register a vanilla advancement trigger after the registry was already frozen, which is not allowed on this platform.
+
 ## 1.3.2
 Polish update for modpacks. 🛠️
 

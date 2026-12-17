@@ -1,10 +1,7 @@
 package com.infinitystones.tensura.compat.create;
 
 import com.infinitystones.tensura.InfinityStones;
-import com.infinitystones.tensura.compat.create.advancement.StellarCrucibleCraftedTrigger;
-import com.infinitystones.tensura.compat.create.advancement.StellarFusionCompletedTrigger;
 import com.infinitystones.tensura.compat.create.jei.StellarCrucibleJEICompat;
-import net.minecraft.advancements.CriteriaTriggers;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
@@ -39,9 +36,9 @@ public final class CreateRegistrar {
             InfinityRecipeTypes.register(modBus);
             com.infinitystones.tensura.compat.create.reality.TransmutingRecipe.TYPES.register(modBus);
             com.infinitystones.tensura.compat.create.reality.TransmutingRecipe.SERIALIZERS.register(modBus);
-            // Register custom advancement triggers for Stellar Crucible
-            CriteriaTriggers.register(StellarCrucibleCraftedTrigger.ID.toString(), StellarCrucibleCraftedTrigger.INSTANCE);
-            CriteriaTriggers.register(StellarFusionCompletedTrigger.ID.toString(), StellarFusionCompletedTrigger.INSTANCE);
+            // No custom CriteriaTriggers here: on NeoForge 1.21.1 the vanilla TriggerType
+            // registry is frozen before mods load and NeoForge has no trigger registry,
+            // so CriteriaTriggers.register() throws "Registry is already frozen".
             StellarCrucibleJEICompat.logStatus();
             // Register ItemHandler capability for Stellar Crucible so hoppers/funnels/belts can interact
             modBus.addListener(CreateRegistrar::registerCapabilities);
